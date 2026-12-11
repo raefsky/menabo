@@ -21,6 +21,7 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **Specchiare** (decisione D16, presa l'11 dicembre 2026): un solo attrezzo, "Specchia", che scambia destra e sinistra; per capovolgere dall'alto in basso si specchia e si ruota due volte.
 - **Raddrizzare** (decisione D9, presa l'11 dicembre 2026): la foto si taglia da sola per togliere gli angoli vuoti, tenendo le sue proporzioni; un avviso dice la misura nuova.
 - **Dove nasce la copia** (decisione D4, presa l'11 dicembre 2026): in una sottocartella «Menabò» dentro la cartella della foto, creata al primo salvataggio. Menabò propone un nome pronto, per esempio `copertina menabò.jpg`, e prima di salvare lo si può cambiare. Se il nome c'è già, non si sovrascrive mai: si aggiunge un numero.
+- **Qualità di JPG e WebP** (decisione D7, presa l'11 dicembre 2026): tre scelte, «Leggera», «Buona» e «Massima», con «Buona» già scelta. Accanto, il peso previsto del file.
 - **Caratteri** (decisione D8, presa l'11 dicembre 2026): Bodoni Moda per i titoli, Oswald per i comandi, Libre Franklin per le frasi. Tutti con licenza SIL Open Font License 1.1 e inclusi nell'app.
 
 ## 3. Principi
@@ -176,7 +177,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D6. Aiuto a ritrovare.** Proposta: cartelle recenti e buste nella tappa Ritrovare, ricerca per nome nella stessa tappa o subito dopo. *Raccomando* di partire da cartelle recenti e buste, e di aggiungere la ricerca solo se servono davvero. Da decidere anche se una copia salvata entra da sola nella busta da cui proveniva l'originale: *raccomando* di sì.
 
-**D7. Qualità di JPG e WebP.** Proposta: tre scelte, "Leggera", "Buona", "Massima", con "Buona" già scelta. Accanto, il peso previsto del file. *Raccomando* questa soluzione al posto di un cursore con i numeri.
+**D7. Qualità di JPG e WebP.** Decisa l'11 dicembre 2026: tre scelte, «Leggera», «Buona» e «Massima», con «Buona» già scelta. Accanto, il peso previsto del file. Nessun cursore con i numeri.
 
 **D8. Caratteri.** Decisa l'11 dicembre 2026, dopo il confronto in `prototipi/caratteri.html`: abbinamento A, cioè Bodoni Moda, Oswald e Libre Franklin. Ora è tra le scelte fatte.
 
