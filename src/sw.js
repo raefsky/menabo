@@ -25,7 +25,9 @@ self.addEventListener('fetch', (evento) => {
   if (richiesta.method !== 'GET') return;
   const url = new URL(richiesta.url);
   if (url.origin !== self.location.origin) return;
-  if (richiesta.mode === 'navigate') {
+  // Solo la pagina dell'app viene dalla copia; le altre pagine (per esempio i prototipi) dalla rete
+  const paginaApp = /\/(index\.html)?$/.test(url.pathname) && new URL('./', self.location).pathname === url.pathname.replace(/index\.html$/, '');
+  if (richiesta.mode === 'navigate' && paginaApp) {
     evento.respondWith(
       caches.match('./index.html', { ignoreSearch: true }).then((copia) => copia || fetch(richiesta))
     );

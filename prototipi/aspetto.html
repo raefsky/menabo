@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menabò · prototipo dell'aspetto</title>
+<style>
+@font-face { font-family: "Bodoni Moda"; src: url("../caratteri/bodoni-moda-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Bodoni Moda"; src: url("../caratteri/bodoni-moda-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Oswald"; src: url("../caratteri/oswald-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Oswald"; src: url("../caratteri/oswald-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+@font-face { font-family: "Libre Franklin"; src: url("../caratteri/libre-franklin-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Libre Franklin"; src: url("../caratteri/libre-franklin-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+
+:root {
+  --carta: #f1eadb;
+  --carta-scura: #e4dac5;
+  --grafite: #3b3833;
+  --grafite-chiara: #8a8478;
+  --lapis: #c0392b;
+  --titoli: "Bodoni Moda", Georgia, serif;
+  --comandi: "Oswald", "Arial Narrow", sans-serif;
+  --frasi: "Libre Franklin", system-ui, sans-serif;
+  --grana: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .2 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { font-family: var(--frasi); color: var(--grafite); background: #1a1614; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.solo-lettori { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ===== Il tavolo: carta chiara, matita, timbri ===== */
+.tavolo {
+  min-height: 100vh;
+  background: var(--grana), radial-gradient(ellipse at 30% 0%, #f7f1e4, var(--carta) 55%, var(--carta-scura));
+  padding: 2.2rem 3rem 3rem;
+  display: grid; grid-template-columns: 1fr 19rem; grid-template-rows: auto auto 1fr; gap: 1.5rem 3rem;
+}
+.tavolo[hidden], .oscura[hidden] { display: none; }
+.testata { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 1.4rem; position: relative; padding-bottom: .9rem; }
+.testata h1 { font-family: var(--titoli); font-weight: 400; font-size: 4.2rem; line-height: .9; margin: 0; letter-spacing: -.01em; }
+.testata .motto { font-family: var(--titoli); font-style: italic; font-size: 1.25rem; color: var(--grafite-chiara); margin: 0 0 .35rem; }
+.testata svg.riga { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 10px; overflow: visible; }
+.porta {
+  margin-left: auto; align-self: center;
+  display: flex; align-items: center; gap: .7rem;
+  font-family: var(--comandi); text-transform: uppercase; letter-spacing: .18em; font-size: .85rem;
+}
+.porta .targa {
+  background: #26201d; color: #f3d9c9; padding: .55rem .9rem .5rem; border-radius: 2px;
+  box-shadow: 0 2px 0 #0007, inset 0 0 0 2px #26201d, inset 0 0 0 3px #b9463a;
+  transition: transform .2s;
+}
+.porta:hover .targa, .porta:focus-visible .targa { transform: rotate(-1.5deg); }
+.porta .lampadina { width: .75rem; height: .75rem; border-radius: 50%; background: #b9463a; box-shadow: 0 0 .6rem #e2533f; }
+
+/* Il muro dei progetti: fogli di menabò appesi */
+.muro { grid-column: 1 / -1; display: flex; gap: 1.6rem; align-items: flex-start; padding: .4rem 0 .6rem; }
+.muro h2 { font-family: var(--titoli); font-weight: 400; font-size: 1.5rem; margin: .3rem .4rem 0 0; writing-mode: horizontal-tb; }
+.muro h2 small { display: block; font-style: italic; font-size: .95rem; color: var(--grafite-chiara); margin-top: .2rem; }
+.foglio {
+  position: relative; width: 10.5rem; padding: .9rem .8rem .7rem; text-align: left;
+  background: #fbf8f0; box-shadow: 0 .5rem .9rem -.3rem #3b2a1a55, 0 0 0 1px #0000000d;
+  transition: transform .25s cubic-bezier(.2, .9, .3, 1.3);
+}
+.foglio:nth-of-type(odd) { rotate: -1.4deg; }
+.foglio:nth-of-type(even) { rotate: 1.1deg; }
+.foglio:hover, .foglio:focus-visible { transform: translateY(-.3rem); outline: none; }
+.foglio::before { content: ""; position: absolute; top: -.45rem; left: 50%; translate: -50% 0; width: .9rem; height: .9rem; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e8857a, #a8352a 60%, #6d2019); box-shadow: 0 .2rem .25rem #0005; }
+.foglio .titolo-foglio { font-family: var(--titoli); font-size: 1.02rem; line-height: 1.15; display: block; min-height: 2.3em; }
+.foglio .schema { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; margin: .5rem 0 .45rem; }
+.foglio .posto { aspect-ratio: 1; border: 1px dashed #a49d90; background-size: cover; background-position: center; }
+.foglio .posto.largo { grid-column: 1 / -1; aspect-ratio: 3 / 1; }
+.foglio .posto.pieno { border: 0; box-shadow: 0 1px 2px #0003; }
+.foglio .stato { font-size: .74rem; color: var(--grafite-chiara); display: block; }
+.foglio[aria-current="true"] { box-shadow: 0 .8rem 1.3rem -.3rem #3b2a1a77, 0 0 0 1px #0000000d; }
+.foglio[aria-current="true"] .titolo-foglio { background: linear-gradient(transparent 82%, #c0392b88 82%, #c0392b88 94%, transparent 94%); }
+.foglio.nuovo { background: transparent; box-shadow: none; border: 1.2px dashed var(--grafite-chiara); display: grid; place-items: center; min-height: 9.5rem; font-family: var(--titoli); font-style: italic; color: var(--grafite-chiara); text-align: center; }
+.foglio.nuovo::before { display: none; }
+
+/* Il provino: la striscia nera con i fotogrammi */
+.provino-zona { min-width: 0; }
+.nota-matita { font-family: var(--titoli); font-style: italic; color: var(--grafite-chiara); font-size: 1.1rem; margin: 0 0 .9rem; }
+.nota-matita b { font-style: normal; font-family: var(--comandi); font-weight: 400; letter-spacing: .08em; color: var(--grafite); }
+.provino {
+  background: #191715; padding: 1.4rem 1.2rem 1.1rem; border-radius: 1px;
+  box-shadow: 0 1.2rem 2.2rem -1rem #3b2a1a99, 0 .2rem .4rem #0003;
+  transform: rotate(-.6deg);
+  position: relative;
+}
+.striscia { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: .9rem; padding: 1.25rem 0; }
+.striscia + .striscia { margin-top: .5rem; }
+.striscia::before, .striscia::after {
+  content: ""; position: absolute; left: 0; right: 0; height: .55rem;
+  background: repeating-linear-gradient(90deg, transparent 0 .55rem, #e9e2d2 .55rem 1.05rem, transparent 1.05rem 1.6rem);
+  opacity: .82; border-radius: 1px;
+}
+.striscia::before { top: .25rem; }
+.striscia::after { bottom: .25rem; }
+.bordo-pellicola { position: absolute; right: .3rem; top: -1.1rem; font-family: var(--comandi); font-size: .62rem; letter-spacing: .25em; color: #d9933f; opacity: .85; }
+.fotogramma { position: relative; aspect-ratio: 3 / 2; cursor: pointer; }
+.fotogramma .immagine { position: absolute; inset: 0; background-size: cover; filter: sepia(.12) contrast(.96); }
+.fotogramma .numero { position: absolute; left: .4rem; bottom: -1.2rem; background: #191715; padding: 0 .35rem; z-index: 1; font-family: var(--comandi); font-size: .62rem; letter-spacing: .2em; color: #d9933f; }
+.fotogramma:focus-visible { outline: 2px dashed #f3d9c9; outline-offset: 5px; }
+.fotogramma svg.segno { position: absolute; inset: -7%; width: 114%; height: 114%; pointer-events: none; overflow: visible; }
+.fotogramma svg.segno path { fill: none; stroke: var(--lapis); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+
+/* L'impronta del timbro sulla stampa */
+.impronta {
+  position: absolute; left: 50%; top: 50%;
+  font-family: var(--comandi); font-weight: 700; text-transform: uppercase; letter-spacing: .16em; font-size: 1.15rem;
+  padding: .3rem .7rem .25rem; border: 4px double currentColor; border-radius: 3px;
+  color: var(--inchiostro); background: color-mix(in srgb, #fff 45%, transparent);
+  filter: url(#inchiostro); mix-blend-mode: multiply;
+  translate: -50% -50%; white-space: nowrap; pointer-events: none;
+  animation: premi .28s cubic-bezier(.2, .9, .3, 1.2);
+}
+.impronta + .impronta { top: 72%; }
+.impronta + .impronta + .impronta { top: 28%; }
+@keyframes premi { from { scale: 1.35; opacity: 0; } to { scale: 1; opacity: 1; } }
+
+/* I timbri sulla rastrelliera */
+.rastrelliera h2 { font-family: var(--titoli); font-weight: 400; font-size: 1.9rem; margin: 0 0 .2rem; }
+.rastrelliera .sotto { font-family: var(--titoli); font-style: italic; color: var(--grafite-chiara); margin: 0 0 1.2rem; }
+.timbri { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; }
+.timbro { display: grid; grid-template-columns: 4.4rem 1fr; gap: .9rem; align-items: center; text-align: left; width: 100%; padding: .4rem .4rem .4rem .2rem; border-radius: 4px; transition: background .2s; }
+.timbro:hover { background: #0000000a; }
+.timbro:focus-visible { outline: 2px dashed var(--grafite-chiara); outline-offset: 2px; }
+.timbro svg { width: 4.4rem; height: 5rem; overflow: visible; transition: transform .25s cubic-bezier(.2, .9, .3, 1.3); }
+.timbro[aria-pressed="true"] svg { transform: translateY(-.6rem) rotate(-8deg); filter: drop-shadow(0 .9rem .5rem #3b2a1a55); }
+.timbro .nome { font-family: var(--comandi); font-weight: 700; text-transform: uppercase; letter-spacing: .14em; font-size: 1.15rem; color: var(--inchiostro); display: block; }
+.timbro .dove { font-size: .85rem; color: var(--grafite-chiara); display: block; margin-top: .15rem; }
+.timbro .dove i { font-family: var(--titoli); }
+.nuovo-timbro { margin-top: 1.4rem; display: block; width: 100%; padding: .9rem; text-align: center; font-family: var(--titoli); font-style: italic; font-size: 1.05rem; color: var(--grafite-chiara); background: none; border-radius: 4px; position: relative; }
+.nuovo-timbro svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.nuovo-timbro svg rect { fill: none; stroke: var(--grafite-chiara); stroke-width: 1.2; stroke-dasharray: 5 5; }
+.in-mano { cursor: crosshair; }
+.in-mano .fotogramma { cursor: crosshair; }
+.fumetto-aiuto { margin-top: 1.6rem; font-family: var(--titoli); font-style: italic; font-size: 1.05rem; line-height: 1.45; color: var(--grafite); position: relative; padding-left: 1.6rem; }
+.fumetto-aiuto svg { position: absolute; left: 0; top: .1rem; width: 1.2rem; height: 1.6rem; overflow: visible; }
+.fumetto-aiuto svg path { fill: none; stroke: var(--grafite-chiara); stroke-width: 1.3; stroke-linecap: round; }
+
+/* ===== La camera oscura: buio, luce rossa, gli attrezzi come oggetti ===== */
+.oscura {
+  min-height: 100vh; color: #e9ddd3;
+  background: radial-gradient(ellipse 70% 45% at 50% -8%, #6b1d16cc, #2a0e0b66 45%, transparent 70%), var(--grana), #120e0d;
+  padding: 1.6rem 3rem 2rem;
+  display: grid; grid-template-columns: 1fr 15rem; grid-template-rows: auto 1fr auto; gap: 1rem 2.5rem;
+}
+.oscura .lampada { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.2rem; }
+.nastro {
+  display: inline-block; padding: .35rem .9rem .3rem; background: #d9cdb0; color: #3b3328;
+  font-family: var(--titoli); font-style: italic; font-size: 1rem;
+  clip-path: polygon(0 8%, 3% 0, 97% 4%, 100% 0, 99% 92%, 96% 100%, 4% 96%, 0 100%);
+  rotate: -1.5deg; box-shadow: 0 2px 4px #0008;
+}
+button.nastro:hover, button.nastro:focus-visible { rotate: -3deg; outline: none; }
+.oscura .lampada .titolo { font-family: var(--titoli); font-size: 1.6rem; color: #f0d2c4; margin: 0; font-weight: 400; }
+.oscura .lampada .titolo i { color: #b48b7c; font-size: 1.1rem; margin-left: .6rem; }
+.marginatore { position: relative; display: grid; place-items: center; min-height: 0; }
+.stampa {
+  position: relative; width: min(100%, 46rem); aspect-ratio: 3 / 2;
+  box-shadow: 0 0 0 .8rem #ece6d8, 0 1.6rem 3rem #000c;
+  user-select: none; touch-action: none;
+}
+.stampa .immagine { position: absolute; inset: 0; background-size: cover; }
+.velo { position: absolute; background: #120e0dc4; pointer-events: none; }
+.squadretta { position: absolute; width: 5.5rem; height: 5.5rem; cursor: grab; touch-action: none; }
+.squadretta:active { cursor: grabbing; }
+.squadretta svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 .35rem .35rem #0009); }
+.squadretta:focus-visible { outline: 2px dashed #f0d2c4; outline-offset: 4px; }
+.misura { position: absolute; font-family: var(--comandi); letter-spacing: .14em; font-size: .78rem; color: #f0d2c4; white-space: nowrap; pointer-events: none; }
+
+/* A destra: la foto al suo posto */
+.al-suo-posto h2 { font-family: var(--titoli); font-weight: 400; font-size: 1.35rem; margin: 0 0 .2rem; color: #f0d2c4; }
+.al-suo-posto p { margin: 0 0 1rem; font-family: var(--titoli); font-style: italic; color: #b48b7c; font-size: .98rem; line-height: 1.4; }
+.telefono { position: relative; width: 11.5rem; aspect-ratio: 9 / 19; border: 1.5px solid #8d7a70; border-radius: 1.6rem; padding: 2.2rem .8rem 1rem; }
+.telefono::before { content: ""; position: absolute; top: .9rem; left: 50%; translate: -50% 0; width: 2.6rem; height: .35rem; border-radius: 1rem; border: 1px solid #8d7a70; }
+.telefono .copertina { width: 3.4rem; aspect-ratio: 1; background-repeat: no-repeat; border-radius: 3px; box-shadow: 0 2px 6px #0009; }
+.telefono .riga-elenco { display: grid; grid-template-columns: 3.4rem 1fr; gap: .6rem; align-items: center; margin-bottom: .8rem; }
+.telefono .righe span { display: block; height: .32rem; border-radius: 1rem; background: #6d5d55; margin: .3rem 0; }
+.telefono .righe span:last-child { width: 60%; background: #4a3d37; }
+.telefono .fantasma { opacity: .35; }
+.telefono .fantasma .copertina { background: #4a3d37 !important; box-shadow: none; }
+
+/* In basso: gli attrezzi sul bancone */
+.bancone { grid-column: 1 / -1; display: flex; justify-content: center; align-items: flex-end; gap: 2.6rem; padding-top: .6rem; border-top: 1px solid #3a2a25; }
+.attrezzo { display: grid; justify-items: center; gap: .45rem; font-family: var(--comandi); text-transform: uppercase; letter-spacing: .16em; font-size: .72rem; color: #b48b7c; }
+.attrezzo svg { width: 3.6rem; height: 3rem; overflow: visible; transition: transform .2s; }
+.attrezzo:hover svg, .attrezzo:focus-visible svg { transform: translateY(-.25rem); }
+.attrezzo:focus-visible { outline: none; color: #f0d2c4; }
+.attrezzo[aria-pressed="true"] { color: #f0d2c4; }
+.attrezzo[aria-pressed="true"]::after { content: ""; width: .4rem; height: .4rem; border-radius: 50%; background: #e2533f; box-shadow: 0 0 .5rem #e2533f; }
+.attrezzo.stampa-copia svg { width: 4.4rem; }
+.etichetta-destino { position: absolute; top: -.7rem; right: 1.4rem; z-index: 2; }
+
+.cartellino-prototipo { margin-top: 2rem; max-width: 20rem; background: #fffdf6; color: #3b3833; font-size: .82rem; line-height: 1.4; padding: .7rem .9rem; box-shadow: 0 .4rem 1rem #0004; rotate: .6deg; z-index: 5; }
+.cartellino-prototipo b { font-family: var(--comandi); font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--lapis); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="inchiostro" x="-10%" y="-20%" width="120%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="7" result="rumore"/>
+    <feColorMatrix in="rumore" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.55" result="buchi"/>
+    <feComposite in="SourceGraphic" in2="buchi" operator="in" result="macchiato"/>
+    <feDisplacementMap in="macchiato" in2="rumore" scale="2.2"/>
+  </filter>
+</svg>
+
+<!-- IL TAVOLO -->
+<main class="tavolo" id="tavolo" aria-label="Il tavolo">
+  <header class="testata">
+    <h1>Menabò</h1>
+    <p class="motto">le immagini aspettano il loro posto</p>
+    <button class="porta" id="vai-oscura" type="button">
+      <span class="lampadina" aria-hidden="true"></span>
+      <span class="targa">Camera oscura</span>
+    </button>
+    <svg class="riga" aria-hidden="true"><path id="riga-testata" fill="none" stroke="#3b3833" stroke-width="1.1" stroke-linecap="round"/></svg>
+  </header>
+
+
+  <section class="muro" aria-label="I progetti">
+    <h2>I progetti<small>appesi al muro</small></h2>
+    <div id="fogli" style="display:contents"></div>
+    <button class="foglio nuovo" type="button">+ un progetto nuovo</button>
+  </section>
+  <section class="provino-zona" aria-label="Il provino della cartella">
+    <p class="nota-matita">Per <b id="progetto-scelto">EPISODIO 12</b>, dalla cartella <b>FOTO DELL'ESTATE</b>. Il cerchio rosso vuol dire «questa sì».</p>
+    <div class="provino" id="provino"></div>
+  </section>
+
+  <aside class="rastrelliera" aria-label="I timbri">
+    <h2>I timbri</h2>
+    <p class="sotto">Ognuno porta le foto nella sua cartella.</p>
+    <ul class="timbri" id="timbri"></ul>
+    <button class="nuovo-timbro" type="button"><svg aria-hidden="true"><rect x="1" y="1" width="99%" height="96%" rx="4"/></svg>un timbro nuovo</button>
+    <p class="fumetto-aiuto"><svg aria-hidden="true"><path d="M2 2 C 2 14, 4 22, 16 24 M11 19 L16 24 L10 28"/></svg>Prendi un timbro e premilo su una foto. Un doppio clic sulla foto la porta in camera oscura.</p>
+    <div class="cartellino-prototipo" role="note"><b>Prototipo</b><br>Serve solo a vedere l'aspetto. Al tavolo puoi scegliere un progetto e timbrare le foto; in camera oscura puoi spostare le squadrette. Il resto è disegnato, non funziona.</div>
+  </aside>
+</main>
+
+<!-- LA CAMERA OSCURA -->
+<main class="oscura" id="oscura" aria-label="La camera oscura" hidden>
+  <div class="lampada">
+    <button class="nastro" id="vai-tavolo" type="button">← torna al tavolo</button>
+    <p class="titolo">Camera oscura <i id="nome-foto">il faro</i></p>
+  </div>
+
+  <div class="marginatore">
+    <div class="stampa" id="stampa">
+      <span class="nastro etichetta-destino" id="etichetta-destino">per il Podcast · copertina quadrata</span>
+      <div class="immagine" id="immagine-grande"></div>
+      <div class="velo" id="velo-alto"></div><div class="velo" id="velo-basso"></div>
+      <div class="velo" id="velo-sinistra"></div><div class="velo" id="velo-destra"></div>
+      <button class="squadretta" id="squadra-alto" type="button" aria-label="Squadretta in alto a sinistra: sposta il taglio">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0 H100 V22 H22 V100 H0 Z" fill="#b8ad95"/><path d="M0 0 H100 V22 H22 V100 H0 Z" fill="none" stroke="#7d735f" stroke-width="1.5"/><path d="M8 8 H92 M8 8 V92" stroke="#7d735f" stroke-width=".8" stroke-dasharray="2 3"/></svg>
+      </button>
+      <button class="squadretta" id="squadra-basso" type="button" aria-label="Squadretta in basso a destra: allarga o stringe il taglio">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M100 100 H0 V78 H78 V0 H100 Z" fill="#b8ad95"/><path d="M100 100 H0 V78 H78 V0 H100 Z" fill="none" stroke="#7d735f" stroke-width="1.5"/><path d="M92 92 H8 M92 92 V8" stroke="#7d735f" stroke-width=".8" stroke-dasharray="2 3"/></svg>
+      </button>
+      <span class="misura" id="misura"></span>
+    </div>
+  </div>
+
+  <aside class="al-suo-posto" aria-label="La foto al suo posto">
+    <h2>Al suo posto</h2>
+    <p>Così la vedrà chi ascolta il podcast, piccola, sul telefono.</p>
+    <div class="telefono" aria-hidden="true">
+      <div class="riga-elenco"><div class="copertina" id="copertina"></div><div class="righe"><span></span><span></span></div></div>
+      <div class="riga-elenco fantasma"><div class="copertina"></div><div class="righe"><span></span><span></span></div></div>
+      <div class="riga-elenco fantasma"><div class="copertina"></div><div class="righe"><span></span><span></span></div></div>
+      <div class="riga-elenco fantasma"><div class="copertina"></div><div class="righe"><span></span><span></span></div></div>
+    </div>
+    <div class="cartellino-prototipo" role="note"><b>Prototipo</b><br>Serve solo a vedere l'aspetto. Al tavolo puoi scegliere un progetto e timbrare le foto; in camera oscura puoi spostare le squadrette. Il resto è disegnato, non funziona.</div>
+  </aside>
+
+  <nav class="bancone" aria-label="Gli attrezzi">
+    <button class="attrezzo" type="button" aria-pressed="true">
+      <svg viewBox="0 0 60 50" aria-hidden="true"><path d="M4 4 H40 V12 H12 V40 H4 Z" fill="#b8ad95" stroke="#7d735f"/><path d="M56 46 H20 V38 H48 V10 H56 Z" fill="#a39880" stroke="#7d735f"/></svg>
+      Squadrette
+    </button>
+    <button class="attrezzo" type="button">
+      <svg viewBox="0 0 60 50" aria-hidden="true"><rect x="3" y="17" width="54" height="16" rx="3" fill="#6b5a3c" stroke="#a88f5f"/><rect x="21" y="20" width="18" height="10" rx="5" fill="#cfe0b8" opacity=".85"/><circle cx="31" cy="25" r="3.2" fill="#f4f7ea"/><path d="M27 20 V30 M33 20 V30" stroke="#5c4a2e" stroke-width=".8"/></svg>
+      Livella
+    </button>
+    <button class="attrezzo" type="button">
+      <svg viewBox="0 0 60 50" aria-hidden="true"><rect x="16" y="10" width="28" height="32" fill="#ece6d8" transform="rotate(14 30 26)"/><path d="M48 10 A 22 22 0 0 1 52 30" fill="none" stroke="#e2533f" stroke-width="2"/><path d="M47 25 L52 31 L56 24" fill="none" stroke="#e2533f" stroke-width="2"/></svg>
+      Gira
+    </button>
+    <button class="attrezzo" type="button">
+      <svg viewBox="0 0 60 50" aria-hidden="true"><rect x="21" y="4" width="18" height="18" rx="3" fill="#7a5134" stroke="#a5754f"/><rect x="25" y="22" width="10" height="9" fill="#5b3c27"/><rect x="12" y="31" width="36" height="10" rx="1" fill="#3c2c26" stroke="#8d7a70"/><rect x="14" y="41" width="32" height="4" fill="#b2392b"/></svg>
+      Timbri
+    </button>
+    <button class="attrezzo stampa-copia" type="button">
+      <svg viewBox="0 0 70 50" aria-hidden="true"><rect x="4" y="22" width="62" height="22" rx="2" fill="#2a201d" stroke="#8d7a70"/><circle cx="35" cy="33" r="7" fill="#1a1412" stroke="#e2533f" stroke-width="1.5"/><path d="M35 33 L35 27.5" stroke="#f0d2c4" stroke-width="1.5" stroke-linecap="round"/><path d="M14 22 V8 H56 V22" fill="none" stroke="#8d7a70"/><rect x="22" y="4" width="26" height="8" fill="#ece6d8"/></svg>
+      Stampa la copia
+    </button>
+  </nav>
+</main>
+
+
+<script>
+'use strict';
+// --- Le foto di prova: scene disegnate dal codice, nessuna foto vera ---
+const SCENE = {
+  'il mare': `<defs><linearGradient id="c" x2="0" y2="1"><stop offset="0" stop-color="#f6c99a"/><stop offset=".55" stop-color="#f3e2c4"/></linearGradient></defs><rect width="300" height="200" fill="url(#c)"/><circle cx="210" cy="104" r="22" fill="#e9774a"/><rect y="112" width="300" height="88" fill="#3d6a7a"/><g stroke="#9fc0c4" stroke-width="2" opacity=".6"><path d="M20 130h40M90 142h70M200 126h50M40 160h90M180 170h80"/></g>`,
+  'le colline': `<rect width="300" height="200" fill="#dfe7e2"/><path d="M0 120 Q70 70 140 110 T300 95 V200 H0Z" fill="#8bab7d"/><path d="M0 150 Q90 110 180 145 T300 140 V200 H0Z" fill="#5d8150"/><path d="M0 178 Q120 150 300 175 V200 H0Z" fill="#3c5a37"/><circle cx="60" cy="50" r="14" fill="#fff6d6"/>`,
+  'la città': `<rect width="300" height="200" fill="#c9d4dd"/><g fill="#5b6470"><rect x="10" y="80" width="40" height="120"/><rect x="55" y="50" width="34" height="150"/><rect x="95" y="95" width="50" height="105"/><rect x="150" y="35" width="30" height="165"/><rect x="186" y="75" width="44" height="125"/><rect x="236" y="100" width="56" height="100"/></g><g fill="#f2d98a"><rect x="62" y="62" width="6" height="8"/><rect x="74" y="80" width="6" height="8"/><rect x="157" y="50" width="5" height="8"/><rect x="166" y="90" width="5" height="8"/><rect x="196" y="90" width="6" height="8"/><rect x="250" y="115" width="6" height="8"/></g>`,
+  'il faro': `<defs><linearGradient id="f" x2="0" y2="1"><stop offset="0" stop-color="#2f4a6a"/><stop offset="1" stop-color="#d79a73"/></linearGradient></defs><rect width="300" height="200" fill="url(#f)"/><rect y="140" width="300" height="60" fill="#203547"/><path d="M150 150 L240 160 L300 150 V200 H120Z" fill="#3a3330"/><path d="M178 150 L184 70 H200 L206 150Z" fill="#f1ece2"/><path d="M181 112 H203 V124 H180Z M183 88 H201 V98 H182Z" fill="#b8392b"/><rect x="182" y="60" width="20" height="11" fill="#f9e08a"/><path d="M180 60 L192 50 L204 60Z" fill="#3a3330"/><path d="M202 64 L300 40 V86Z" fill="#f9e08a" opacity=".25"/>`,
+  'la notte': `<rect width="300" height="200" fill="#16213b"/><circle cx="230" cy="55" r="20" fill="#f1ecd2"/><circle cx="238" cy="50" r="18" fill="#16213b"/><g fill="#f1ecd2"><circle cx="40" cy="30" r="1.5"/><circle cx="90" cy="60" r="1.2"/><circle cx="140" cy="25" r="1.6"/><circle cx="180" cy="80" r="1"/><circle cx="60" cy="90" r="1.1"/><circle cx="270" cy="110" r="1.3"/></g><path d="M0 160 Q80 140 150 165 T300 150 V200 H0Z" fill="#0c1222"/>`,
+  'il vaso': `<rect width="300" height="200" fill="#e8dcc8"/><rect y="140" width="300" height="60" fill="#b99a74"/><path d="M130 145 C110 120 115 95 135 85 H165 C185 95 190 120 170 145Z" fill="#3d6f8f"/><g stroke="#4c6b3a" stroke-width="2.5" fill="none"><path d="M150 85 C145 60 130 45 120 40M150 85 C155 55 170 40 182 35M150 85 V40"/></g><circle cx="120" cy="40" r="9" fill="#e5a33c"/><circle cx="182" cy="35" r="9" fill="#d1553f"/><circle cx="150" cy="36" r="9" fill="#f3e07a"/>`,
+  'la vignetta': `<rect width="300" height="200" fill="#fbf7ec"/><rect x="8" y="8" width="284" height="184" fill="none" stroke="#222" stroke-width="3"/><path d="M40 180 Q60 120 100 120 Q140 120 150 180Z" fill="#e2b48f" stroke="#222" stroke-width="2"/><circle cx="100" cy="95" r="26" fill="#f1cfae" stroke="#222" stroke-width="2"/><ellipse cx="210" cy="60" rx="70" ry="34" fill="#fff" stroke="#222" stroke-width="2"/><path d="M160 80 L130 100 L175 88" fill="#fff" stroke="#222" stroke-width="2"/><g stroke="#888" stroke-width="3"><path d="M170 52h80M165 66h70"/></g>`,
+  'il bosco': `<rect width="300" height="200" fill="#e4e8d8"/><g fill="#40613d"><path d="M30 170 L55 70 L80 170Z"/><path d="M90 175 L120 50 L150 175Z"/><path d="M160 172 L185 85 L210 172Z"/><path d="M215 178 L250 60 L285 178Z"/></g><rect y="170" width="300" height="30" fill="#7d6a4c"/>`,
+  'la barca': `<rect width="300" height="200" fill="#cfe3ea"/><rect y="120" width="300" height="80" fill="#4b88a2"/><path d="M110 125 H200 L185 140 H125Z" fill="#7a4a2c"/><path d="M152 125 V50 L195 118Z" fill="#fbf6ea"/><path d="M148 125 V60 L115 118Z" fill="#c94e3a"/>`,
+  'il ritratto': `<rect width="300" height="200" fill="#d9c7b0"/><circle cx="150" cy="80" r="38" fill="#7b5a47"/><path d="M80 200 Q90 130 150 128 Q210 130 220 200Z" fill="#3f4f63"/>`,
+  'la strada': `<rect width="300" height="200" fill="#efe4cf"/><path d="M0 200 L130 90 H170 L300 200Z" fill="#7e7a72"/><path d="M150 95 V110 M150 125 V145 M150 160 V190" stroke="#f3e8c9" stroke-width="4"/><path d="M0 120 Q150 70 300 120 V90 H0Z" fill="#b8c9a8"/>`,
+  'la tazza': `<rect width="300" height="200" fill="#5a3b2c"/><ellipse cx="150" cy="150" rx="90" ry="22" fill="#e9e1d3"/><path d="M105 80 H195 V140 Q150 160 105 140Z" fill="#f4efe6"/><path d="M195 95 Q225 100 195 130" fill="none" stroke="#f4efe6" stroke-width="8"/><ellipse cx="150" cy="80" rx="45" ry="10" fill="#3a2218"/><path d="M135 60 Q130 45 140 35 M160 62 Q170 48 160 32" stroke="#e9e1d388" stroke-width="3" fill="none"/>`,
+};
+const nomi = Object.keys(SCENE);
+const sceneUrl = (nome) => 'url("data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice">${SCENE[nome]}</svg>`) + '")';
+
+// --- Segni a matita: linee un po' storte, come fatte a mano ---
+let seme = 11;
+const caso = () => { seme = (seme * 16807) % 2147483647; return seme / 2147483647; };
+const trema = (v, q) => v + (caso() - .5) * q;
+function cerchioAMano(cx, cy, rx, ry) {
+  const punti = [];
+  const giri = 1.12, passi = 22, inizio = caso() * Math.PI * 2;
+  for (let i = 0; i <= passi; i++) {
+    const a = inizio + i / passi * Math.PI * 2 * giri;
+    const k = 1 + (i / passi) * .08;
+    punti.push([trema(cx + Math.cos(a) * rx * k, 2.2), trema(cy + Math.sin(a) * ry * k, 2.2)]);
+  }
+  return 'M' + punti.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join(' L');
+}
+function lineaAMano(x1, y1, x2, y2) {
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+  return `M${trema(x1, 2)} ${trema(y1, 2)} Q${trema(mx, 6)} ${trema(my, 6)} ${trema(x2, 2)} ${trema(y2, 2)}`;
+}
+
+// La riga sotto la testata
+const riga = document.getElementById('riga-testata');
+function disegnaRiga() {
+  const w = riga.ownerSVGElement.getBoundingClientRect().width;
+  let d = 'M0 5';
+  for (let x = 40; x <= w; x += 40) d += ` L${x} ${trema(5, 1.6)}`;
+  riga.setAttribute('d', d);
+}
+disegnaRiga();
+addEventListener('resize', disegnaRiga);
+
+// --- Il muro dei progetti ---
+const PROGETTI = [
+  { nome: 'Episodio 12', posti: [['il faro', ''], ['il vaso', ''], ['', 'largo']], stato: 'due posti su tre' },
+  { nome: 'Fumetto, capitolo 3', posti: [['la vignetta', ''], ['', ''], ['', ''], ['', '']], stato: 'un posto su quattro' },
+  { nome: 'Articolo sul mare', posti: [['il mare', 'largo'], ['la barca', ''], ['', '']], stato: 'due posti su tre' },
+];
+const fogli = document.getElementById('fogli');
+PROGETTI.forEach((pr, n) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'foglio'; b.setAttribute('aria-current', String(n === 0));
+  b.innerHTML = `<span class="titolo-foglio">${pr.nome}</span><span class="schema">${pr.posti.map(([foto, forma]) =>
+    `<span class="posto ${forma} ${foto ? 'pieno' : ''}" ${foto ? `style='background-image:${sceneUrl(foto)}'` : ''}></span>`).join('')}</span><span class="stato">${pr.stato}</span>`;
+  b.addEventListener('click', () => {
+    fogli.querySelectorAll('.foglio').forEach((f) => f.setAttribute('aria-current', 'false'));
+    b.setAttribute('aria-current', 'true');
+    document.getElementById('progetto-scelto').textContent = pr.nome.toUpperCase();
+  });
+  fogli.append(b);
+});
+
+// --- Il provino ---
+const SEGNI = { 'il faro': 'si', 'la vignetta': 'si', 'il vaso': 'si', 'la notte': 'no', 'la strada': 'no' };
+const TIMBRI = [
+  { nome: 'Podcast', inchiostro: '#b2392b', dove: 'Documenti › Podcast › copertine' },
+  { nome: 'Blog', inchiostro: '#5b3f8c', dove: 'Documenti › Blog › immagini' },
+  { nome: 'Fumetto', inchiostro: '#2c4f86', dove: 'Disegni › Capitolo 3' },
+];
+const giaTimbrate = { 'il faro': ['Podcast'], 'la vignetta': ['Fumetto'], 'il vaso': ['Blog'] };
+const provino = document.getElementById('provino');
+provino.innerHTML = '<span class="bordo-pellicola" aria-hidden="true">MENABÒ · PELLICOLA 5063 · ▸</span>';
+for (let s = 0; s < 3; s++) {
+  const striscia = document.createElement('div');
+  striscia.className = 'striscia';
+  for (let i = 0; i < 4; i++) {
+    const n = s * 4 + i, nome = nomi[n];
+    const f = document.createElement('div');
+    f.className = 'fotogramma'; f.tabIndex = 0; f.dataset.nome = nome;
+    f.setAttribute('role', 'button'); f.setAttribute('aria-label', nome);
+    f.innerHTML = `<div class="immagine" style='background-image:${sceneUrl(nome)}'></div><span class="numero" aria-hidden="true">${n + 1}  ▸ ${n + 1}A</span>`;
+    if (SEGNI[nome]) {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'segno'); svg.setAttribute('viewBox', '0 0 128 85'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+      svg.innerHTML = SEGNI[nome] === 'si'
+        ? `<path d="${cerchioAMano(64, 42.5, 58, 38)}"/>`
+        : `<path d="${lineaAMano(30, 18, 98, 68)}"/><path d="${lineaAMano(96, 16, 32, 70)}"/>`;
+      f.append(svg);
+    }
+    for (const t of giaTimbrate[nome] || []) timbra(f, TIMBRI.find((x) => x.nome === t), false);
+    striscia.append(f);
+  }
+  provino.append(striscia);
+}
+
+function timbra(fotogramma, timbro, conMovimento = true) {
+  const gia = [...fotogramma.querySelectorAll('.impronta')].find((i) => i.dataset.timbro === timbro.nome);
+  if (gia) { gia.remove(); return; }
+  const i = document.createElement('span');
+  i.className = 'impronta'; i.dataset.timbro = timbro.nome; i.textContent = timbro.nome;
+  i.style.setProperty('--inchiostro', timbro.inchiostro);
+  i.style.rotate = ((caso() - .5) * 16).toFixed(1) + 'deg';
+  if (!conMovimento) i.style.animation = 'none';
+  fotogramma.append(i);
+}
+
+// --- I timbri sulla rastrelliera ---
+const elencoTimbri = document.getElementById('timbri');
+let inMano = null;
+for (const t of TIMBRI) {
+  const li = document.createElement('li');
+  li.innerHTML = `<button class="timbro" type="button" aria-pressed="false" style="--inchiostro:${t.inchiostro}">
+    <svg viewBox="0 0 60 70" aria-hidden="true">
+      <ellipse cx="30" cy="12" rx="11" ry="10" fill="#7a5134"/><ellipse cx="27" cy="9" rx="4" ry="3" fill="#a5754f" opacity=".7"/>
+      <path d="M24 20 H36 L38 40 H22Z" fill="#6a4329"/>
+      <rect x="6" y="40" width="48" height="14" rx="1.5" fill="#3c2c26"/><rect x="6" y="40" width="48" height="3" fill="#5a453c"/>
+      <rect x="8" y="54" width="44" height="7" fill="${t.inchiostro}" opacity=".9"/>
+    </svg>
+    <span><span class="nome">${t.nome}</span><span class="dove">va in <i>${t.dove}</i></span></span></button>`;
+  const b = li.firstElementChild;
+  b.addEventListener('click', () => {
+    const prendo = inMano !== t;
+    document.querySelectorAll('.timbro').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+    inMano = prendo ? t : null;
+    b.setAttribute('aria-pressed', String(prendo));
+    document.body.classList.toggle('in-mano', prendo);
+  });
+  elencoTimbri.append(li);
+}
+provino.addEventListener('click', (e) => {
+  const f = e.target.closest('.fotogramma');
+  if (f && inMano) timbra(f, inMano);
+});
+provino.addEventListener('keydown', (e) => {
+  const f = e.target.closest('.fotogramma');
+  if (!f) return;
+  if (e.key === 'Enter' && inMano) timbra(f, inMano);
+  if (e.key === 'Enter' && !inMano) apriOscura(f.dataset.nome);
+});
+provino.addEventListener('dblclick', (e) => {
+  const f = e.target.closest('.fotogramma');
+  if (f && !inMano) apriOscura(f.dataset.nome);
+});
+
+// --- Le due stanze ---
+const tavolo = document.getElementById('tavolo'), oscura = document.getElementById('oscura');
+function apriOscura(nome = 'il faro') {
+  document.getElementById('nome-foto').textContent = nome;
+  document.getElementById('immagine-grande').style.backgroundImage = sceneUrl(nome);
+  copertina.style.backgroundImage = sceneUrl(nome);
+  tavolo.hidden = true; oscura.hidden = false;
+  requestAnimationFrame(aggiornaTaglio);
+}
+document.getElementById('vai-oscura').addEventListener('click', () => apriOscura());
+document.getElementById('vai-tavolo').addEventListener('click', () => { oscura.hidden = true; tavolo.hidden = false; });
+
+// --- Le squadrette: il taglio quadrato, spostato con quella in alto, allargato con quella in basso ---
+const stampa = document.getElementById('stampa'), copertina = document.getElementById('copertina');
+const taglio = { x: .62, y: .12, lato: .66 }; // in frazioni dell'altezza; la foto è 3:2
+function aggiornaTaglio() {
+  const W = stampa.clientWidth, H = stampa.clientHeight;
+  const lato = taglio.lato * H;
+  taglio.x = Math.min(Math.max(taglio.x, 0), (W - lato) / H);
+  taglio.y = Math.min(Math.max(taglio.y, 0), (H - lato) / H);
+  const x = taglio.x * H, y = taglio.y * H;
+  const v = (id, l, t, w, h) => Object.assign(document.getElementById(id).style, { left: l + 'px', top: t + 'px', width: Math.max(0, w) + 'px', height: Math.max(0, h) + 'px' });
+  v('velo-alto', 0, 0, W, y); v('velo-basso', 0, y + lato, W, H - y - lato);
+  v('velo-sinistra', 0, y, x, lato); v('velo-destra', x + lato, y, W - x - lato, lato);
+  const sA = document.getElementById('squadra-alto'), sB = document.getElementById('squadra-basso');
+  const q = sA.offsetWidth * .22;
+  Object.assign(sA.style, { left: x - q + 'px', top: y - q + 'px' });
+  Object.assign(sB.style, { left: x + lato - sB.offsetWidth + q + 'px', top: y + lato - sB.offsetHeight + q + 'px' });
+  const misura = document.getElementById('misura');
+  misura.textContent = 'quadrata · 3000 × 3000';
+  Object.assign(misura.style, { left: x + 'px', top: y + lato + q + 8 + 'px' });
+  // La copertina sul telefono mostra proprio il pezzo scelto
+  const scala = copertina.clientWidth / lato;
+  copertina.style.backgroundSize = `${W * scala}px ${H * scala}px`;
+  copertina.style.backgroundPosition = `${-x * scala}px ${-y * scala}px`;
+}
+function trascina(id, cosa) {
+  const el = document.getElementById(id);
+  let inizio = null;
+  el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); inizio = { px: e.clientX, py: e.clientY, ...taglio }; });
+  el.addEventListener('pointermove', (e) => {
+    if (!inizio) return;
+    const H = stampa.clientHeight, dx = (e.clientX - inizio.px) / H, dy = (e.clientY - inizio.py) / H;
+    if (cosa === 'sposta') { taglio.x = inizio.x + dx; taglio.y = inizio.y + dy; }
+    else taglio.lato = Math.min(Math.max(inizio.lato + Math.max(dx, dy), .25), 1);
+    aggiornaTaglio();
+  });
+  el.addEventListener('pointerup', () => { inizio = null; });
+  el.addEventListener('keydown', (e) => {
+    const passo = e.shiftKey ? .05 : .01;
+    const d = { ArrowLeft: [-passo, 0], ArrowRight: [passo, 0], ArrowUp: [0, -passo], ArrowDown: [0, passo] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    if (cosa === 'sposta') { taglio.x += d[0]; taglio.y += d[1]; }
+    else taglio.lato = Math.min(Math.max(taglio.lato + d[0] + d[1], .25), 1);
+    aggiornaTaglio();
+  });
+}
+trascina('squadra-alto', 'sposta');
+trascina('squadra-basso', 'allarga');
+addEventListener('resize', () => { if (!oscura.hidden) aggiornaTaglio(); });
+if (location.hash === '#oscura') apriOscura('il faro');
+</script>
+</body>
+</html>
