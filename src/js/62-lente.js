@@ -77,7 +77,7 @@ foto.addEventListener('dblclick', (e) => {
 
 // La rotella (e il pizzico sul trackpad) ingrandisce intorno al puntatore
 visore.addEventListener('wheel', (e) => {
-  if (!vista.w || e.target.closest('.filo-foto')) return;
+  if (!vista.w) return;
   e.preventDefault();
   const passo = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
   ingrandisciDi(Math.exp(-passo * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX, e.clientY);

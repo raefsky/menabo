@@ -77,6 +77,8 @@ const impronta = () => pagina.evaluate(async () => {
 const improntaIniziale = await impronta();
 
 await pagina.click('#cmd-apri-grande');
+await pagina.waitForFunction(() => document.querySelector('.miniatura[aria-selected="true"]') === document.activeElement);
+await pagina.keyboard.press('Enter'); // dal provino alla camera oscura
 await pagina.waitForFunction(() => document.getElementById('foto').complete && document.getElementById('foto').dataset.nome === 'a orizzonte.png');
 await pagina.mouse.move(640, 300);
 await pagina.click('#cmd-sistema');

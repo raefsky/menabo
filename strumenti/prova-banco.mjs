@@ -1,4 +1,4 @@
-// Prova della tappa 1: il banco.
+// Prova della tappa 1 (aggiornata alla tappa 8): il tavolo vuoto.
 //   node strumenti/prova-banco.mjs [cartella-per-le-foto]
 // Serve l'app su 127.0.0.1, la apre in Chromium e controlla: caratteri inclusi,
 // testo più grande (anche dopo una ricarica), nomi dei comandi, scheda delle informazioni,
@@ -50,8 +50,10 @@ pagina.on('console', (m) => { if (m.type() === 'error') errori.push(m.text()); }
 
 await pagina.goto(url);
 await pagina.evaluate(() => document.fonts.ready);
+// Il carattere dei testi si carica quando serve la prima volta
+await pagina.evaluate(() => document.fonts.load('400 16px "Libre Franklin"'));
 
-// 1. Il banco
+// 1. Il tavolo
 controlla(await pagina.title() === 'Menabò', 'il titolo della pagina è Menabò');
 controlla(await pagina.locator('h1').textContent() === 'Menabò', 'la testata dice Menabò');
 const caratteri = await pagina.evaluate(() => ({
@@ -63,13 +65,13 @@ const caratteri = await pagina.evaluate(() => ({
 controlla(caratteri.caricati.includes('Bodoni Moda'), 'il carattere dei titoli è caricato dall\'app', caratteri.caricati.join(', '));
 controlla(caratteri.caricati.includes('Oswald'), 'il carattere dei comandi è caricato dall\'app', caratteri.caricati.join(', '));
 controlla(caratteri.caricati.includes('Libre Franklin'), 'il carattere dei testi è caricato dall\'app', caratteri.caricati.join(', '));
-if (cartellaFoto) await pagina.screenshot({ path: join(cartellaFoto, '1-banco.png') });
+if (cartellaFoto) await pagina.screenshot({ path: join(cartellaFoto, '1-tavolo.png') });
 
 // 2. Il nome dei comandi
 const etichetta = pagina.locator('#etichetta');
 await pagina.hover('#cmd-testo');
 controlla(await etichetta.isVisible() && await etichetta.textContent() === 'Testo più grande', 'al passaggio del mouse compare "Testo più grande"');
-await pagina.mouse.move(600, 600);
+await pagina.mouse.move(150, 700);
 controlla(await etichetta.isHidden(), 'togliendo il mouse il nome sparisce');
 await pagina.keyboard.press('Tab');
 controlla(await etichetta.isVisible(), 'con la tastiera il nome compare sul comando raggiunto');
@@ -85,7 +87,7 @@ controlla(dopo > prima * 1.2, 'un clic ingrandisce il testo', `${prima}px → ${
 controlla(await pagina.getAttribute('#cmd-testo', 'aria-pressed') === 'true', 'il comando risulta premuto');
 controlla(await etichetta.textContent() === 'Testo normale', 'il nome del comando diventa "Testo normale"');
 const testoInvito = await pagina.locator('.invito').evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
-controlla(testoInvito >= 21, 'anche le frasi del banco crescono', `${testoInvito}px`);
+controlla(testoInvito >= 21, 'anche le frasi del tavolo crescono', `${testoInvito}px`);
 const etichettaGrande = await etichetta.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
 controlla(etichettaGrande >= 18, 'anche i nomi dei comandi crescono', `${etichettaGrande}px`);
 if (cartellaFoto) await pagina.screenshot({ path: join(cartellaFoto, '2-testo-grande.png') });
@@ -118,11 +120,11 @@ const contrasto = await pagina.evaluate(() => {
   };
   const fondo = lum(rgb(getComputedStyle(document.body).backgroundColor));
   const misura = (sel) => { const l = lum(rgb(getComputedStyle(document.querySelector(sel)).color)); return (Math.max(l, fondo) + 0.05) / (Math.min(l, fondo) + 0.05); };
-  return { titolo: misura('h1'), invito: misura('.invito'), occhiello: misura('.occhiello') };
+  return { titolo: misura('h1'), invito: misura('.invito'), motto: misura('.motto') };
 });
 controlla(contrasto.titolo >= 7, 'contrasto della testata alto', contrasto.titolo.toFixed(1));
 controlla(contrasto.invito >= 7, 'contrasto delle frasi alto', contrasto.invito.toFixed(1));
-controlla(contrasto.occhiello >= 3, 'contrasto della scritta rossa sufficiente per un titoletto', contrasto.occhiello.toFixed(1));
+controlla(contrasto.motto >= 4.5, 'contrasto del motto sufficiente', contrasto.motto.toFixed(1));
 
 // 6. Manifesto e icone, per installare l'app
 const manifesto = await (await pagina.request.get(url + 'manifest.webmanifest')).json();
@@ -153,10 +155,10 @@ const calmo = await browser.newContext({ reducedMotion: 'reduce' });
 await calmo.route('**/*', (route) => new URL(route.request().url()).hostname === '127.0.0.1' ? route.continue() : (usciti.push(route.request().url()), route.abort()));
 const paginaCalma = await calmo.newPage();
 await paginaCalma.goto(url);
-const animazione = await paginaCalma.locator('.stampa').first().evaluate((e) => getComputedStyle(e).animationName);
-controlla(animazione === 'none', 'con il movimento ridotto le stampe stanno ferme', animazione);
-const animazioneNormale = await pagina.locator('.stampa').first().evaluate((e) => getComputedStyle(e).animationName);
-controlla(animazioneNormale === 'dondola', 'altrimenti le stampe dondolano piano', animazioneNormale);
+const transizione = await paginaCalma.locator('#cmd-apri-grande').evaluate((e) => getComputedStyle(e).transitionDuration);
+controlla(transizione.split(',').every((t) => parseFloat(t) === 0), 'con il movimento ridotto i comandi non si muovono', transizione);
+const transizioneNormale = await pagina.locator('#cmd-apri-grande').evaluate((e) => getComputedStyle(e).transitionDuration);
+controlla(transizioneNormale.split(',').some((t) => parseFloat(t) > 0), 'altrimenti si muovono appena', transizioneNormale);
 await calmo.close();
 
 // 9. Nessun errore, niente fuori dal computer

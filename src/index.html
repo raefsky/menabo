@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Menabò</title>
 <meta name="description" content="Menabò, un visualizzatore di immagini con l'anima di una camera oscura. Le immagini restano sul tuo computer.">
-<meta name="theme-color" content="#141111">
+<meta name="theme-color" content="#f1eadb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone/icona.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icone/menabo-180.png">
@@ -16,11 +16,9 @@
 </style>
 </head>
 <body>
-<div class="lampada" aria-hidden="true"></div>
-<div class="retino" aria-hidden="true"></div>
 
 <nav class="comandi" aria-label="Comandi">
-  <button type="button" class="comando" id="cmd-apri" aria-label="Apri una cartella" data-nome="Apri una cartella">
+  <button type="button" class="comando solo-tavolo" id="cmd-apri" aria-label="Apri una cartella" data-nome="Apri una cartella">
     <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
       <!-- il cassetto dello schedario, con la maniglia e il portacartellino -->
       <path class="mobile" d="M6 14 L10 8 H38 L42 14"/>
@@ -83,42 +81,33 @@
 </nav>
 <div class="etichetta" id="etichetta" role="tooltip" hidden></div>
 
-<main class="banco">
-  <svg class="filo" viewBox="0 0 900 260" aria-hidden="true" focusable="false">
-    <defs>
-      <pattern id="puntini" width="7" height="7" patternUnits="userSpaceOnUse">
-        <circle cx="3.5" cy="3.5" r="1.1" fill="#3a2f26" opacity=".22"/>
-      </pattern>
-      <radialGradient id="velo" cx="50%" cy="45%" r="60%">
-        <stop offset="0" stop-color="#f3ead6"/>
-        <stop offset="1" stop-color="#d9ccb0"/>
-      </radialGradient>
-    </defs>
-    <path class="corda" d="M0 36 Q450 92 900 36"/>
-    <g class="stampa s1" style="transform-origin:190px 62px">
-      <rect x="128" y="60" width="124" height="158" fill="url(#velo)"/>
-      <rect x="128" y="60" width="124" height="158" fill="url(#puntini)"/>
-      <rect x="140" y="72" width="100" height="112" class="riquadro"/>
-      <g class="molletta"><rect x="183" y="44" width="7" height="30" rx="2"/><rect x="191" y="44" width="7" height="30" rx="2"/><rect x="181" y="56" width="19" height="4" class="molla"/></g>
-    </g>
-    <g class="stampa s2" style="transform-origin:452px 76px">
-      <rect x="378" y="74" width="148" height="114" fill="url(#velo)"/>
-      <rect x="378" y="74" width="148" height="114" fill="url(#puntini)"/>
-      <rect x="390" y="86" width="124" height="74" class="riquadro"/>
-      <g class="molletta"><rect x="444" y="58" width="7" height="30" rx="2"/><rect x="452" y="58" width="7" height="30" rx="2"/><rect x="442" y="70" width="19" height="4" class="molla"/></g>
-    </g>
-    <g class="stampa s3" style="transform-origin:712px 62px">
-      <rect x="655" y="60" width="114" height="114" fill="url(#velo)"/>
-      <rect x="655" y="60" width="114" height="114" fill="url(#puntini)"/>
-      <rect x="667" y="72" width="90" height="90" class="riquadro"/>
-      <g class="molletta"><rect x="705" y="44" width="7" height="30" rx="2"/><rect x="713" y="44" width="7" height="30" rx="2"/><rect x="703" y="56" width="19" height="4" class="molla"/></g>
-    </g>
-  </svg>
-
-  <div class="testata">
-    <p class="occhiello">Camera oscura</p>
+<main class="tavolo" id="tavolo">
+  <header class="testata">
     <h1>Menabò</h1>
-    <p class="invito" id="invito">Il banco è pronto.<br>Apri una cartella per cominciare.</p>
+    <p class="motto">le immagini aspettano il loro posto</p>
+    <button type="button" class="porta" id="cmd-oscura" hidden>
+      <span class="lampadina" aria-hidden="true"></span><span class="targa">Camera oscura</span>
+    </button>
+    <svg class="riga-matita" viewBox="0 0 1000 10" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M2 5.2 L70 5.9 L140 4.6 L215 5.5 L290 4.9 L360 6 L440 5 L520 4.4 L600 5.6 L680 5.1 L760 4.5 L840 5.8 L920 5 L998 5.4"/>
+    </svg>
+  </header>
+
+  <section class="invito-zona" id="invito-zona">
+    <svg class="foglio-vuoto" viewBox="0 0 260 200" aria-hidden="true" focusable="false">
+      <!-- un foglio di menabò ancora vuoto, con gli spazi disegnati a matita -->
+      <rect class="foglio" x="20" y="14" width="220" height="172" transform="rotate(-2 130 100)"/>
+      <circle class="puntina" cx="130" cy="17" r="5"/>
+      <g class="matita" transform="rotate(-2 130 100)">
+        <path d="M40 36 L130 35.4 L129.6 104 L40.6 104.6 Z"/>
+        <path d="M144 35.6 L220.4 36 L220 70 L143.6 69.6 Z"/>
+        <path d="M144 80 L220 80.4 L220.5 104.2 L144.4 104 Z"/>
+        <path d="M40.4 118 L220 117.5 L220.3 166 L40 166.4 Z"/>
+        <path d="M52 50 L118 92 M118 50 L52 92" class="croce"/>
+        <path d="M54 130 H150 M54 140 H200 M54 150 H176" class="righe"/>
+      </g>
+    </svg>
+    <p class="invito" id="invito">Il tavolo è pronto.<br>Apri una cartella per cominciare.</p>
     <p class="nota-carica" id="nota-carica" hidden>Il browser potrebbe chiamare il pulsante «Carica», ma le immagini restano sul tuo computer.</p>
     <button type="button" class="comando grande" id="cmd-apri-grande" aria-label="Apri una cartella" data-nome="Apri una cartella">
       <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -128,11 +117,23 @@
         <rect class="portacartellino" x="17" y="19" width="14" height="7" rx=".8"/>
         <path class="maniglia" d="M18 32 Q24 36.5 30 32"/>
       </svg>
+      <span class="dicitura" aria-hidden="true">Apri una cartella</span>
     </button>
-  </div>
+  </section>
+
+  <section class="provino-zona" id="provino-zona" aria-label="Il provino della cartella" hidden>
+    <p class="nota-matita" id="nota-provino"></p>
+    <div class="scorrimento" id="scorrimento">
+      <div class="provino" id="binario" role="listbox" aria-label="Le immagini della cartella" tabindex="-1"></div>
+    </div>
+  </section>
 </main>
 
-<section class="visore" id="visore" aria-label="Immagine" hidden>
+<section class="visore" id="visore" aria-label="Camera oscura" tabindex="-1" hidden>
+  <div class="testa-oscura">
+    <button type="button" class="nastro" id="cmd-tavolo">← torna al tavolo</button>
+    <p class="contatore" id="contatore" aria-hidden="true"></p>
+  </div>
   <img class="foto" id="foto" alt="">
   <div class="cartolina" id="cartolina" hidden>
     <p class="cartolina-titolo" id="cartolina-titolo"></p>
@@ -154,12 +155,6 @@
   <button type="button" class="comando freccia avanti" id="cmd-successiva" aria-label="Foto successiva" data-nome="Foto successiva" data-tasto="→">
     <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="manina"><use href="#manina"/></svg>
   </button>
-  <div class="filo-foto" id="filo-foto" hidden>
-    <p class="contatore" id="contatore" aria-hidden="true"></p>
-    <div class="scorrimento" id="scorrimento" role="listbox" aria-label="Le immagini della cartella" tabindex="-1">
-      <div class="binario" id="binario"></div>
-    </div>
-  </div>
 </section>
 <section class="banco-lavoro" id="banco-lavoro" aria-label="Sistemare la foto" hidden>
   <figure class="pannello">

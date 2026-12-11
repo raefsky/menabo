@@ -1,5 +1,5 @@
-// Prova della tappa 3: il filo, il cartellino, ingrandire, schermo intero.
-//   node strumenti/prova-filo.mjs [cartella-per-le-foto]
+// Prova delle tappe 3 e 8: il provino con mille immagini, il cartellino, ingrandire, schermo intero.
+//   node strumenti/prova-provino.mjs [cartella-per-le-foto]
 // Usa una cartella di mille immagini generate, più una molto grande (4000 × 3000)
 // e una rovinata, nello spazio privato del browser (OPFS).
 import { createRequire } from 'node:module';
@@ -87,30 +87,26 @@ const posizione = () => pagina.evaluate(() => {
   const r = document.getElementById('foto').getBoundingClientRect();
   return { x: r.left, y: r.top, w: r.width, h: r.height };
 });
-const filoRitirato = () => pagina.evaluate(() => document.getElementById('filo-foto').classList.contains('ritirato'));
 const appese = () => pagina.evaluate(() => document.querySelectorAll('.miniatura').length);
+const scelta = () => pagina.evaluate(() => Number(document.querySelector('.miniatura[aria-selected="true"]')?.dataset.indice));
+const alTavolo = async () => { await pagina.keyboard.press('Escape'); await pagina.waitForFunction(() => document.getElementById('visore').hidden); };
 
-// 1. Mille immagini: la prima compare subito
+// 1. Mille immagini: il provino compare subito
 let t0 = Date.now();
 await pagina.click('#cmd-apri-grande');
-await attendiFoto('img 0000 enorme.jpg');
+await pagina.waitForFunction(() => document.querySelector('.miniatura[aria-selected="true"]'));
 const tempoApertura = Date.now() - t0;
-controlla(tempoApertura < 3000, 'con mille immagini la prima foto, enorme, compare subito', `${tempoApertura} ms`);
-
-// 2. Il filo compare in basso solo quando il mouse si avvicina
-controlla(await filoRitirato(), 'all\'inizio il filo è ritirato: solo la foto');
-await pagina.mouse.move(640, 790);
-await pagina.waitForTimeout(400);
-controlla(!(await filoRitirato()), 'avvicinando il mouse al bordo in basso il filo compare');
+controlla(tempoApertura < 3000, 'con mille immagini il provino compare subito', `${tempoApertura} ms`);
 await pagina.waitForFunction(() => document.querySelectorAll('.miniatura img').length >= 12, null, { timeout: 15000 });
 controlla(true, 'le miniature visibili si preparano');
 const quanteAppese = await appese();
-controlla(quanteAppese <= 40, 'nella pagina ci sono solo le miniature visibili, non mille', `${quanteAppese}`);
-controlla(await pagina.locator('#contatore').textContent() === '1 di 1001', 'il filo dice a che punto sei', await pagina.locator('#contatore').textContent());
+controlla(quanteAppese <= 80, 'nella pagina ci sono solo le strisce visibili, non mille foto', `${quanteAppese}`);
 await pagina.waitForFunction(() => document.querySelector('.miniatura[data-indice="2"] .vuota')?.textContent === '?', null, { timeout: 10000 });
 controlla(true, 'la miniatura di un file rovinato è una carta con un punto di domanda');
+controlla((await pagina.locator('#nota-provino').textContent()).includes('1001 immagini'), 'la nota dice quante immagini ci sono');
 
 // La miniatura ha il colore giusto: la 0001 è arancione-rossa (tinta 47)
+await pagina.waitForFunction(() => document.querySelector('.miniatura[data-indice="1"] img'), null, { timeout: 10000 });
 const coloreMiniatura = await pagina.evaluate(async () => {
   const img = document.querySelector('.miniatura[data-indice="1"] img');
   await img.decode();
@@ -119,42 +115,40 @@ const coloreMiniatura = await pagina.evaluate(async () => {
   return { colore: [...g.getImageData(5, c.height - 5, 1, 1).data].slice(0, 3), altezza: img.naturalHeight };
 });
 controlla(Math.abs(coloreMiniatura.colore[0] - 217) < 25 && Math.abs(coloreMiniatura.colore[1] - 179) < 25, 'la miniatura mostra la sua immagine', coloreMiniatura.colore.join(','));
-controlla(coloreMiniatura.altezza === 160, 'la miniatura è piccola: 160 pixel di altezza', `${coloreMiniatura.altezza}`);
+controlla(coloreMiniatura.altezza <= 240, 'la miniatura è piccola: al massimo 240 pixel di altezza', `${coloreMiniatura.altezza}`);
 await pagina.hover('.miniatura[data-indice="5"]');
 controlla((await pagina.locator('#etichetta').textContent()) === 'img 0005.jpg', 'passando sopra una miniatura compare il nome del file');
-if (cartellaFoto) await pagina.screenshot({ path: join(cartellaFoto, '1-filo.png') });
+if (cartellaFoto) await pagina.screenshot({ path: join(cartellaFoto, '1-provino.png') });
 
-// 3. Un clic su una miniatura apre quella foto
+// 2. Un clic sceglie, un doppio clic apre in camera oscura
 await pagina.click('.miniatura[data-indice="5"]');
+controlla(await scelta() === 5 && await pagina.locator('#visore').isHidden(), 'un clic sceglie la foto sul provino, senza aprirla');
+const cerchio = await pagina.locator('.miniatura[data-indice="5"] .cerchio').isVisible();
+controlla(cerchio, 'la foto scelta è cerchiata a matita rossa');
+await pagina.dblclick('.miniatura[data-indice="5"]');
 await attendiFoto('img 0005.jpg');
-controlla(true, 'un clic sulla miniatura apre la sua foto');
-controlla(await pagina.getAttribute('.miniatura[data-indice="5"]', 'aria-selected') === 'true', 'la miniatura della foto aperta è sotto la luce rossa');
-controlla(await pagina.locator('#contatore').textContent() === '6 di 1001', 'il contatore segue', await pagina.locator('#contatore').textContent());
+controlla(await pagina.locator('#contatore').textContent() === '6 di 1001', 'il doppio clic la apre in camera oscura, e il contatore dice a che punto sei', await pagina.locator('#contatore').textContent());
 
-// 4. Allontanando il mouse il filo si ritira
-await pagina.mouse.move(640, 300);
-await pagina.waitForTimeout(800);
-controlla(await filoRitirato(), 'allontanando il mouse il filo si ritira');
-
-// 5. Fine: l'ultima foto, e il filo scorre fino a lei
+// 3. Fine in camera oscura: l'ultima foto; tornando al tavolo il provino scorre fino a lei
 await pagina.keyboard.press('End');
 await attendiFoto('img 1000.jpg');
-await pagina.mouse.move(640, 790);
-await pagina.waitForTimeout(400);
+controlla(await pagina.locator('#contatore').textContent() === '1001 di 1001', 'Fine porta all\'ultima foto', await pagina.locator('#contatore').textContent());
+await alTavolo();
 const finale = await pagina.evaluate(() => {
   const s = document.getElementById('scorrimento');
-  return { fine: s.scrollLeft + s.clientWidth >= s.scrollWidth - 2, appesa: !!document.querySelector('.miniatura[data-indice="1000"][aria-selected="true"]') };
+  const m = document.querySelector('.miniatura[data-indice="1000"][aria-selected="true"]');
+  const r = m?.getBoundingClientRect(), rs = s.getBoundingClientRect();
+  return { vista: !!m && r.top >= rs.top && r.bottom <= rs.bottom, fuoco: document.activeElement === m };
 });
-controlla(finale.fine && finale.appesa, 'con Fine il filo scorre fino all\'ultima miniatura');
-controlla(await pagina.locator('#contatore').textContent() === '1001 di 1001', 'e il contatore dice l\'ultima', await pagina.locator('#contatore').textContent());
+controlla(finale.vista && finale.fuoco, 'tornando al tavolo il provino scorre fino all\'ultima foto, scelta e pronta per la tastiera', JSON.stringify(finale));
 
-// 6. Scorrere tutto il filo: ogni fotogramma resta breve, e la pagina leggera
+// 4. Scorrere tutto il provino: ogni fotogramma resta breve, e la pagina leggera
 const fotogrammi = await pagina.evaluate(async () => {
   const s = document.getElementById('scorrimento');
   const durate = [];
   let prima = performance.now();
-  for (let x = s.scrollWidth; x >= 0; x -= 600) {
-    s.scrollLeft = x;
+  for (let y = s.scrollHeight; y >= 0; y -= 500) {
+    s.scrollTop = y;
     await new Promise((ok) => requestAnimationFrame(ok));
     const ora = performance.now();
     durate.push(ora - prima);
@@ -163,7 +157,7 @@ const fotogrammi = await pagina.evaluate(async () => {
   durate.sort((a, b) => a - b);
   return { medio: durate.reduce((a, b) => a + b, 0) / durate.length, lento: durate[Math.floor(durate.length * 0.95)], passi: durate.length };
 });
-controlla(fotogrammi.medio < 34 && fotogrammi.lento < 60, 'il filo si scorre tutto senza intoppi',
+controlla(fotogrammi.medio < 34 && fotogrammi.lento < 60, 'il provino si scorre tutto senza intoppi',
   `${fotogrammi.passi} passi, fotogramma medio ${fotogrammi.medio.toFixed(0)} ms, i più lenti ${fotogrammi.lento.toFixed(0)} ms`);
 await pagina.waitForTimeout(1500);
 const memoria = await pagina.evaluate(() => ({
@@ -171,14 +165,23 @@ const memoria = await pagina.evaluate(() => ({
   indirizzi: window.__indirizziVivi - document.querySelectorAll('.miniatura img').length - 1,
   heap: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : -1,
 }));
-controlla(memoria.appese <= 40, 'dopo lo scorrimento restano poche miniature nella pagina', `${memoria.appese}`);
-controlla(memoria.indirizzi <= 3, 'e al massimo tre foto grandi pronte', `${memoria.indirizzi}`);
+controlla(memoria.appese <= 80, 'dopo lo scorrimento restano poche miniature nella pagina', `${memoria.appese}`);
+controlla(memoria.indirizzi === 0, 'e al tavolo nessuna foto grande in memoria', `${memoria.indirizzi}`);
 controlla(memoria.heap > 0 && memoria.heap < 150, 'la memoria usata resta contenuta', `${memoria.heap} MB`);
 
-// 7. Le frecce rispondono subito
+// 5. La tastiera sul provino: frecce, su e giù di una striscia, Inizio
+controlla(await pagina.evaluate(() => document.getElementById('binario').contains(document.activeElement)), 'scorrendo lontano dalla foto scelta, la tastiera resta sul provino');
 await pagina.keyboard.press('Home');
-await attendiFoto('img 0000 enorme.jpg');
+controlla(await scelta() === 0, 'Inizio sceglie la prima foto');
+const colonne = await pagina.evaluate(() => Math.round(document.querySelector('.striscia').querySelectorAll('.miniatura').length));
+await pagina.keyboard.press('ArrowDown');
+controlla(await scelta() === colonne, 'la freccia giù scende di una striscia', `${await scelta()} su ${colonne} colonne`);
+await pagina.keyboard.press('ArrowUp');
 await pagina.keyboard.press('ArrowRight');
+controlla(await scelta() === 1 && await pagina.evaluate(() => document.activeElement?.dataset.indice === '1'), 'la freccia destra sceglie la foto accanto, e il fuoco la segue');
+
+// 6. Le frecce in camera oscura rispondono subito
+await pagina.keyboard.press('Enter');
 await attendiFoto('img 0001.jpg');
 t0 = Date.now();
 for (let i = 2; i <= 21; i++) {
@@ -274,21 +277,18 @@ await pagina.click('#cmd-schermo');
 await pagina.waitForTimeout(300);
 controlla(await pagina.evaluate(() => !document.fullscreenElement), 'un altro clic esce dallo schermo intero');
 
-// 11. Tastiera: dal filo con Tab, e Invio apre
-await pagina.mouse.move(640, 300);
-await pagina.locator('.miniatura[aria-selected="true"]').focus();
-await pagina.waitForTimeout(500); // il filo compare con un breve movimento
-controlla(!(await pagina.evaluate(() => getComputedStyle(document.getElementById('filo-foto')).opacity === '0')), 'con la tastiera sul filo, il filo resta visibile');
-await pagina.keyboard.press('ArrowRight');
-await attendiFoto('img 0002.jpg');
-controlla(await pagina.evaluate(() => document.activeElement?.dataset.indice === '2'), 'le frecce spostano anche la luce sul filo');
+// 11. Tornando al tavolo, è scelta la foto che guardavi
+await alTavolo();
+controlla(await scelta() === 1, 'tornando al tavolo è scelta l\'ultima foto guardata', `${await scelta()}`);
 
 // 12. Testo più grande: le miniature crescono con il resto
-const passoPrima = await pagina.evaluate(() => document.querySelector('.miniatura[data-indice="3"]').offsetLeft - document.querySelector('.miniatura[data-indice="2"]').offsetLeft);
+const larghezza = () => pagina.evaluate(() => document.querySelector('.miniatura').getBoundingClientRect().width);
+const largaPrima = await larghezza();
 await pagina.click('#cmd-testo');
 await pagina.waitForTimeout(200);
-const passoDopo = await pagina.evaluate(() => document.querySelector('.miniatura[data-indice="3"]').offsetLeft - document.querySelector('.miniatura[data-indice="2"]').offsetLeft);
-controlla(passoDopo > passoPrima * 1.2, 'con il testo più grande crescono anche le miniature', `${passoPrima} → ${passoDopo}`);
+const largaDopo = await larghezza();
+controlla(largaDopo > largaPrima * 1.1, 'con il testo più grande crescono anche le miniature', `${largaPrima.toFixed(0)} → ${largaDopo.toFixed(0)}`);
+controlla(await scelta() === 1, 'e la foto scelta resta scelta');
 await pagina.click('#cmd-testo');
 
 controlla(errori.length === 0, 'nessun errore nella pagina', errori.join(' | '));

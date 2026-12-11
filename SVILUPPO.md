@@ -55,15 +55,15 @@ La finestra "Scegli cartella" del sistema non si può pilotare: la prova la sost
 
 Nella prova della scelta dei file, i file si passano già in memoria: passati dal disco, Playwright perde quelli con gli accenti nel nome. È un limite dello strumento di prova, non dell'app.
 
-Per la tappa 3, il filo, il cartellino, ingrandire e schermo intero:
+Per le tappe 3 e 8, il provino, il cartellino, ingrandire e schermo intero:
 
 ```bash
-node strumenti/prova-filo.mjs
+node strumenti/prova-provino.mjs
 ```
 
-Prepara nello spazio privato del browser una cartella di mille immagini, più una da 4000 × 3000 e una rovinata (ci vogliono una ventina di secondi). Controlla che la prima foto compaia subito, che nella pagina restino solo le miniature visibili, che i fotogrammi restino brevi mentre il filo scorre, la memoria, la rapidità delle frecce, il cartellino, il contafili, la rotella, il trascinamento, il doppio clic, lo schermo intero e la tastiera sul filo.
+Prepara nello spazio privato del browser una cartella di mille immagini, più una da 4000 × 3000 e una rovinata (ci vogliono una ventina di secondi). Controlla che il provino compaia subito, che nella pagina restino solo le strisce visibili, che i fotogrammi restino brevi mentre il provino scorre, la memoria, la tastiera sul provino, il passaggio tra tavolo e camera oscura, la rapidità delle frecce, il cartellino, il contafili, la rotella, il trascinamento, il doppio clic e lo schermo intero.
 
-Le miniature si preparano in un lavoratore a parte (`createImageBitmap` e `OffscreenCanvas`), poche alla volta e partendo da quelle al centro del filo. Si conservano come piccoli file WebP in memoria finché la cartella resta aperta.
+Le miniature si preparano in un lavoratore a parte (`createImageBitmap` e `OffscreenCanvas`), poche alla volta e partendo da quelle a metà della finestra. Si conservano come piccoli file WebP in memoria finché la cartella resta aperta.
 
 Per la tappa 5, il modo ridotto di Safari e Firefox:
 

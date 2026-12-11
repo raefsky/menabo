@@ -72,56 +72,48 @@ async function scegli(pagina, percorso) {
   return finestra;
 }
 
-// 1. Il banco spiega il pulsante «Carica»
+const nomiSulProvino = () => pagina.evaluate(() => [...document.querySelectorAll('.miniatura')].sort((a, b) => a.dataset.indice - b.dataset.indice).map((m) => m.dataset.nome));
+const sceltaSulProvino = () => pagina.evaluate(() => document.querySelector('.miniatura[aria-selected="true"]')?.dataset.nome);
+
+// 1. Il tavolo spiega il pulsante «Carica»
 let { contesto, pagina } = await nuovaPagina();
-controlla(await pagina.locator('#nota-carica').isVisible(), 'il banco spiega che le immagini restano sul computer anche se il pulsante dice «Carica»');
-if (cartellaFoto) await pagina.screenshot({ path: join(cartellaFoto, '1-banco-ridotto.png') });
+controlla(await pagina.locator('#nota-carica').isVisible(), 'il tavolo spiega che le immagini restano sul computer anche se il pulsante dice «Carica»');
+if (cartellaFoto) await pagina.screenshot({ path: join(cartellaFoto, '1-tavolo-ridotto.png') });
 
 // 2. Una cartella senza immagini
 await scegli(pagina, vuota);
 await pagina.waitForFunction(() => document.getElementById('invito').textContent.includes('non ci sono immagini'));
 controlla((await pagina.locator('#invito').textContent()).startsWith('Nella cartella Senza immagini non ci sono immagini.'), 'una cartella senza immagini lo dice, con il suo nome');
 
-// 3. La cartella di prova
+// 3. La cartella di prova: il provino
 const finestra = await scegli(pagina, cartella);
 controlla(finestra.isMultiple(), 'la finestra permette di scegliere una cartella intera');
-await pagina.waitForFunction(() => document.getElementById('foto').dataset.nome || !document.getElementById('cartolina').hidden);
-const elenco = await pagina.evaluate(() => {
-  const nomi = [];
-  return new Promise((ok) => {
-    const giro = async () => {
-      // Si scorrono le foto con la freccia e si annotano i nomi
-      for (let i = 0; i < 20; i++) {
-        const nome = document.title.replace(' · Menabò', '');
-        if (nomi.at(-1) !== nome) nomi.push(nome);
-        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-        await new Promise((r) => setTimeout(r, 120));
-      }
-      ok(nomi);
-    };
-    giro();
-  });
-});
-controlla(JSON.stringify(elenco) === JSON.stringify(ATTESE), 'si vedono tutte le immagini della cartella, in ordine di nome, senza la sottocartella e senza i file nascosti', elenco.join(' | '));
-controlla(await pagina.locator('#contatore').textContent() === `${ATTESE.length} di ${ATTESE.length}`, 'il filo conta le immagini giuste', await pagina.locator('#contatore').textContent());
-
-// Il filo prepara le miniature anche qui
-await pagina.keyboard.press('Home');
-await pagina.mouse.move(640, 795);
+await pagina.waitForFunction(() => document.querySelectorAll('.miniatura').length > 0);
+const elenco = await nomiSulProvino();
+controlla(JSON.stringify(elenco) === JSON.stringify(ATTESE), 'sul provino ci sono tutte le immagini della cartella, in ordine di nome, senza la sottocartella e senza i file nascosti', elenco.join(' | '));
+controlla((await pagina.locator('#nota-provino').textContent()).startsWith(`Dalla cartella Disegni di prova, ${ATTESE.length} immagini.`), 'la nota dice la cartella e quante immagini', await pagina.locator('#nota-provino').textContent());
 await pagina.waitForFunction(() => document.querySelectorAll('.miniatura img').length === 6, null, { timeout: 10000 })
   .then(() => controlla(true, 'le miniature si preparano, in tutti i formati'), () => controlla(false, 'le miniature si preparano, in tutti i formati'));
 if (cartellaFoto) await pagina.screenshot({ path: join(cartellaFoto, '2-cartella-ridotta.png') });
 
+// In camera oscura le frecce passano da una foto all'altra
+await pagina.keyboard.press('Enter');
+await pagina.waitForFunction((n) => document.title === `${n} · Menabò`, ATTESE[0]);
+await pagina.keyboard.press('ArrowRight');
+await pagina.waitForFunction((n) => document.title === `${n} · Menabò`, ATTESE[1]);
+controlla(true, 'in camera oscura le frecce passano alla foto successiva');
+await pagina.keyboard.press('Escape');
+await pagina.waitForFunction(() => document.getElementById('visore').hidden);
+
 // 4. Chiudere la finestra senza scegliere non cambia niente
-await pagina.mouse.move(600, 300);
 // Chi chiude la finestra senza scegliere non manda nessun file: qui la finestra resta senza risposta
 await Promise.all([pagina.waitForEvent('filechooser'), pagina.click('#cmd-apri')]);
 await pagina.waitForTimeout(200);
-controlla(await pagina.locator('#contatore').textContent() === `1 di ${ATTESE.length}`, 'chiudere la finestra senza scegliere lascia le foto com\'erano');
+controlla(JSON.stringify(await nomiSulProvino()) === JSON.stringify(ATTESE) && await sceltaSulProvino() === ATTESE[1], 'chiudere la finestra senza scegliere lascia il provino com\'era');
 
 // 5. Il pizzico del trackpad di Safari arriva come "gesto"
-await pagina.keyboard.press('ArrowRight');
-await pagina.waitForFunction(() => document.getElementById('foto').dataset.nome === 'foto 1.jpg');
+await pagina.dblclick('.miniatura[data-nome="foto 1.jpg"]');
+await pagina.waitForFunction(() => document.getElementById('foto').dataset.nome === 'foto 1.jpg' && document.getElementById('foto').dataset.scala);
 const scalaPrima = await pagina.evaluate(() => Number(document.getElementById('foto').dataset.scala));
 await pagina.evaluate(() => {
   const visore = document.getElementById('visore');
@@ -138,15 +130,13 @@ await contesto.close();
 // 6. Senza lavoratore e tela fuori schermo: niente miniature, ma tutto il resto funziona
 ({ contesto, pagina } = await nuovaPagina({ lavoratore: true, schermo: true }));
 await scegli(pagina, cartella);
-await pagina.waitForFunction(() => document.getElementById('foto').dataset.nome === 'Ancora animata.gif');
-controlla(true, 'senza lavoratore la prima foto si vede lo stesso');
-await pagina.mouse.move(640, 795);
+await pagina.waitForFunction(() => document.querySelectorAll('.miniatura').length > 0);
 await pagina.waitForTimeout(500);
 const carte = await pagina.evaluate(() => ({ img: document.querySelectorAll('.miniatura img').length, vuote: document.querySelectorAll('.miniatura .vuota').length }));
-controlla(carte.img === 0 && carte.vuote >= 5, 'senza lavoratore il filo mostra carte vuote, e si usa lo stesso', JSON.stringify(carte));
-await pagina.click('.miniatura[data-nome="foto 2.png"]');
+controlla(carte.img === 0 && carte.vuote >= 5, 'senza lavoratore il provino mostra carte vuote, e si usa lo stesso', JSON.stringify(carte));
+await pagina.dblclick('.miniatura[data-nome="foto 2.png"]');
 await pagina.waitForFunction(() => document.getElementById('foto').dataset.nome === 'foto 2.png');
-controlla(true, 'un clic sulla carta vuota apre la sua foto');
+controlla(true, 'un doppio clic sulla carta vuota apre la sua foto');
 controlla(await pagina.locator('#cmd-schermo').count() === 0, 'dove lo schermo intero non c\'è, non c\'è nemmeno il suo comando');
 await contesto.close();
 

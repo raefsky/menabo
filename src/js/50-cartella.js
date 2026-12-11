@@ -53,13 +53,13 @@ sceltaFile.addEventListener('change', () => {
 function caricaVoci(voci, nomeCartella) {
   voci.sort((a, b) => confrontaNomi(a.nome, b.nome));
   if (!voci.length) {
-    chiudiVisore();
+    svuotaTavolo();
     mostraInvito(nomeCartella
       ? `Nella cartella ${nomeCartella} non ci sono immagini.\nProva a sceglierne un'altra.`
       : 'Tra i file scelti non ci sono immagini.\nProva a sceglierne altri.');
     return;
   }
-  apriVisore(voci, nomeCartella);
+  mostraProvino(voci, nomeCartella);
 }
 
 function mostraInvito(frase) {

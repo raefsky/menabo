@@ -27,6 +27,8 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **Annullare un salvataggio** (decisione D5, presa l'11 dicembre 2026): subito dopo il salvataggio il messaggio offre «Annulla», che toglie la copia appena creata, dopo una conferma. Vale solo per le copie fatte in quella sessione: un file che Menabò non ha creato non si cancella mai.
 - **Metadati nella copia** (decisione D3, presa l'11 dicembre 2026): la copia non porta nessun metadato, né data di scatto, né fotocamera, né posizione, né altro. La massima riservatezza possibile. L'originale non cambia. L'app lo dice una volta, in parole semplici.
 - **Conferme** (decisione D11, presa l'11 dicembre 2026): solo dove si può perdere qualcosa. Prima di lasciare una foto con modifiche non salvate, prima di ricaricare o chiudere la pagina con modifiche non salvate, prima di togliere una copia appena salvata. Salvare non chiede conferma, ma alla fine c'è sempre un messaggio con nome e cartella.
+- **Aspetto: due stanze** (decisione D19, presa l'11 dicembre 2026, guardando il prototipo `prototipi/aspetto.html`): il tavolo, di carta chiara, con il muro dei progetti, il provino segnato a matita rossa e i timbri; la camera oscura, buia con la luce rossa, con le squadrette, «Al suo posto» e gli attrezzi come oggetti sul bancone.
+- **Aprire una cartella** (decisione D20, presa l'11 dicembre 2026): si vede il provino sul tavolo, con tutte le foto piccole. Un doppio clic porta una foto grande in camera oscura, dove si scorre con le frecce. Prima si sceglie, poi si sistema.
 - **Caratteri** (decisione D8, presa l'11 dicembre 2026): Bodoni Moda per i titoli, Oswald per i comandi, Libre Franklin per le frasi. Tutti con licenza SIL Open Font License 1.1 e inclusi nell'app.
 
 ## 3. Principi
@@ -51,10 +53,10 @@ L'app ha quattro parti, costruite in quest'ordine: Guardare, Sistemare, Ritrovar
 
 ### 4.1 Guardare
 
-- **Aprire.** Un solo comando apre una cartella. Le immagini compaiono in ordine di nome, con i numeri in ordine naturale (foto 2 prima di foto 10). I file che non sono immagini vengono ignorati senza avvisi.
-- **La foto grande.** Occupa tutto lo spazio, adattata alla finestra. Si può ingrandire e spostare; un comando la riporta adattata.
-- **Le frecce.** Destra e sinistra passano da una foto all'altra. Inizio e Fine portano alla prima e all'ultima. Esc esce dallo schermo intero.
-- **Il filo.** In basso, quando avvicini il mouse, compare un filo teso con le miniature appese con le mollette, come stampe ad asciugare. Si scorre e si clicca. Quando togli il mouse, il filo si ritira.
+- **Aprire.** Un solo comando apre una cartella. Le immagini compaiono sul tavolo, nel provino, in ordine di nome, con i numeri in ordine naturale (foto 2 prima di foto 10). I file che non sono immagini vengono ignorati senza avvisi.
+- **Il provino.** Sul tavolo, le foto della cartella stanno su un foglio di pellicola nera, piccole e numerate, come un provino a contatto. Le frecce spostano la scelta; un doppio clic o Invio porta la foto in camera oscura (D20).
+- **La foto grande.** In camera oscura occupa tutto lo spazio, adattata alla finestra. Si può ingrandire e spostare; un comando la riporta adattata.
+- **Le frecce.** Destra e sinistra passano da una foto all'altra. Inizio e Fine portano alla prima e all'ultima. Esc riporta al tavolo, o esce dallo schermo intero.
 - **Il cartellino.** Al passaggio del mouse sulla foto compare un cartellino con nome, formato, misure in pixel, peso del file e data. Niente di più, salvo richiesta.
 - **Schermo intero.** Un comando mostra solo la foto, su fondo scuro neutro.
 - **GIF animate.** Si guardano in movimento.
@@ -127,11 +129,11 @@ Frecce per scorrere, Inizio e Fine, Esc per uscire, più e meno per ingrandire, 
 
 ## 5. Mondo grafico
 
-La camera oscura di una redazione di rotocalchi anni '50. È buio, una lampada rossa illumina il banco, le stampe asciugano appese a un filo.
+La redazione di un rotocalco anni '50, in due stanze (D19). Il tavolo è chiaro come la carta, con segni a matita e disegni a mano: lì si sceglie. La camera oscura è buia, con la lampada rossa: lì si guarda e si sistema una foto alla volta.
 
-- **Colori.** Nero fumo e grigio antracite per il fondo. Rosso della lampada di sicurezza per gli accenti e per ciò che è attivo. Avorio della carta fotografica per le scritte. Un tocco di seppia e di ottone per le cornici e gli attrezzi.
+- **Colori.** Sul tavolo: carta avorio, grafite per le scritte, rosso della matita grassa per i segni. In camera oscura: nero fumo e grigio antracite per il fondo. Rosso della lampada di sicurezza per gli accenti e per ciò che è attivo. Avorio della carta fotografica per le scritte. Un tocco di seppia e di ottone per le cornici e gli attrezzi.
 - **La foto al centro, neutra.** Intorno all'immagine il fondo è grigio scuro neutro, senza riflessi rossi, perché i colori si giudichino bene (principio 11).
-- **Il filo con le mollette.** Le miniature pendono da un filo, leggermente storte, con una molletta di legno. Quella aperta è sotto la luce rossa.
+- **Il provino.** Le miniature stanno su un foglio di pellicola nera con le perforazioni e i numeri dei fotogrammi in arancio. Quella scelta è cerchiata a matita rossa.
 - **Icone come attrezzi.** Ogni comando è un attrezzo del mestiere, disegnato apposta. Alcune idee:
   - aprire una cartella: il cassetto dello schedario;
   - ingrandire: il contafili, la lente dei tipografi;
@@ -221,7 +223,9 @@ Nota sulla D11: la conferma prima di lasciare una foto c'è dalla tappa 6; quell
 
 **D18. Le squadrette e le forme.** Proposta: il taglio come in 4.4, in una tappa dopo i timbri. *Raccomando* di cominciare dalle squadrette e dalle forme dei timbri, e di aggiungere le proposte di taglio subito dopo.
 
-**D19. Un aspetto più gradevole e più suo.** L'aspetto di oggi è troppo simile a tante app: pannelli scuri, bottoni arrotondati, bordi dorati. Proposta: due stanze, ognuna con la sua luce. La camera oscura, buia, dove si guarda e si sistema una foto. Il tavolo, chiaro come la carta, con segni a matita e disegni a mano, dove si scelgono le foto e si vedono i timbri. *Raccomando* di preparare prima un prototipo da vedere sul sito, come per i caratteri, e di decidere guardandolo.
+**D19. Un aspetto più gradevole e più suo.** Decisa l'11 dicembre 2026, guardando il prototipo: due stanze, ognuna con la sua luce. Il tavolo, chiaro come la carta, con segni a matita e disegni a mano, dove si scelgono le foto, si appendono i progetti e si timbra. La camera oscura, buia, dove si guarda e si sistema una foto, con gli attrezzi come oggetti.
+
+**D20. Cosa si vede aprendo una cartella.** Decisa l'11 dicembre 2026: il provino sul tavolo (opzione A), non la prima foto grande. Un doppio clic, o Invio, porta la foto in camera oscura; Esc riporta al tavolo.
 
 ## 9. Piano a tappe
 
@@ -237,10 +241,11 @@ Ogni tappa è piccola, ha un suo ramo e una sua pull request. A fine tappa si di
 | 5. Safari | Modo ridotto per Safari (e Firefox). | Aprire più file, scorrere, messaggi giusti dove una funzione manca. Prova a mano su Safari, perché le prove automatiche usano Chromium. |
 | 6. Ruotare | Rotazione di un quarto di giro, capovolgere, prima e dopo affiancati, annullare e ripetere. | Il risultato è corretto in tutte le combinazioni; annulla riporta esattamente all'inizio; l'originale non cambia. |
 | 7. Raddrizzare | Raddrizzamento di pochi gradi con griglia e taglio dei bordi (D9). | Misure del risultato corrette; nessun angolo vuoto; prima e dopo coerenti. |
-| 8. Salvare | Cambio di formato, qualità (D7), salvataggio della copia (D4), messaggio con nome e cartella, annulla del salvataggio (D5), conferme (D11). | Tutti i formati in scrittura. Errori provati uno per uno: permesso negato, nome già esistente, scrittura interrotta, cartella sparita, disco pieno simulato. In ogni caso: originale intatto, nessun file a metà, messaggio chiaro. |
-| 9. Timbri | Timbri con nome e cartella, timbrare dal visore e dal filo, aprire un timbro, cartelle recenti, salvataggio nella cartella del destino (D17). | I timbri sopravvivono alla chiusura del browser; un file spostato o cancellato fuori da Menabò viene segnalato, senza errori; nessun file viene mai toccato. |
-| 10. Squadrette | Taglio con le squadrette, forme dei destini, proposte di taglio, la foto al suo posto (D18). | Misure del taglio corrette; la copia esce alla misura della forma; l'originale non cambia. |
-| 11. Rifinitura | Icone definitive, movimento, accessibilità, finestra delle informazioni e licenze, README. | Prova completa del percorso: aprire, guardare, timbrare, sistemare, salvare. Contrasto delle scritte. Movimento ridotto rispettato. |
-| 12. Collage | Specifica dettagliata del collage, poi costruzione a piccole tappe. | Da definire nella sua specifica. |
+| 8. Le due stanze | Quello che già funziona, con l'aspetto nuovo (D19). Aprendo una cartella si vede il provino sul tavolo; un doppio clic porta la foto in camera oscura, dove si scorre con le frecce e si sistema (D20). | Il provino resta fluido con mille immagini; tastiera completa sul provino e in camera oscura; tutto quello che funzionava prima funziona ancora; le prove precedenti passano, aggiornate al nuovo percorso. |
+| 9. Salvare | Cambio di formato, qualità (D7), salvataggio della copia (D4), messaggio con nome e cartella, annulla del salvataggio (D5), conferme (D11). | Tutti i formati in scrittura. Errori provati uno per uno: permesso negato, nome già esistente, scrittura interrotta, cartella sparita, disco pieno simulato. In ogni caso: originale intatto, nessun file a metà, messaggio chiaro. |
+| 10. Progetti e timbri | Timbri con nome e cartella, timbrare dal visore e dal filo, aprire un timbro, cartelle recenti, salvataggio nella cartella del destino (D17). | I timbri sopravvivono alla chiusura del browser; un file spostato o cancellato fuori da Menabò viene segnalato, senza errori; nessun file viene mai toccato. |
+| 11. Squadrette | Taglio con le squadrette, forme dei destini, proposte di taglio, la foto al suo posto (D18). | Misure del taglio corrette; la copia esce alla misura della forma; l'originale non cambia. |
+| 12. Rifinitura | Icone definitive, movimento, accessibilità, finestra delle informazioni e licenze, README. | Prova completa del percorso: aprire, guardare, timbrare, sistemare, salvare. Contrasto delle scritte. Movimento ridotto rispettato. |
+| 13. Collage | Specifica dettagliata del collage, poi costruzione a piccole tappe. | Da definire nella sua specifica. |
 
 Ogni tappa, prima di chiudersi, fa passare anche tutte le prove delle tappe precedenti.

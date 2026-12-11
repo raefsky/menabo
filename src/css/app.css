@@ -6,20 +6,35 @@
 @font-face { font-family: "Libre Franklin"; src: url("caratteri/libre-franklin-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Libre Franklin"; src: url("caratteri/libre-franklin-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
+
+/* Due stanze (decisione D19): il tavolo, chiaro come la carta, e la camera oscura, buia. */
 :root {
-  --fumo: #141111;        /* fondo, nero fumo */
-  --antracite: #221d1b;   /* pannelli */
-  --neutro: #1a1a1a;      /* intorno alla foto: grigio neutro, senza rosso */
-  --avorio: #efe6d2;      /* scritte, carta fotografica */
+  /* il tavolo */
+  --carta: #f1eadb;
+  --carta-scura: #e4dac5;
+  --carta-bianca: #fbf8f0;
+  --grafite: #3b3833;
+  --grafite-chiara: #615c53;
+  --lapis: #c0392b;        /* la matita grassa rossa */
+  --legno: #8c6239;
+  --pellicola: #191715;
+  --arancio-pellicola: #d9933f;
+  /* la camera oscura */
+  --fumo: #141111;
+  --antracite: #221d1b;
+  --neutro: #1a1a1a;       /* intorno alla foto: grigio neutro, senza rosso */
+  --avorio: #efe6d2;
   --avorio-spento: #b9ae98;
-  --rosso: #d23a2c;       /* lampada di sicurezza */
+  --rosso: #d23a2c;        /* lampada di sicurezza */
   --rosso-scuro: #7a1d15;
   --seppia: #8a6a4a;
   --ottone: #b8945a;
+  --accento: var(--legno); /* il colore degli attrezzi: legno sul tavolo, ottone al buio */
   --titoli: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
   --comandi: "Oswald", "Arial Narrow", sans-serif;
   --testi: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
-  color-scheme: dark;
+  --grana: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .2 0 0 0 0 .12 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  color-scheme: light;
 }
 
 /* Testo più grande: tutto è misurato in rem, quindi basta cambiare la base */
@@ -30,164 +45,222 @@ html.testo-grande { font-size: 125%; }
 
 body {
   margin: 0;
-  min-height: 100vh;
-  background: var(--fumo);
-  color: var(--avorio);
+  height: 100vh;
+  background: var(--grana), radial-gradient(ellipse at 30% 0%, #f7f1e4, var(--carta) 55%, var(--carta-scura));
+  background-color: var(--carta);
+  color: var(--grafite);
   font-family: var(--testi);
   font-size: 1rem;
   line-height: 1.5;
   overflow: hidden;
 }
+body.guardando { color-scheme: dark; --accento: var(--ottone); }
 
-/* La luce rossa della lampada, in alto a destra */
-.lampada {
-  position: fixed; inset: 0; pointer-events: none;
-  background:
-    radial-gradient(ellipse 55% 45% at 88% -8%, rgba(210, 58, 44, .38), transparent 70%),
-    radial-gradient(ellipse 80% 60% at 50% 120%, rgba(138, 106, 74, .10), transparent 70%);
-}
+.solo-lettori { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* I puntini del retino, più fitti verso i bordi */
-.retino {
-  position: fixed; inset: 0; pointer-events: none;
-  background-image: radial-gradient(circle, rgba(239, 230, 210, .09) 1px, transparent 1.7px);
-  background-size: 6px 6px;
-  -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, transparent 40%, #000 100%);
-          mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, transparent 40%, #000 100%);
-}
-
-/* Comandi sempre presenti, nell'angolo */
+/* ===== I comandi: attrezzi disegnati, senza scatole ===== */
 .comandi {
-  position: fixed; top: 1rem; right: 1rem; z-index: 10;
-  display: flex; gap: .5rem;
+  position: fixed; top: 1.2rem; right: 1.5rem; z-index: 10;
+  display: flex; gap: .3rem;
 }
 .comando {
+  position: relative;
   width: 3rem; height: 3rem; padding: .35rem;
-  background: rgba(34, 29, 27, .72);
-  border: 1px solid rgba(239, 230, 210, .16);
-  border-radius: .6rem;
-  color: var(--avorio);
+  background: transparent; border: 0; border-radius: .5rem;
+  color: var(--grafite);
   cursor: pointer;
-  transition: border-color .2s, box-shadow .2s, background .2s;
+  transition: background .2s, transform .2s, filter .2s;
 }
 .comando svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .comando svg * { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.comando .piombo { fill: rgba(184, 148, 90, .18); stroke: var(--ottone); }
-.comando .tacca { stroke: var(--ottone); stroke-width: 1.2; }
+.comando:hover { background: rgba(59, 56, 51, .07); transform: translateY(-1px); }
+.comando:focus-visible { outline: 2px dashed var(--grafite-chiara); outline-offset: 2px; }
+/* Il comando attivo: un puntino rosso sotto, come una spia accesa */
+.comando[aria-pressed="true"]::after {
+  content: ""; position: absolute; left: 50%; bottom: -.15rem; translate: -50% 0;
+  width: .4rem; height: .4rem; border-radius: 50%;
+  background: var(--rosso); box-shadow: 0 0 .5rem var(--rosso);
+}
+.comando:disabled { opacity: .35; cursor: default; transform: none; background: transparent; }
+
+/* Al buio i comandi sono color avorio, e si accendono di rosso */
+body.guardando .comando, .visore .comando, .banco-lavoro .comando { color: var(--avorio); }
+body.guardando .comando:hover, .visore .comando:hover, .banco-lavoro .comando:not(:disabled):hover {
+  background: rgba(239, 230, 210, .06);
+  filter: drop-shadow(0 0 .45rem rgba(210, 58, 44, .7));
+}
+body.guardando .comando:focus-visible, .banco-lavoro .comando:focus-visible { outline-color: var(--avorio-spento); }
+
+.comando .piombo { fill: rgba(184, 148, 90, .18); stroke: var(--accento); }
+.comando .tacca { stroke: var(--accento); stroke-width: 1.2; }
 .comando .cartellino { fill: rgba(239, 230, 210, .12); }
-.comando .spago { stroke: var(--ottone); }
+.comando .spago { stroke: var(--accento); }
 .comando .foro { stroke-width: 1.4; }
-.comando .fronte { fill: rgba(169, 132, 88, .16); stroke: var(--ottone); }
-.comando .mobile { stroke: var(--ottone); }
+.comando .fronte { fill: rgba(169, 132, 88, .16); stroke: var(--accento); }
+.comando .mobile { stroke: var(--accento); }
 .comando .portacartellino { fill: rgba(239, 230, 210, .2); }
 /* La manina dei tipografi: vive in un <symbol>, quindi selettori semplici */
-.polsino { fill: rgba(239, 230, 210, .14); stroke: var(--ottone); stroke-width: 1.8; }
+.polsino { fill: rgba(239, 230, 210, .14); stroke: var(--accento); stroke-width: 1.8; }
 .mano { fill: rgba(239, 230, 210, .1); stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
 .piega { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
-.comando:hover, .comando:focus-visible {
-  border-color: var(--rosso);
-  box-shadow: 0 0 .9rem rgba(210, 58, 44, .45);
-  outline: none;
-}
-.comando[aria-pressed="true"] {
-  background: rgba(122, 29, 21, .55);
-  border-color: var(--rosso);
-}
+
 
 /* Il nome del comando, al passaggio del mouse o con la tastiera */
 .etichetta {
   position: fixed; z-index: 20;
   padding: .3rem .65rem;
-  background: var(--avorio); color: var(--fumo);
+  background: #2b2723; color: var(--avorio);
   font-family: var(--comandi); font-size: .95rem; letter-spacing: .04em;
-  border-radius: .3rem;
-  box-shadow: 0 .3rem 1rem rgba(0, 0, 0, .5);
+  border-radius: .2rem;
+  box-shadow: 0 .3rem 1rem rgba(0, 0, 0, .35);
   pointer-events: none;
   white-space: nowrap;
 }
 .etichetta[hidden] { display: none; }
-
-/* Il banco vuoto */
-.banco {
-  position: relative;
-  min-height: 100vh;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  padding: 2rem 1.5rem;
-  text-align: center;
-}
-.filo { width: min(56rem, 94vw); height: auto; margin-bottom: 1.5rem; filter: drop-shadow(0 .6rem 1rem rgba(0, 0, 0, .55)); }
-.filo .corda { fill: none; stroke: var(--seppia); stroke-width: 2; }
-.filo .riquadro { fill: none; stroke: #3a2f26; stroke-opacity: .18; stroke-width: 1; }
-.filo .molletta rect { fill: #a98458; stroke: #5d4630; stroke-width: 1; }
-.filo .molletta .molla { fill: #6f6a66; stroke: none; }
-.stampa { animation: dondola 7s ease-in-out infinite; }
-.stampa.s1 { transform: rotate(-2.5deg); animation-delay: -1s; }
-.stampa.s2 { transform: rotate(1.5deg); animation-delay: -3.5s; }
-.stampa.s3 { transform: rotate(3deg); animation-delay: -5s; }
-@keyframes dondola {
-  0%, 100% { rotate: -1deg; }
-  50% { rotate: 1deg; }
+.etichetta .tasto {
+  display: inline-block; margin-left: .5em; padding: 0 .4em;
+  border: 1px solid rgba(239, 230, 210, .35); border-radius: .25em;
+  font-size: .85em; line-height: 1.4;
 }
 
-.testata { max-width: 34rem; }
-.occhiello {
-  margin: 0;
-  font-family: var(--comandi); font-size: .95rem; font-weight: 400;
-  letter-spacing: .32em; text-transform: uppercase;
-  color: var(--rosso);
+/* ===== Il tavolo ===== */
+.tavolo {
+  position: relative; isolation: isolate; /* quello che c'è sul tavolo resta sul tavolo */
+  height: 100vh;
+  display: flex; flex-direction: column;
+  padding: 1.4rem 2.5rem 0;
+}
+.testata {
+  position: relative; flex: none;
+  display: flex; align-items: flex-end; gap: 1.3rem;
+  padding: 0 11rem .8rem 0; /* a destra lascia posto ai comandi */
 }
 .testata h1 {
-  margin: .1em 0 .2em;
-  font-family: var(--titoli); font-weight: 700;
-  font-size: clamp(3.2rem, 9vw, 6rem); line-height: 1;
-  letter-spacing: .02em;
-  text-shadow: 0 0 1.6rem rgba(210, 58, 44, .25);
+  margin: 0;
+  font-family: var(--titoli); font-weight: 400;
+  font-size: 3.6rem; line-height: .95; letter-spacing: -.01em;
 }
-.invito { margin: 0 auto; font-size: 1.1rem; color: var(--avorio-spento); }
-.nota-carica { margin: 1rem auto 0; max-width: 26rem; font-size: .9rem; color: var(--avorio-spento); }
+.motto { margin: 0 0 .3rem; font-family: var(--titoli); font-style: italic; font-size: 1.2rem; color: var(--grafite-chiara); }
+.riga-matita { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 10px; overflow: visible; }
+.riga-matita path { fill: none; stroke: var(--grafite); stroke-width: 1.1; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+/* La porta della camera oscura, con la targa smaltata e la lampadina */
+.porta {
+  margin-left: auto; align-self: center;
+  display: flex; align-items: center; gap: .7rem;
+  background: none; border: 0; padding: .2rem; cursor: pointer; color: inherit;
+  font-family: var(--comandi); text-transform: uppercase; letter-spacing: .18em; font-size: .85rem;
+}
+.porta[hidden] { display: none; }
+.porta .targa {
+  background: #26201d; color: #f3d9c9; padding: .55rem .9rem .5rem; border-radius: 2px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .45), inset 0 0 0 2px #26201d, inset 0 0 0 3px #b9463a;
+  transition: transform .2s;
+}
+.porta:hover .targa, .porta:focus-visible .targa { transform: rotate(-1.5deg); }
+.porta:focus-visible { outline: 2px dashed var(--grafite-chiara); outline-offset: 3px; }
+.porta .lampadina { width: .75rem; height: .75rem; border-radius: 50%; background: #b9463a; box-shadow: 0 0 .6rem #e2533f; }
+
+/* In camera oscura il tavolo resta dov'è, ma non si vede */
+body.guardando .tavolo, body.sistemando .tavolo { visibility: hidden; }
+
+/* Il tavolo vuoto: un foglio di menabò con gli spazi a matita */
+.invito-zona {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding-bottom: 3rem;
+}
+.invito-zona[hidden] { display: none; }
+.foglio-vuoto { width: min(19rem, 60vw); height: auto; margin-bottom: 1.2rem; overflow: visible; }
+.foglio-vuoto .foglio { fill: var(--carta-bianca); filter: drop-shadow(0 .6rem .7rem rgba(59, 42, 26, .28)); }
+.foglio-vuoto .puntina { fill: #b2392b; filter: drop-shadow(0 .15rem .15rem rgba(0, 0, 0, .35)); }
+.foglio-vuoto .matita path { fill: none; stroke: #9a9488; stroke-width: 1.1; stroke-dasharray: 5 3; stroke-linecap: round; }
+.foglio-vuoto .matita .croce, .foglio-vuoto .matita .righe { stroke-dasharray: none; stroke: #b8b2a6; }
+.invito { margin: 0 auto; font-family: var(--titoli); font-style: italic; font-size: 1.35rem; line-height: 1.4; color: var(--grafite); }
+.nota-carica { margin: .8rem auto 0; max-width: 26rem; font-size: .9rem; color: var(--grafite-chiara); }
 .nota-carica[hidden] { display: none; }
-
-/* La scheda delle informazioni */
-.scheda {
-  max-width: min(32rem, 92vw);
-  padding: 1.75rem 2rem 1.5rem;
-  background: var(--antracite); color: var(--avorio);
-  border: 1px solid rgba(184, 148, 90, .5);
-  border-radius: .5rem;
-  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .7);
+.comando.grande {
+  width: auto; height: auto; margin-top: 1.4rem; padding: .6rem 1.2rem .7rem;
+  display: flex; flex-direction: column; align-items: center; gap: .35rem;
 }
-.scheda::backdrop { background: rgba(10, 8, 8, .7); }
-.scheda h2 { margin: 0; font-family: var(--titoli); font-size: 2.2rem; font-weight: 700; }
-.scheda h3 { margin: 1.25rem 0 .4rem; font-family: var(--comandi); font-weight: 400; font-size: 1rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ottone); }
-.scheda .versione { margin-top: 0; font-family: var(--comandi); color: var(--avorio-spento); letter-spacing: .06em; }
-.scheda a { color: var(--avorio); text-decoration-color: var(--rosso); text-underline-offset: .2em; }
-.scheda a:focus-visible { outline: 2px solid var(--rosso); outline-offset: 2px; }
-.crediti { margin: 0; padding-left: 1.2rem; }
-.nota { font-size: .9rem; color: var(--avorio-spento); }
-.chiudi {
-  margin-top: .5rem;
-  padding: .45rem 1.2rem;
-  font-family: var(--comandi); font-size: 1rem; letter-spacing: .08em;
-  background: transparent; color: var(--avorio);
-  border: 1px solid var(--rosso); border-radius: .35rem;
-  cursor: pointer;
+.comando.grande svg { width: 4.2rem; height: 4.2rem; }
+.comando.grande .dicitura { font-family: var(--comandi); text-transform: uppercase; letter-spacing: .2em; font-size: .85rem; }
+
+/* Il provino: la cartella su un foglio di pellicola nera */
+.provino-zona { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.provino-zona[hidden] { display: none; }
+.nota-matita { margin: 1.1rem 0 .6rem; font-family: var(--titoli); font-style: italic; font-size: 1.1rem; color: var(--grafite-chiara); }
+.nota-matita b { font-style: normal; font-family: var(--comandi); font-weight: 400; letter-spacing: .08em; color: var(--grafite); text-transform: uppercase; }
+.scorrimento {
+  position: relative; flex: 1; min-height: 0;
+  overflow-y: auto; overflow-x: hidden;
+  padding: .6rem .8rem 3rem;
+  scrollbar-width: thin; scrollbar-color: rgba(59, 56, 51, .35) transparent;
 }
-.chiudi:hover, .chiudi:focus-visible { background: rgba(122, 29, 21, .6); outline: none; }
+.provino {
+  position: relative; max-width: 84rem; margin: 0 auto;
+  background: var(--pellicola);
+  box-shadow: 0 1.2rem 2.2rem -1rem rgba(59, 42, 26, .6), 0 .2rem .4rem rgba(0, 0, 0, .2);
+  border-radius: 1px;
+}
+.provino:focus { outline: none; }
+.striscia { position: absolute; left: 0; right: 0; }
+/* le perforazioni della pellicola, sopra e sotto ogni striscia */
+.striscia::before, .striscia::after {
+  content: ""; position: absolute; left: 1.2rem; right: 1.2rem; height: .5rem;
+  background: repeating-linear-gradient(90deg, transparent 0 .55rem, #e9e2d2 .55rem 1.05rem, transparent 1.05rem 1.6rem);
+  opacity: .8; border-radius: 1px;
+}
+.striscia::before { top: .35rem; }
+.striscia::after { bottom: .35rem; }
+.miniatura {
+  position: absolute;
+  padding: 0; border: 0; background: #0d0c0b; cursor: pointer; color: inherit;
+}
+.miniatura .carta { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.miniatura img { width: 100%; height: 100%; object-fit: contain; display: block; transition: filter .2s; }
+.miniatura:hover img { filter: brightness(1.12); }
+.miniatura .vuota {
+  width: 100%; height: 100%;
+  background-image: radial-gradient(circle, rgba(239, 230, 210, .16) 1px, transparent 1.6px);
+  background-size: 6px 6px;
+  display: grid; place-items: center;
+  font-family: var(--comandi); font-size: .9rem; letter-spacing: .1em; color: var(--avorio-spento);
+}
+.miniatura .numero {
+  position: absolute; left: .3rem; bottom: -1.15rem; z-index: 1;
+  padding: 0 .35rem; background: var(--pellicola);
+  font-family: var(--comandi); font-size: .62rem; letter-spacing: .2em; line-height: 1rem; color: var(--arancio-pellicola);
+  pointer-events: none;
+}
+.miniatura:focus-visible { outline: 2px dashed var(--avorio); outline-offset: 4px; }
+/* La foto scelta: cerchiata con la matita grassa rossa */
+.miniatura .cerchio { position: absolute; inset: -9%; width: 118%; height: 118%; overflow: visible; pointer-events: none; z-index: 2; }
+.miniatura .cerchio path { fill: none; stroke: var(--lapis); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; opacity: .92; }
+.miniatura[aria-selected="false"] .cerchio { display: none; }
 
-/* Il grande cassetto sul banco vuoto */
-.comando.grande { width: 5.5rem; height: 5.5rem; margin-top: 1.5rem; padding: .7rem; border-radius: .9rem; }
-
-/* Mentre guardi: solo la foto, su un fondo neutro senza luce rossa */
-body.guardando .banco { display: none; }
-body.guardando .lampada, body.guardando .retino { opacity: 0; }
-.lampada, .retino { transition: opacity .4s; }
+/* ===== La camera oscura ===== */
+/* La luce rossa sta sul fondo, dietro la foto: la foto resta neutra */
 .visore {
-  position: fixed; inset: 0;
-  background: var(--neutro);
+  position: fixed; inset: 0; z-index: 1;
+  background: radial-gradient(ellipse 60% 22% at 50% -6%, rgba(210, 58, 44, .3), transparent 75%), var(--neutro);
   display: grid; place-items: center;
   overflow: hidden;
+  color: var(--avorio);
 }
+.visore:focus { outline: none; }
 .visore[hidden] { display: none; }
+.testa-oscura { position: absolute; top: 1.2rem; left: 1.5rem; z-index: 6; display: flex; align-items: center; gap: 1.1rem; }
+.nastro {
+  padding: .4rem 1rem .35rem; border: 0; cursor: pointer;
+  background: #d9cdb0; color: #3b3328;
+  font-family: var(--titoli); font-style: italic; font-size: 1rem;
+  clip-path: polygon(0 8%, 3% 0, 97% 4%, 100% 0, 99% 92%, 96% 100%, 4% 96%, 0 100%);
+  rotate: -1.5deg; transition: rotate .2s;
+}
+.nastro:hover, .nastro:focus-visible { rotate: -3deg; outline: none; background: #e6dcc2; }
+.contatore { margin: 0; font-family: var(--comandi); font-size: .85rem; letter-spacing: .16em; color: var(--avorio-spento); }
+
 .foto {
   position: absolute; left: 0; top: 0;
   max-width: none; max-height: none;
@@ -221,42 +294,38 @@ body.guardando .lampada, body.guardando .retino { opacity: 0; }
 }
 .attesa[hidden] { display: none; }
 @keyframes pulsa { 50% { opacity: .25; } }
+
 /* Le manine ai lati, per chi usa il mouse */
 .freccia { position: absolute; top: 50%; translate: 0 -50%; width: 3.5rem; height: 3.5rem; }
 .freccia.indietro { left: 1rem; }
 .freccia.indietro svg { transform: scaleX(-1); }
 .freccia.avanti { right: 1rem; }
 .freccia[hidden] { display: none; }
-/* Comandi e manine si ritirano quando il mouse sta fermo */
-.comandi, .freccia { transition: opacity .35s; }
+
+/* Comandi, manine e nastro si ritirano quando il mouse sta fermo */
+.comandi, .freccia, .testa-oscura { transition: opacity .35s; }
 body.quieto .comandi:not(:hover):not(:focus-within),
+body.quieto .testa-oscura:not(:hover):not(:focus-within),
 body.quieto .freccia:not(:hover):not(:focus-visible) { opacity: 0; pointer-events: none; }
 body.quieto { cursor: none; }
 
-.solo-lettori { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
-/* I comandi che servono solo mentre guardi */
+/* Quali comandi in quale stanza */
+body.guardando .solo-tavolo { display: none; }
 body:not(.guardando) .solo-guardando { display: none; }
 .comando .lente { fill: rgba(239, 230, 210, .1); }
 .comando .riflesso { stroke-width: 1.2; }
-.comando .gambe, .comando .colonna, .comando .braccio { stroke: var(--ottone); }
-.comando .base, .comando .piano { fill: rgba(184, 148, 90, .18); stroke: var(--ottone); }
+.comando .gambe, .comando .colonna, .comando .braccio { stroke: var(--accento); }
+.comando .base, .comando .piano { fill: rgba(184, 148, 90, .18); stroke: var(--accento); }
 .comando .finestrella { stroke-width: 1.4; }
 .comando .testa { fill: rgba(239, 230, 210, .12); }
 .comando .obiettivo { fill: rgba(239, 230, 210, .3); }
 .comando .luce { stroke: var(--rosso); stroke-width: 1.3; stroke-dasharray: 2 2.5; }
 .comando[aria-pressed="true"] .luce { stroke-dasharray: none; }
 
-/* Il tasto della scorciatoia, accanto al nome del comando */
-.etichetta .tasto {
-  display: inline-block; margin-left: .5em; padding: 0 .4em;
-  border: 1px solid rgba(20, 17, 17, .35); border-radius: .25em;
-  font-size: .85em; line-height: 1.4;
-}
 
 /* Il cartellino delle informazioni, appeso in alto a sinistra */
 .cartellino-info {
-  position: absolute; top: 1rem; left: 1rem; z-index: 5;
+  position: absolute; bottom: 1.2rem; left: 1.5rem; z-index: 5;
   max-width: min(22rem, 60vw);
   padding: .8rem 1rem .8rem 1.4rem;
   background: #e9e0cb; color: #1d1814;
@@ -277,87 +346,25 @@ body:not(.guardando) .solo-guardando { display: none; }
 .cartellino-info dt { color: #6b5540; }
 .cartellino-info dd { margin: 0; }
 
-/* Il filo con le miniature, in basso */
-.filo-foto {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
-  height: 9.5rem;
-  background: linear-gradient(to top, rgba(14, 12, 12, .92) 70%, rgba(14, 12, 12, 0));
-  transform: translateY(0); transition: transform .3s ease, opacity .3s;
-}
-.filo-foto[hidden] { display: none; }
-.filo-foto.ritirato:not(:focus-within) { transform: translateY(100%); opacity: 0; pointer-events: none; }
-.contatore {
-  position: absolute; left: 1rem; top: .2rem; margin: 0;
-  font-family: var(--comandi); font-size: .85rem; letter-spacing: .12em; color: var(--avorio-spento);
-}
-.scorrimento {
-  position: absolute; left: 0; right: 0; top: 1.4rem; bottom: 0;
-  overflow-x: auto; overflow-y: hidden;
-  scrollbar-width: thin; scrollbar-color: rgba(184, 148, 90, .5) transparent;
-  outline: none;
-}
-.binario {
-  position: relative; height: 100%;
-  background: linear-gradient(var(--seppia), var(--seppia)) 0 .9rem / 100% 2px no-repeat;
-}
-.miniatura {
-  position: absolute; top: .5rem;
-  width: 6rem; height: 6.6rem;
-  padding: 0; border: 0; background: none; cursor: pointer;
-  display: flex; justify-content: center; align-items: flex-start;
-}
-.miniatura .carta {
-  margin-top: .65rem;
-  padding: .3rem;
-  background: #efe6d2;
-  box-shadow: 0 .3rem .7rem rgba(0, 0, 0, .55);
-  transform: rotate(var(--storto, 0deg)); transform-origin: 50% 0;
-  transition: transform .2s;
-}
-.miniatura img, .miniatura .vuota {
-  display: block; max-width: 5rem; max-height: 4.6rem; min-width: 2.5rem; min-height: 2.5rem;
-  object-fit: contain;
-}
-.miniatura .vuota {
-  width: 4rem; height: 3.2rem;
-  background-image: radial-gradient(circle, rgba(58, 47, 38, .35) 1px, transparent 1.6px);
-  background-size: 5px 5px;
-  display: grid; place-items: center;
-  font-family: var(--comandi); font-size: .8rem; color: #6b5540;
-}
-.miniatura::before {
-  /* la molletta di legno */
-  content: ""; position: absolute; top: .35rem; left: 50%; translate: -50% 0; z-index: 1;
-  width: .55rem; height: 1.3rem; border-radius: .15rem;
-  background: linear-gradient(90deg, #a98458 0 45%, #5d4630 45% 55%, #a98458 55%);
-  box-shadow: 0 .1rem .2rem rgba(0, 0, 0, .5);
-}
-.miniatura:hover .carta, .miniatura:focus-visible .carta { transform: rotate(0deg) translateY(.15rem); }
-.miniatura[aria-selected="true"] .carta {
-  box-shadow: 0 0 0 2px var(--rosso), 0 0 1.1rem rgba(210, 58, 44, .55);
-}
-.miniatura:focus-visible { outline: none; }
-.miniatura:focus-visible .carta { box-shadow: 0 0 0 2px var(--avorio), 0 .3rem .7rem rgba(0, 0, 0, .55); }
 
 /* Sistemare: il banco di lavoro, con il prima e il dopo affiancati */
-.comando .squadra { fill: rgba(184, 148, 90, .2); stroke: var(--ottone); }
-.comando .squadra-vuoto { fill: var(--fumo); stroke: var(--ottone); stroke-width: 1.3; }
-.comando .squadra-ombra { fill: none; stroke: var(--ottone); stroke-dasharray: 2.5 2.5; }
+.comando .squadra { fill: rgba(184, 148, 90, .2); stroke: var(--accento); }
+.comando .squadra-vuoto { fill: var(--fumo); stroke: var(--accento); stroke-width: 1.3; }
+.comando .squadra-ombra { fill: none; stroke: var(--accento); stroke-dasharray: 2.5 2.5; }
 .comando .matita { fill: rgba(239, 230, 210, .14); }
 .comando .punta { fill: currentColor; }
 .comando .verso, .comando .punta-verso { stroke: var(--rosso); stroke-width: 2.2; }
 .comando .asse { stroke: var(--rosso); stroke-dasharray: 3 3; }
 .comando .gomma { fill: rgba(210, 58, 44, .18); }
-.comando .iride { fill: rgba(184, 148, 90, .25); stroke: var(--ottone); }
+.comando .iride { fill: rgba(184, 148, 90, .25); stroke: var(--accento); }
 .comando .pupilla { fill: currentColor; }
-.comando:disabled { opacity: .35; cursor: default; box-shadow: none; border-color: rgba(239, 230, 210, .16); }
 
 body.sistemando .visore, body.sistemando #cmd-apri, body.sistemando #cmd-lente, body.sistemando #cmd-sistema { display: none; }
 .banco-lavoro {
   position: fixed; inset: 0;
-  background: var(--neutro);
+  background: radial-gradient(ellipse 60% 22% at 50% -6%, rgba(210, 58, 44, .3), transparent 75%), var(--neutro);
   display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
-  padding: 4.5rem 1.5rem 7rem;
+  padding: 4.8rem 1.5rem 7.5rem;
 }
 .banco-lavoro[hidden] { display: none; }
 .pannello { margin: 0; display: grid; grid-template-rows: auto 1fr auto; min-width: 0; min-height: 0; }
@@ -371,19 +378,24 @@ body.sistemando .visore, body.sistemando #cmd-apri, body.sistemando #cmd-lente, 
   box-shadow: 0 .5rem 1.6rem rgba(0, 0, 0, .5);
   image-orientation: from-image;
 }
+/* Gli attrezzi sul bancone, ognuno con il suo nome scritto sotto */
 .attrezzi {
-  position: absolute; left: 50%; bottom: 1.5rem; translate: -50% 0;
-  display: flex; align-items: center; gap: .5rem;
-  padding: .5rem .75rem;
-  background: rgba(34, 29, 27, .9);
-  border: 1px solid rgba(184, 148, 90, .35);
-  border-radius: .8rem;
-  box-shadow: 0 .6rem 1.6rem rgba(0, 0, 0, .5);
+  position: absolute; left: 1.5rem; right: 1.5rem; bottom: 0;
+  display: flex; justify-content: center; align-items: flex-end; gap: 1.2rem;
+  padding: .7rem 1rem 1rem;
+  border-top: 1px solid #3a2a25;
 }
-.attrezzi .separa { width: 1px; align-self: stretch; margin: .3rem .25rem; background: rgba(184, 148, 90, .35); }
+.attrezzi .attrezzo { width: auto; min-width: 4.4rem; height: auto; padding: .3rem .4rem .2rem; display: flex; flex-direction: column; align-items: center; gap: .3rem; }
+.attrezzi .attrezzo svg { width: 2.4rem; height: 2.4rem; }
+.attrezzi .attrezzo::before {
+  content: attr(data-nome); order: 2;
+  font-family: var(--comandi); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--avorio-spento); white-space: nowrap;
+}
+.attrezzi .attrezzo[aria-pressed="true"]::after { bottom: -.5rem; }
+.attrezzi .separa { width: 1px; align-self: stretch; margin: .4rem .2rem 1.2rem; background: #3a2a25; }
 
 /* Raddrizzare: la livella, il righello d'ottone, la griglia sottile */
-.comando .livella { fill: rgba(184, 148, 90, .2); stroke: var(--ottone); }
+.comando .livella { fill: rgba(184, 148, 90, .2); stroke: var(--accento); }
 .comando .fiala { fill: rgba(239, 230, 210, .15); }
 .comando .bolla { fill: var(--rosso); stroke: none; }
 .comando .tacche { stroke-width: 1.2; }
@@ -400,31 +412,57 @@ body.sistemando .visore, body.sistemando #cmd-apri, body.sistemando #cmd-lente, 
 .avviso-taglio { margin: .6rem 0 0; text-align: center; font-size: .9rem; color: var(--avorio-spento); }
 .avviso-taglio[hidden] { display: none; }
 .righello {
-  position: absolute; left: 50%; bottom: 6.6rem; translate: -50% 0;
+  position: absolute; left: 50%; bottom: 7.2rem; translate: -50% 0;
   display: flex; align-items: center; gap: .8rem;
-  padding: .5rem 1rem;
-  background: rgba(34, 29, 27, .92);
-  border: 1px solid rgba(184, 148, 90, .45); border-radius: .6rem;
-  font-family: var(--comandi); color: var(--avorio-spento);
+  padding: .45rem 1.1rem .4rem;
+  background: #d9cdb0; color: #3b3328;
+  clip-path: polygon(0 6%, 2% 0, 98% 3%, 100% 0, 99.5% 94%, 98% 100%, 2% 97%, 0 100%);
+  font-family: var(--comandi);
 }
 .righello[hidden] { display: none; }
 /* Con il righello aperto, le foto lasciano posto anche a lui */
 .banco-lavoro:has(.righello:not([hidden])) { padding-bottom: 11rem; }
 .righello input[type="range"] {
-  width: min(28rem, 50vw); accent-color: var(--rosso);
+  width: min(28rem, 50vw); accent-color: #9e2f24;
   /* le tacche del righello, una per grado */
-  background: repeating-linear-gradient(90deg, rgba(184, 148, 90, .6) 0 1px, transparent 1px calc(100% / 30)) center / 100% .6rem no-repeat;
+  background: repeating-linear-gradient(90deg, rgba(59, 51, 40, .55) 0 1px, transparent 1px calc(100% / 30)) center / 100% .6rem no-repeat;
 }
-.righello output { min-width: 9.5rem; color: var(--avorio); letter-spacing: .04em; }
+.righello output { min-width: 9.5rem; font-family: var(--titoli); font-style: italic; font-size: 1.05rem; }
 
-/* La conferma prima di perdere qualcosa */
+
+/* ===== Le schede: fogli di carta, in tutte e due le stanze ===== */
+.scheda {
+  max-width: min(32rem, 92vw);
+  padding: 1.75rem 2rem 1.5rem;
+  background: var(--grana), var(--carta-bianca); color: var(--grafite);
+  border: 0; border-radius: 2px;
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .45);
+  color-scheme: light;
+}
+.scheda::backdrop { background: rgba(30, 24, 20, .55); }
+.scheda h2 { margin: 0; font-family: var(--titoli); font-size: 2.2rem; font-weight: 400; }
+.scheda h3 { margin: 1.25rem 0 .4rem; font-family: var(--comandi); font-weight: 400; font-size: 1rem; letter-spacing: .2em; text-transform: uppercase; color: var(--lapis); }
+.scheda .versione { margin-top: 0; font-family: var(--comandi); color: var(--grafite-chiara); letter-spacing: .06em; }
+.scheda a { color: var(--grafite); text-decoration-color: var(--lapis); text-underline-offset: .2em; }
+.scheda a:focus-visible { outline: 2px dashed var(--lapis); outline-offset: 2px; }
+.crediti { margin: 0; padding-left: 1.2rem; }
+.nota { font-size: .9rem; color: var(--grafite-chiara); }
+.chiudi {
+  margin-top: .5rem;
+  padding: .45rem 1.2rem;
+  font-family: var(--comandi); font-size: 1rem; letter-spacing: .08em;
+  background: transparent; color: var(--grafite);
+  border: 1.5px solid var(--grafite); border-radius: 2px;
+  cursor: pointer;
+}
+.chiudi:hover, .chiudi:focus-visible { background: rgba(59, 56, 51, .08); outline: none; }
+.chiudi.principale { background: #9e2f24; border-color: #9e2f24; color: #fbf1ea; }
+.chiudi.principale:hover, .chiudi.principale:focus-visible { background: #852519; }
 .conferma p { max-width: 26rem; }
 .scelte { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
-.chiudi.principale { background: rgba(122, 29, 21, .6); }
 
 /* Chi preferisce meno movimento */
 @media (prefers-reduced-motion: reduce) {
-  .stampa { animation: none; }
-  .comando, .comandi, .freccia, .lampada, .retino, .filo-foto, .miniatura .carta { transition: none; }
+  .comando, .comandi, .freccia, .testa-oscura, .nastro, .porta .targa, .miniatura img { transition: none; }
   .attesa { animation: none; }
 }

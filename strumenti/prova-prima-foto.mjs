@@ -1,4 +1,5 @@
-// Prova della tappa 2: aprire una cartella e vedere subito la prima foto.
+// Prova della tappa 2 (aggiornata alla tappa 8): aprire una cartella, vedere il provino sul tavolo,
+// portare una foto in camera oscura e scorrere con le frecce.
 //   node strumenti/prova-prima-foto.mjs [cartella-per-le-foto]
 // La finestra "Scegli cartella" del sistema non si può pilotare: la prova la sostituisce
 // con una cartella vera nello spazio privato del browser (OPFS), riempita di immagini generate.
@@ -104,9 +105,9 @@ const attendiNome = (nome) => pagina.waitForFunction((n) => {
 }, nome, { timeout: 5000 });
 const vicino = (a, b) => a && b && a.every((v, i) => Math.abs(v - b[i]) <= 14);
 
-// 1. Il banco invita ad aprire una cartella
-controlla(await pagina.locator('#invito').textContent() === 'Il banco è pronto.Apri una cartella per cominciare.', 'il banco invita ad aprire una cartella');
-controlla(await pagina.locator('#cmd-apri-grande').isVisible(), 'sul banco c\'è il cassetto grande');
+// 1. Il tavolo invita ad aprire una cartella
+controlla(await pagina.locator('#invito').textContent() === 'Il tavolo è pronto.Apri una cartella per cominciare.', 'il tavolo invita ad aprire una cartella');
+controlla(await pagina.locator('#cmd-apri-grande').isVisible(), 'sul tavolo c\'è il cassetto grande');
 controlla(await pagina.locator('#nota-carica').isHidden(), 'su Chrome ed Edge non serve la nota sul pulsante «Carica»');
 await pagina.hover('#cmd-apri-grande');
 controlla(await pagina.locator('#etichetta').textContent() === 'Apri una cartella', 'il cassetto si chiama "Apri una cartella"');
@@ -115,7 +116,7 @@ controlla(await pagina.locator('#etichetta').textContent() === 'Apri una cartell
 await pagina.evaluate(() => { window.__scelta = { esito: 'annulla' }; });
 await pagina.click('#cmd-apri-grande');
 await pagina.waitForTimeout(200);
-controlla(await pagina.locator('#visore').isHidden() && await pagina.locator('.banco').isVisible(), 'chiudere la finestra senza scegliere lascia il banco com\'era');
+controlla(await pagina.locator('#visore').isHidden() && await pagina.locator('#invito-zona').isVisible(), 'chiudere la finestra senza scegliere lascia il tavolo com\'era');
 
 // 3. Una cartella senza immagini
 await pagina.evaluate(() => { window.__scelta = { esito: 'cartella', nome: 'Senza immagini' }; });
@@ -124,22 +125,38 @@ await pagina.waitForFunction(() => document.getElementById('invito').textContent
 controlla((await pagina.locator('#invito').textContent()).startsWith('Nella cartella Senza immagini non ci sono immagini.'), 'una cartella senza immagini lo dice con una frase semplice');
 if (cartellaFoto) await pagina.screenshot({ path: join(cartellaFoto, '1-senza-immagini.png') });
 
-// 4. La cartella di prova: subito la prima foto, grande
+// 4. La cartella di prova: il provino sul tavolo (decisione D20)
 await pagina.evaluate(() => { window.__scelta = { esito: 'cartella', nome: 'Prova' }; });
 await pagina.click('#cmd-apri-grande');
+await pagina.waitForFunction(() => document.querySelectorAll('.miniatura').length > 0);
+const sulProvino = await pagina.evaluate(() => ({
+  nomi: [...document.querySelectorAll('.miniatura')].sort((a, b) => a.dataset.indice - b.dataset.indice).map((m) => m.dataset.nome),
+  scelta: document.querySelector('.miniatura[aria-selected="true"]')?.dataset.nome,
+  fuoco: document.activeElement?.dataset?.nome,
+  nota: document.getElementById('nota-provino').textContent,
+  titolo: document.title,
+}));
+controlla(JSON.stringify(sulProvino.nomi) === JSON.stringify(ORDINE_ATTESO), 'aprendo la cartella si vede il provino, in ordine di nome, senza file nascosti né sottocartelle', sulProvino.nomi.join(', '));
+controlla(sulProvino.scelta === ORDINE_ATTESO[0] && sulProvino.fuoco === ORDINE_ATTESO[0], 'la prima foto è già scelta, e la tastiera è pronta su di lei');
+controlla(sulProvino.nota.startsWith('Dalla cartella Prova, 8 immagini.'), 'una nota a matita dice la cartella e quante immagini', sulProvino.nota);
+controlla(sulProvino.titolo === 'Prova · Menabò', 'il titolo della finestra dice la cartella', sulProvino.titolo);
+controlla(await pagina.locator('#visore').isHidden() && await pagina.locator('#cmd-oscura').isVisible(), 'la camera oscura aspetta: c\'è la sua porta');
+if (cartellaFoto) await pagina.screenshot({ path: join(cartellaFoto, '2-provino.png') });
+
+// Le frecce spostano la scelta sul provino; Invio porta la foto in camera oscura
+await pagina.keyboard.press('ArrowRight');
+controlla(await pagina.evaluate(() => document.querySelector('.miniatura[aria-selected="true"]').dataset.nome) === ORDINE_ATTESO[1], 'la freccia destra sceglie la foto accanto sul provino');
+await pagina.keyboard.press('ArrowLeft');
+await pagina.keyboard.press('Enter');
 await attendiNome(ORDINE_ATTESO[0]);
 let v = await visto();
-controlla(v.nome === 'Àncora animata.gif', 'la prima foto compare subito, in ordine di nome', v.nome);
+controlla(v.nome === 'Àncora animata.gif', 'Invio porta la foto scelta in camera oscura', v.nome);
 controlla(v.titolo === 'Àncora animata.gif · Menabò', 'il titolo della finestra dice il nome della foto', v.titolo);
-controlla(await pagina.locator('.banco').isHidden(), 'il banco lascia il posto alla foto');
-const fondo = await pagina.evaluate(() => ({
-  colore: getComputedStyle(document.getElementById('visore')).backgroundColor,
-  lampada: getComputedStyle(document.querySelector('.lampada')).opacity,
-}));
-const [fr, fg, fb] = fondo.colore.match(/\d+/g).map(Number);
-controlla(fr === fg && fg === fb, 'intorno alla foto il fondo è neutro, senza rosso', fondo.colore);
-await pagina.waitForTimeout(500);
-controlla((await pagina.evaluate(() => getComputedStyle(document.querySelector('.lampada')).opacity)) === '0', 'mentre guardi la luce rossa si spegne');
+controlla(await pagina.locator('#contatore').textContent() === '1 di 8', 'in camera oscura il contatore dice a che punto sei');
+controlla(await pagina.evaluate(() => getComputedStyle(document.getElementById('tavolo')).visibility === 'hidden' && document.getElementById('tavolo').inert), 'il tavolo non si vede e non si raggiunge con la tastiera');
+const fondo = await pagina.evaluate(() => getComputedStyle(document.getElementById('visore')).backgroundColor);
+const [fr, fg, fb] = fondo.match(/\d+/g).map(Number);
+controlla(fr === fg && fg === fb, 'intorno alla foto il fondo è neutro, senza rosso', fondo);
 controlla(v.box.w > 600, 'la foto piccola si vede grande nella finestra', `${Math.round(v.box.w)}x${Math.round(v.box.h)}`);
 
 // La GIF si muove: tra alcune fotografie dello schermo, a poca distanza, almeno due sono diverse.
@@ -216,23 +233,44 @@ controlla(await pagina.evaluate(() => getComputedStyle(document.querySelector('.
 for (let i = 0; i < 8; i++) await pagina.keyboard.press('ArrowLeft');
 for (let i = 0; i < 8; i++) await pagina.keyboard.press('ArrowRight');
 await pagina.waitForTimeout(500);
-// Dal conto si tolgono le miniature appese al filo e il lavoratore che le prepara
+// Dal conto si tolgono le miniature del provino e il lavoratore che le prepara
 const vivi = await pagina.evaluate(() => window.__indirizziVivi - document.querySelectorAll('.miniatura img').length - 1);
 controlla(vivi <= 3, 'in memoria restano al massimo tre foto pronte', `${vivi}`);
 
-// 10. Aprire un'altra cartella dal cassetto nell'angolo
+// 10. Esc riporta al tavolo, con la foto che stavi guardando già scelta
+const guardata = (await visto()).nome || (await visto()).cartolina;
+await pagina.keyboard.press('Escape');
+await pagina.waitForFunction(() => document.getElementById('visore').hidden);
+const ritorno = await pagina.evaluate(() => ({ scelta: document.querySelector('.miniatura[aria-selected="true"]')?.dataset.nome, fuoco: document.activeElement?.dataset?.nome, titolo: document.title }));
+controlla(guardata.includes(ritorno.scelta) && ritorno.fuoco === ritorno.scelta, 'Esc riporta al tavolo, e sul provino è scelta la foto che guardavi', JSON.stringify(ritorno));
+controlla(ritorno.titolo === 'Prova · Menabò', 'tornando al tavolo il titolo torna alla cartella');
+const viviAlTavolo = await pagina.evaluate(() => window.__indirizziVivi - document.querySelectorAll('.miniatura img').length - 1);
+controlla(viviAlTavolo === 0, 'al tavolo nessuna foto grande resta in memoria', `${viviAlTavolo}`);
+// Il doppio clic su una foto del provino la porta in camera oscura; il nastro riporta al tavolo
+await pagina.dblclick(`.miniatura[data-nome="foto 2.png"]`);
+await attendiNome('foto 2.png');
+controlla((await visto()).nome === 'foto 2.png', 'il doppio clic su una foto del provino la porta in camera oscura');
+await pagina.mouse.move(300, 300);
+await pagina.click('#cmd-tavolo');
+controlla(await pagina.locator('#visore').isHidden() && await pagina.evaluate(() => document.querySelector('.miniatura[aria-selected="true"]').dataset.nome) === 'foto 2.png', 'il nastro «torna al tavolo» riporta al provino');
+// La porta della camera oscura apre la foto scelta
+await pagina.click('#cmd-oscura');
+await attendiNome('foto 2.png');
+controlla((await visto()).nome === 'foto 2.png', 'la porta «Camera oscura» apre la foto scelta');
+await pagina.keyboard.press('Escape');
+await pagina.waitForFunction(() => document.getElementById('visore').hidden);
+
+// 11. Aprire un'altra cartella dal cassetto nell'angolo
 await pagina.evaluate(() => { window.__scelta = { esito: 'cartella', nome: 'Prova' }; });
-await pagina.mouse.move(600, 300);
 await pagina.click('#cmd-apri');
-await attendiNome(ORDINE_ATTESO[0]);
-controlla((await visto()).nome === ORDINE_ATTESO[0], 'il cassetto nell\'angolo riapre una cartella dalla prima foto');
+await pagina.waitForFunction(() => document.querySelector('.miniatura[aria-selected="true"]')?.dataset.indice === '0');
+controlla(await pagina.evaluate(() => document.querySelector('.miniatura[aria-selected="true"]').dataset.nome) === ORDINE_ATTESO[0], 'il cassetto nell\'angolo riapre una cartella, con la prima foto scelta');
 // La miniatura di una HEIC che il browser non sa aprire dice HEIC, quella del file rovinato un punto di domanda
-await pagina.mouse.move(640, 795);
 await pagina.waitForFunction(() => {
   const carta = (n) => document.querySelector(`.miniatura[data-nome="${n}"] .vuota`)?.textContent;
   return carta('ritratto.HEIC') === 'HEIC' && carta('rovinata.jpg') === '?';
-}, null, { timeout: 10000 }).then(() => controlla(true, 'sul filo la HEIC ha la carta "HEIC", il file rovinato il punto di domanda'),
-  () => controlla(false, 'sul filo la HEIC ha la carta "HEIC", il file rovinato il punto di domanda'));
+}, null, { timeout: 10000 }).then(() => controlla(true, 'sul provino la HEIC ha la carta "HEIC", il file rovinato il punto di domanda'),
+  () => controlla(false, 'sul provino la HEIC ha la carta "HEIC", il file rovinato il punto di domanda'));
 await contesto.close();
 
 // La scelta della cartella dove manca (Safari, Firefox) ha la sua prova: prova-ridotta.mjs
