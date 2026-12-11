@@ -22,6 +22,7 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **Raddrizzare** (decisione D9, presa l'11 dicembre 2026): la foto si taglia da sola per togliere gli angoli vuoti, tenendo le sue proporzioni; un avviso dice la misura nuova.
 - **Dove nasce la copia** (decisione D4, presa l'11 dicembre 2026): in una sottocartella «Menabò» dentro la cartella della foto, creata al primo salvataggio. Menabò propone un nome pronto, per esempio `copertina menabò.jpg`, e prima di salvare lo si può cambiare. Se il nome c'è già, non si sovrascrive mai: si aggiunge un numero.
 - **Qualità di JPG e WebP** (decisione D7, presa l'11 dicembre 2026): tre scelte, «Leggera», «Buona» e «Massima», con «Buona» già scelta. Accanto, il peso previsto del file.
+- **Annullare un salvataggio** (decisione D5, presa l'11 dicembre 2026): subito dopo il salvataggio il messaggio offre «Annulla», che toglie la copia appena creata, dopo una conferma. Vale solo per le copie fatte in quella sessione: un file che Menabò non ha creato non si cancella mai.
 - **Caratteri** (decisione D8, presa l'11 dicembre 2026): Bodoni Moda per i titoli, Oswald per i comandi, Libre Franklin per le frasi. Tutti con licenza SIL Open Font License 1.1 e inclusi nell'app.
 
 ## 3. Principi
@@ -173,7 +174,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D4. Dove nasce la copia e come si chiama.** Decisa l'11 dicembre 2026: le copie nascono in una sottocartella «Menabò» dentro la cartella della foto. Il nome è pronto, per esempio `copertina menabò.jpg`, ma prima di salvare si può cambiare. Se un file con quel nome esiste già, si aggiunge un numero: `copertina menabò 2.jpg`.
 
-**D5. Annullare un salvataggio.** Proposta: subito dopo il salvataggio il messaggio offre "Annulla", che toglie la copia appena creata, dopo una conferma. Vale solo per le copie fatte in quella sessione: un file che Menabò non ha creato non si cancella mai. *Raccomando* di farlo, perché toglie la paura di aver sbagliato.
+**D5. Annullare un salvataggio.** Decisa l'11 dicembre 2026: subito dopo il salvataggio il messaggio offre «Annulla», che toglie la copia appena creata, dopo una conferma. Vale solo per le copie fatte in quella sessione: un file che Menabò non ha creato non si cancella mai.
 
 **D6. Aiuto a ritrovare.** Proposta: cartelle recenti e buste nella tappa Ritrovare, ricerca per nome nella stessa tappa o subito dopo. *Raccomando* di partire da cartelle recenti e buste, e di aggiungere la ricerca solo se servono davvero. Da decidere anche se una copia salvata entra da sola nella busta da cui proveniva l'originale: *raccomando* di sì.
 
