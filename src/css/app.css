@@ -183,15 +183,20 @@ body.guardando .lampada, body.guardando .retino { opacity: 0; }
   position: fixed; inset: 0;
   background: var(--neutro);
   display: grid; place-items: center;
+  overflow: hidden;
 }
 .visore[hidden] { display: none; }
 .foto {
+  position: absolute; left: 0; top: 0;
+  max-width: none; max-height: none;
   object-fit: contain;
   image-orientation: from-image;
   box-shadow: 0 .5rem 2rem rgba(0, 0, 0, .5);
   user-select: none; -webkit-user-drag: none;
 }
 .foto[hidden] { display: none; }
+.foto.ingrandita { cursor: grab; }
+.foto.ingrandita.trascino { cursor: grabbing; }
 /* La scheda al posto di un'immagine che non si apre */
 .cartolina {
   max-width: 26rem; padding: 1.5rem 1.75rem;
@@ -228,9 +233,113 @@ body.quieto { cursor: none; }
 
 .solo-lettori { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* I comandi che servono solo mentre guardi */
+body:not(.guardando) .solo-guardando { display: none; }
+.comando .lente { fill: rgba(239, 230, 210, .1); }
+.comando .riflesso { stroke-width: 1.2; }
+.comando .gambe, .comando .colonna, .comando .braccio { stroke: var(--ottone); }
+.comando .base, .comando .piano { fill: rgba(184, 148, 90, .18); stroke: var(--ottone); }
+.comando .finestrella { stroke-width: 1.4; }
+.comando .testa { fill: rgba(239, 230, 210, .12); }
+.comando .obiettivo { fill: rgba(239, 230, 210, .3); }
+.comando .luce { stroke: var(--rosso); stroke-width: 1.3; stroke-dasharray: 2 2.5; }
+.comando[aria-pressed="true"] .luce { stroke-dasharray: none; }
+
+/* Il tasto della scorciatoia, accanto al nome del comando */
+.etichetta .tasto {
+  display: inline-block; margin-left: .5em; padding: 0 .4em;
+  border: 1px solid rgba(20, 17, 17, .35); border-radius: .25em;
+  font-size: .85em; line-height: 1.4;
+}
+
+/* Il cartellino delle informazioni, appeso in alto a sinistra */
+.cartellino-info {
+  position: absolute; top: 1rem; left: 1rem; z-index: 5;
+  max-width: min(22rem, 60vw);
+  padding: .8rem 1rem .8rem 1.4rem;
+  background: #e9e0cb; color: #1d1814;
+  border-radius: .2rem .2rem .2rem .2rem;
+  clip-path: polygon(0 .9rem, .9rem 0, 100% 0, 100% 100%, 0 100%);
+  box-shadow: 0 .4rem 1.2rem rgba(0, 0, 0, .45);
+  font-size: .9rem;
+  pointer-events: none;
+}
+.cartellino-info[hidden] { display: none; }
+.cartellino-info::before {
+  content: ""; position: absolute; top: .55rem; left: .55rem;
+  width: .45rem; height: .45rem; border-radius: 50%;
+  background: var(--neutro); box-shadow: inset 0 0 0 1px #8a6a4a;
+}
+.info-nome { margin: 0 0 .4rem; font-family: var(--comandi); font-size: 1.05rem; letter-spacing: .03em; word-break: break-word; }
+.cartellino-info dl { display: grid; grid-template-columns: auto 1fr; gap: .1rem .8rem; margin: 0; }
+.cartellino-info dt { color: #6b5540; }
+.cartellino-info dd { margin: 0; }
+
+/* Il filo con le miniature, in basso */
+.filo-foto {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+  height: 9.5rem;
+  background: linear-gradient(to top, rgba(14, 12, 12, .92) 70%, rgba(14, 12, 12, 0));
+  transform: translateY(0); transition: transform .3s ease, opacity .3s;
+}
+.filo-foto[hidden] { display: none; }
+.filo-foto.ritirato:not(:focus-within) { transform: translateY(100%); opacity: 0; pointer-events: none; }
+.contatore {
+  position: absolute; left: 1rem; top: .2rem; margin: 0;
+  font-family: var(--comandi); font-size: .85rem; letter-spacing: .12em; color: var(--avorio-spento);
+}
+.scorrimento {
+  position: absolute; left: 0; right: 0; top: 1.4rem; bottom: 0;
+  overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: thin; scrollbar-color: rgba(184, 148, 90, .5) transparent;
+  outline: none;
+}
+.binario {
+  position: relative; height: 100%;
+  background: linear-gradient(var(--seppia), var(--seppia)) 0 .9rem / 100% 2px no-repeat;
+}
+.miniatura {
+  position: absolute; top: .5rem;
+  width: 6rem; height: 6.6rem;
+  padding: 0; border: 0; background: none; cursor: pointer;
+  display: flex; justify-content: center; align-items: flex-start;
+}
+.miniatura .carta {
+  margin-top: .65rem;
+  padding: .3rem;
+  background: #efe6d2;
+  box-shadow: 0 .3rem .7rem rgba(0, 0, 0, .55);
+  transform: rotate(var(--storto, 0deg)); transform-origin: 50% 0;
+  transition: transform .2s;
+}
+.miniatura img, .miniatura .vuota {
+  display: block; max-width: 5rem; max-height: 4.6rem; min-width: 2.5rem; min-height: 2.5rem;
+  object-fit: contain;
+}
+.miniatura .vuota {
+  width: 4rem; height: 3.2rem;
+  background-image: radial-gradient(circle, rgba(58, 47, 38, .35) 1px, transparent 1.6px);
+  background-size: 5px 5px;
+  display: grid; place-items: center;
+  font-family: var(--comandi); font-size: .8rem; color: #6b5540;
+}
+.miniatura::before {
+  /* la molletta di legno */
+  content: ""; position: absolute; top: .35rem; left: 50%; translate: -50% 0; z-index: 1;
+  width: .55rem; height: 1.3rem; border-radius: .15rem;
+  background: linear-gradient(90deg, #a98458 0 45%, #5d4630 45% 55%, #a98458 55%);
+  box-shadow: 0 .1rem .2rem rgba(0, 0, 0, .5);
+}
+.miniatura:hover .carta, .miniatura:focus-visible .carta { transform: rotate(0deg) translateY(.15rem); }
+.miniatura[aria-selected="true"] .carta {
+  box-shadow: 0 0 0 2px var(--rosso), 0 0 1.1rem rgba(210, 58, 44, .55);
+}
+.miniatura:focus-visible { outline: none; }
+.miniatura:focus-visible .carta { box-shadow: 0 0 0 2px var(--avorio), 0 .3rem .7rem rgba(0, 0, 0, .55); }
+
 /* Chi preferisce meno movimento */
 @media (prefers-reduced-motion: reduce) {
   .stampa { animation: none; }
-  .comando, .comandi, .freccia, .lampada, .retino { transition: none; }
+  .comando, .comandi, .freccia, .lampada, .retino, .filo-foto, .miniatura .carta { transition: none; }
   .attesa { animation: none; }
 }

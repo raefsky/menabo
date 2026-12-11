@@ -13,7 +13,7 @@ const stato = { voci: [], indice: -1, cartella: '', turno: 0 };
 
 // Le foto vicine si preparano in anticipo, così le frecce rispondono subito.
 // Si tengono al massimo tre foto pronte: quella mostrata e le due accanto.
-const pronte = new Map(); // indice -> Promise<{ url, larghezza, altezza } | { problema }>
+const pronte = new Map(); // indice -> Promise<{ url, larghezza, altezza, peso, data } | { problema }>
 
 function prepara(indice) {
   if (pronte.has(indice)) return pronte.get(indice);
@@ -31,7 +31,7 @@ function prepara(indice) {
       URL.revokeObjectURL(url);
       return { problema: 'rovinato' };
     }
-    return { url, larghezza: img.naturalWidth, altezza: img.naturalHeight };
+    return { url, larghezza: img.naturalWidth, altezza: img.naturalHeight, peso: file.size, data: file.lastModified };
   })();
   pronte.set(indice, lavoro);
   return lavoro;
@@ -59,6 +59,7 @@ async function mostra(indice) {
   document.title = `${voce.nome} · Menabò`;
   cmdPrecedente.hidden = indice === 0;
   cmdSuccessiva.hidden = indice === stato.voci.length - 1;
+  selezionaSulFilo(indice);
 
   // L'attesa compare solo se la foto ci mette un po'
   const timer = setTimeout(() => { if (turno === stato.turno) attesa.hidden = false; }, 150);
@@ -70,18 +71,20 @@ async function mostra(indice) {
   if (esito.problema) {
     foto.hidden = true;
     foto.removeAttribute('src');
+    delete foto.dataset.nome;
     cartolinaTitolo.textContent = FRASI_PROBLEMA[esito.problema];
     cartolinaNome.textContent = voce.nome;
     cartolina.hidden = false;
+    nascondiCartellino();
+    nuovaFotoNellaLente(0, 0);
   } else {
     cartolina.hidden = true;
-    foto.dataset.larghezza = esito.larghezza;
-    foto.dataset.altezza = esito.altezza;
-    adatta();
+    nuovaFotoNellaLente(esito.larghezza, esito.altezza);
     foto.src = esito.url;
     foto.alt = voce.nome;
     foto.dataset.nome = voce.nome;
     foto.hidden = false;
+    riempiCartellino(voce, esito);
   }
   annuncio.textContent = `${voce.nome}, ${indice + 1} di ${stato.voci.length}`;
 
@@ -90,23 +93,13 @@ async function mostra(indice) {
   for (const i of vicine) prepara(i);
 }
 
-// La foto occupa tutto lo spazio della finestra, anche quando è piccola
-const MARGINE = 16;
-function adatta() {
-  const w = Number(foto.dataset.larghezza), h = Number(foto.dataset.altezza);
-  if (!w || !h) return;
-  const scala = Math.min((window.innerWidth - 2 * MARGINE) / w, (window.innerHeight - 2 * MARGINE) / h);
-  foto.style.width = Math.round(w * scala) + 'px';
-  foto.style.height = Math.round(h * scala) + 'px';
-}
-window.addEventListener('resize', adatta);
-
 function apriVisore(voci, nomeCartella) {
   lasciaAndare(new Set());
   stato.voci = voci;
   stato.cartella = nomeCartella;
   document.body.classList.add('guardando');
   visore.hidden = false;
+  preparaFilo(voci);
   mostra(0);
   svegliaComandi();
 }
@@ -118,6 +111,8 @@ function chiudiVisore() {
   stato.indice = -1;
   foto.removeAttribute('src');
   visore.hidden = true;
+  svuotaFilo();
+  nascondiCartellino();
   document.body.classList.remove('guardando', 'quieto');
   document.title = 'Menabò';
 }
@@ -135,6 +130,10 @@ document.addEventListener('keydown', (e) => {
     ArrowLeft: vaiPrecedente,
     Home: () => mostra(0),
     End: () => mostra(stato.voci.length - 1),
+    '+': () => ingrandisciDi(1.25),
+    '=': () => ingrandisciDi(1.25),
+    '-': () => ingrandisciDi(1 / 1.25),
+    '0': adattaAllaFinestra,
   };
   const azione = azioni[e.key];
   if (!azione) return;
@@ -148,7 +147,11 @@ function svegliaComandi() {
   document.body.classList.remove('quieto');
   clearTimeout(timerQuieto);
   if (!visore.hidden) {
-    timerQuieto = setTimeout(() => document.body.classList.add('quieto'), 2500);
+    timerQuieto = setTimeout(() => {
+      document.body.classList.add('quieto');
+      nascondiCartellino();
+      ritiraFilo();
+    }, 2500);
   }
 }
 document.addEventListener('pointermove', svegliaComandi);

@@ -55,6 +55,16 @@ La finestra "Scegli cartella" del sistema non si può pilotare: la prova la sost
 
 Nella prova della scelta dei file, i file si passano già in memoria: passati dal disco, Playwright perde quelli con gli accenti nel nome. È un limite dello strumento di prova, non dell'app.
 
+Per la tappa 3, il filo, il cartellino, ingrandire e schermo intero:
+
+```bash
+node strumenti/prova-filo.mjs
+```
+
+Prepara nello spazio privato del browser una cartella di mille immagini, più una da 4000 × 3000 e una rovinata (ci vogliono una ventina di secondi). Controlla che la prima foto compaia subito, che nella pagina restino solo le miniature visibili, che i fotogrammi restino brevi mentre il filo scorre, la memoria, la rapidità delle frecce, il cartellino, il contafili, la rotella, il trascinamento, il doppio clic, lo schermo intero e la tastiera sul filo.
+
+Le miniature si preparano in un lavoratore a parte (`createImageBitmap` e `OffscreenCanvas`), poche alla volta e partendo da quelle al centro del filo. Si conservano come piccoli file WebP in memoria finché la cartella resta aperta.
+
 Per aprire l'app a mano sul proprio computer:
 
 ```bash
