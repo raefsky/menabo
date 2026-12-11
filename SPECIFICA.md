@@ -19,6 +19,7 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **Mondo grafico:** la camera oscura di una redazione di rotocalchi anni '50 (vedi sezione 5).
 - **Nome:** Menabò.
 - **Specchiare** (decisione D16, presa l'11 dicembre 2026): un solo attrezzo, "Specchia", che scambia destra e sinistra; per capovolgere dall'alto in basso si specchia e si ruota due volte.
+- **Raddrizzare** (decisione D9, presa l'11 dicembre 2026): la foto si taglia da sola per togliere gli angoli vuoti, tenendo le sue proporzioni; un avviso dice la misura nuova.
 - **Caratteri** (decisione D8, presa l'11 dicembre 2026): Bodoni Moda per i titoli, Oswald per i comandi, Libre Franklin per le frasi. Tutti con licenza SIL Open Font License 1.1 e inclusi nell'app.
 
 ## 3. Principi
@@ -57,7 +58,7 @@ L'app ha quattro parti, costruite in quest'ordine: Guardare, Sistemare, Ritrovar
 Una foto alla volta. Le modifiche previste sono quelle che servono davvero:
 
 - **Ruotare** di un quarto di giro, a destra o a sinistra, e **specchiare** (decisione D16).
-- **Raddrizzare** di pochi gradi, per un orizzonte storto o un foglio scansionato di sbieco. Una griglia sottile aiuta a vedere le linee dritte. I bordi vuoti che si creano ruotando vengono tagliati via (vedi decisione D9).
+- **Raddrizzare** di pochi gradi, per un orizzonte storto o un foglio scansionato di sbieco. Una griglia sottile aiuta a vedere le linee dritte. I bordi vuoti che si creano ruotando vengono tagliati via, e la foto tiene le sue proporzioni (decisione D9).
 - **Cambiare formato**, per esempio da PNG a JPG o da WebP a PNG. Per JPG e WebP si sceglie la qualità con tre parole semplici al posto dei numeri (vedi decisione D7).
 - **Prima e dopo.** Mentre sistemi, l'originale e il risultato stanno affiancati.
 - **Annullare e ripetere**, passo per passo, finché non chiudi la foto.
@@ -178,7 +179,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D8. Caratteri.** Decisa l'11 dicembre 2026, dopo il confronto in `prototipi/caratteri.html`: abbinamento A, cioè Bodoni Moda, Oswald e Libre Franklin. Ora è tra le scelte fatte.
 
-**D9. Bordi dopo il raddrizzamento.** Opzione A: l'immagine si taglia da sola per togliere gli angoli vuoti. Opzione B: gli angoli si riempiono con un colore. *Raccomando A* come comportamento normale, con un'avvertenza che la foto diventa un po' più piccola.
+**D9. Bordi dopo il raddrizzamento.** Decisa l'11 dicembre 2026: opzione A. L'immagine si taglia da sola per togliere gli angoli vuoti, e un avviso dice la misura nuova. Ora è tra le scelte fatte.
 
 **D10. Salvare in GIF.** Il GIF ha al massimo 256 colori. Proposta: si può salvare in GIF solo un'immagine ferma, con un avviso che i colori possono cambiare. Le GIF animate si guardano ma non si modificano. *Raccomando* questa soluzione per la prima versione.
 

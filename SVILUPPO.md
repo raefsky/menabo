@@ -83,6 +83,14 @@ node strumenti/prova-ruotare.mjs
 
 L'immagine di prova ha quattro quadrati di colore diverso. La prova tiene un suo modello degli angoli, indipendente dal codice dell'app, e a ogni passo lo confronta con i colori agli angoli del "dopo": quaranta passi a caso tra ruotare, specchiare, annullare e ripetere. Controlla anche scorciatoie, conferma prima di perdere le modifiche, frecce bloccate mentre si sistema, e che il file originale resti identico byte per byte.
 
+Tappa 7, raddrizzare:
+
+```
+node strumenti/prova-raddrizzare.mjs
+```
+
+L'immagine di prova ha una linea nera orizzontale. La prova calcola per conto suo, per tentativi, la misura giusta del taglio a vari angoli, fino a 15 gradi in tutti e due i versi, e la confronta con quella dell'app. Controlla anche che gli angoli del "dopo" siano pieni, che la linea scenda dal lato giusto, l'avviso con la misura nuova, il righello con annullare e ripetere, lo specchio, il doppio clic, Esc, che le parti non si sovrappongano, e che il file originale resti identico.
+
 Per aprire l'app a mano sul proprio computer:
 
 ```bash

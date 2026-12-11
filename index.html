@@ -374,7 +374,7 @@ body.sistemando .visore, body.sistemando #cmd-apri, body.sistemando #cmd-lente, 
   padding: 4.5rem 1.5rem 7rem;
 }
 .banco-lavoro[hidden] { display: none; }
-.pannello { margin: 0; display: grid; grid-template-rows: auto 1fr; min-width: 0; min-height: 0; }
+.pannello { margin: 0; display: grid; grid-template-rows: auto 1fr auto; min-width: 0; min-height: 0; }
 .pannello figcaption {
   font-family: var(--comandi); font-size: .95rem; letter-spacing: .3em; text-transform: uppercase;
   color: var(--avorio-spento); text-align: center; margin-bottom: .6rem;
@@ -395,6 +395,41 @@ body.sistemando .visore, body.sistemando #cmd-apri, body.sistemando #cmd-lente, 
   box-shadow: 0 .6rem 1.6rem rgba(0, 0, 0, .5);
 }
 .attrezzi .separa { width: 1px; align-self: stretch; margin: .3rem .25rem; background: rgba(184, 148, 90, .35); }
+
+/* Raddrizzare: la livella, il righello d'ottone, la griglia sottile */
+.comando .livella { fill: rgba(184, 148, 90, .2); stroke: var(--ottone); }
+.comando .fiala { fill: rgba(239, 230, 210, .15); }
+.comando .bolla { fill: var(--rosso); stroke: none; }
+.comando .tacche { stroke-width: 1.2; }
+.tela-dopo { position: relative; display: block; line-height: 0; }
+.griglia {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(239, 230, 210, .55) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(239, 230, 210, .55) 1px, transparent 1px);
+  background-size: calc(100% / 6) calc(100% / 6);
+  mix-blend-mode: difference;
+}
+.griglia[hidden] { display: none; }
+.avviso-taglio { margin: .6rem 0 0; text-align: center; font-size: .9rem; color: var(--avorio-spento); }
+.avviso-taglio[hidden] { display: none; }
+.righello {
+  position: absolute; left: 50%; bottom: 6.6rem; translate: -50% 0;
+  display: flex; align-items: center; gap: .8rem;
+  padding: .5rem 1rem;
+  background: rgba(34, 29, 27, .92);
+  border: 1px solid rgba(184, 148, 90, .45); border-radius: .6rem;
+  font-family: var(--comandi); color: var(--avorio-spento);
+}
+.righello[hidden] { display: none; }
+/* Con il righello aperto, le foto lasciano posto anche a lui */
+.banco-lavoro:has(.righello:not([hidden])) { padding-bottom: 11rem; }
+.righello input[type="range"] {
+  width: min(28rem, 50vw); accent-color: var(--rosso);
+  /* le tacche del righello, una per grado */
+  background: repeating-linear-gradient(90deg, rgba(184, 148, 90, .6) 0 1px, transparent 1px calc(100% / 30)) center / 100% .6rem no-repeat;
+}
+.righello output { min-width: 9.5rem; color: var(--avorio); letter-spacing: .04em; }
 
 /* La conferma prima di perdere qualcosa */
 .conferma p { max-width: 26rem; }
@@ -562,8 +597,18 @@ body.sistemando .visore, body.sistemando #cmd-apri, body.sistemando #cmd-lente, 
   </figure>
   <figure class="pannello">
     <figcaption>Dopo</figcaption>
-    <div class="cornice"><canvas id="dopo" role="img" aria-label="La foto come diventa"></canvas></div>
+    <div class="cornice">
+      <span class="tela-dopo"><canvas id="dopo" role="img" aria-label="La foto come diventa"></canvas><span class="griglia" id="griglia" aria-hidden="true" hidden></span></span>
+    </div>
+    <p class="avviso-taglio" id="avviso-taglio" hidden></p>
   </figure>
+  <div class="righello" id="righello" hidden>
+    <label for="gradi" class="solo-lettori">Quanto raddrizzare, in gradi</label>
+    <span class="estremo" aria-hidden="true">−15°</span>
+    <input type="range" id="gradi" min="-15" max="15" step="0.1" value="0">
+    <span class="estremo" aria-hidden="true">+15°</span>
+    <output id="gradi-detti" for="gradi">Diritta</output>
+  </div>
   <div class="attrezzi" role="toolbar" aria-label="Attrezzi">
     <button type="button" class="comando attrezzo" id="cmd-ruota-sinistra" aria-label="Ruota a sinistra" data-nome="Ruota a sinistra">
       <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -589,6 +634,15 @@ body.sistemando .visore, body.sistemando #cmd-apri, body.sistemando #cmd-lente, 
         <path class="squadra" d="M21 38 V12 L5 38 Z"/>
         <path class="squadra-ombra" d="M27 38 V12 L43 38 Z"/>
         <path class="asse" d="M24 6 V42"/>
+      </svg>
+    </button>
+    <button type="button" class="comando attrezzo" id="cmd-raddrizza" aria-label="Raddrizza" data-nome="Raddrizza" aria-pressed="false" aria-controls="righello">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- la livella, con la bolla al centro -->
+        <rect class="livella" x="4" y="18" width="40" height="12" rx="2" transform="rotate(-8 24 24)"/>
+        <rect class="fiala" x="17" y="20.5" width="14" height="7" rx="3.5" transform="rotate(-8 24 24)"/>
+        <circle class="bolla" cx="24" cy="24" r="2.2"/>
+        <path class="tacche" d="M21 21 V27 M27 21 V27" transform="rotate(-8 24 24)"/>
       </svg>
     </button>
     <span class="separa" aria-hidden="true"></span>
@@ -644,7 +698,7 @@ body.sistemando .visore, body.sistemando #cmd-apri, body.sistemando #cmd-lente, 
 
 <dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
   <h2 id="scheda-titolo">Menabò</h2>
-  <p class="versione">Versione 0.5.0</p>
+  <p class="versione">Versione 0.6.0</p>
   <p>Le tue immagini restano sul tuo computer. Menabò non invia nulla a nessuno, e dopo la prima apertura funziona anche senza internet.</p>
   <h3>Caratteri</h3>
   <ul class="crediti">
@@ -1474,41 +1528,84 @@ const cmdSistema = document.getElementById('cmd-sistema');
 const cmdAnnulla = document.getElementById('cmd-annulla');
 const cmdRipeti = document.getElementById('cmd-ripeti');
 const confermaLascia = document.getElementById('conferma-lascia');
+const cmdRaddrizza = document.getElementById('cmd-raddrizza');
+const righello = document.getElementById('righello');
+const gradi = document.getElementById('gradi');
+const gradiDetti = document.getElementById('gradi-detti');
+const griglia = document.getElementById('griglia');
+const avvisoTaglio = document.getElementById('avviso-taglio');
 
-// Un orientamento è fatto di quarti di giro a destra (0-3) e di uno specchio (prima si specchia, poi si gira)
-const INTATTA = Object.freeze({ quarti: 0, specchio: false });
+// Un orientamento è fatto di quarti di giro a destra (0-3), di uno specchio (prima si specchia, poi si gira)
+// e di pochi gradi per raddrizzare (positivi in senso orario), applicati alla foto già girata.
+const INTATTA = Object.freeze({ quarti: 0, specchio: false, gradi: 0 });
 const lavoro = { storia: [INTATTA], punto: 0, nome: '' };
 const attuale = () => lavoro.storia[lavoro.punto];
-const eModificata = () => attuale().quarti !== 0 || attuale().specchio;
+const eModificata = () => attuale().quarti !== 0 || attuale().specchio || attuale().gradi !== 0;
+let anteprima = null; // l'orientamento mentre si muove il righello, prima di lasciarlo
 
+// Le rotazioni si possono fare in qualsiasi ordine; lo specchio inverte il verso dei gradi.
 const PASSI = {
-  ruotaDestra: (o) => ({ quarti: (o.quarti + 1) % 4, specchio: o.specchio }),
-  ruotaSinistra: (o) => ({ quarti: (o.quarti + 3) % 4, specchio: o.specchio }),
+  ruotaDestra: (o) => ({ ...o, quarti: (o.quarti + 1) % 4 }),
+  ruotaSinistra: (o) => ({ ...o, quarti: (o.quarti + 3) % 4 }),
   // Specchiare dopo aver girato equivale a specchiare prima e girare al contrario
-  specchia: (o) => ({ quarti: (4 - o.quarti) % 4, specchio: !o.specchio }),
+  specchia: (o) => ({ quarti: (4 - o.quarti) % 4, specchio: !o.specchio, gradi: o.gradi === 0 ? 0 : -o.gradi }),
+  raddrizza: (o, g) => ({ ...o, gradi: g }),
 };
+
+// Quanto si rimpicciolisce la foto raddrizzata per non avere angoli vuoti:
+// il rettangolo più grande, con le stesse proporzioni, che sta dentro la foto girata.
+function fattoreTaglio(larghezza, altezza, gradiDiRotazione) {
+  if (!gradiDiRotazione) return 1;
+  const a = Math.abs(gradiDiRotazione) * Math.PI / 180;
+  const sen = Math.sin(a), cos = Math.cos(a);
+  return Math.min(larghezza / (larghezza * cos + altezza * sen), altezza / (larghezza * sen + altezza * cos));
+}
+
+// Le misure finali, in pixel, della foto con un orientamento
+function misureFinali(larghezza, altezza, o) {
+  const giraDiLato = o.quarti % 2 === 1;
+  const ow = giraDiLato ? altezza : larghezza, oh = giraDiLato ? larghezza : altezza;
+  if (!o.gradi) return { w: ow, h: oh };
+  const k = fattoreTaglio(ow, oh, o.gradi);
+  // Un pixel in meno per lato, così nemmeno gli angoli sfumati restano vuoti
+  return { w: Math.max(1, Math.floor(ow * k) - 1), h: Math.max(1, Math.floor(oh * k) - 1) };
+}
 
 // Disegna l'immagine con un orientamento, alla scala data. Servirà anche per salvare.
 function disegnaOrientata(sorgente, larghezza, altezza, orientamento, scala = 1) {
-  const giraDiLato = orientamento.quarti % 2 === 1;
+  const finali = misureFinali(larghezza, altezza, orientamento);
   const tela = document.createElement('canvas');
-  tela.width = Math.max(1, Math.round((giraDiLato ? altezza : larghezza) * scala));
-  tela.height = Math.max(1, Math.round((giraDiLato ? larghezza : altezza) * scala));
+  tela.width = Math.max(1, Math.round(finali.w * scala));
+  tela.height = Math.max(1, Math.round(finali.h * scala));
   const g = tela.getContext('2d');
   g.imageSmoothingQuality = 'high';
   g.translate(tela.width / 2, tela.height / 2);
+  g.rotate(orientamento.gradi * Math.PI / 180);
   g.rotate(orientamento.quarti * Math.PI / 2);
   if (orientamento.specchio) g.scale(-1, 1);
   g.drawImage(sorgente, -larghezza * scala / 2, -altezza * scala / 2, larghezza * scala, altezza * scala);
   return tela;
 }
 
+const numeroIntero = new Intl.NumberFormat('it');
+const numeroDecimale = new Intl.NumberFormat('it', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+function gradiInParole(g) {
+  if (!g) return 'Diritta';
+  return `${numeroDecimale.format(Math.abs(g))} gradi a ${g > 0 ? 'destra' : 'sinistra'}`;
+}
+
 function disegnaDopo() {
-  const o = attuale();
+  const o = anteprima || attuale();
   const w = foto.naturalWidth, h = foto.naturalHeight;
-  const giraDiLato = o.quarti % 2 === 1;
-  const rw = giraDiLato ? h : w, rh = giraDiLato ? w : h;
-  const spazio = dopo.parentElement.getBoundingClientRect();
+  const finali = misureFinali(w, h, o);
+  const rw = finali.w, rh = finali.h;
+  // L'avviso del taglio, con la misura nuova (prima di misurare: occupa una riga)
+  avvisoTaglio.hidden = !o.gradi;
+  avvisoTaglio.textContent = o.gradi
+    ? `Per togliere gli angoli vuoti, i bordi si tagliano un po'. La foto diventa ${numeroIntero.format(rw)} × ${numeroIntero.format(rh)} pixel.`
+    : '';
+  // Lo spazio è quello della cornice, non della tela: altrimenti la tela si misurerebbe da sola
+  const spazio = dopo.closest('.cornice').getBoundingClientRect();
   // Come il "prima": grande quanto lo spazio, ma mai più grande della foto vera
   const scalaVista = Math.min(1, spazio.width / rw, spazio.height / rh);
   const densita = Math.min(window.devicePixelRatio || 1, 1 / scalaVista);
@@ -1520,12 +1617,18 @@ function disegnaDopo() {
   dopo.style.height = rh * scalaVista + 'px';
   dopo.dataset.quarti = o.quarti;
   dopo.dataset.specchio = o.specchio ? 'si' : 'no';
+  dopo.dataset.gradi = o.gradi;
+  dopo.dataset.larghezzaFinale = rw;
+  dopo.dataset.altezzaFinale = rh;
+  // Il righello segue la storia, anche quando si annulla
+  if (!anteprima) gradi.value = o.gradi;
+  gradiDetti.textContent = gradiInParole(o.gradi);
   cmdAnnulla.disabled = lavoro.punto === 0;
   cmdRipeti.disabled = lavoro.punto === lavoro.storia.length - 1;
 }
 
-function faiPasso(nome) {
-  const nuovo = PASSI[nome](attuale());
+function faiPasso(nome, valore) {
+  const nuovo = PASSI[nome](attuale(), valore);
   lavoro.storia = lavoro.storia.slice(0, lavoro.punto + 1);
   lavoro.storia.push(nuovo);
   lavoro.punto++;
@@ -1540,6 +1643,8 @@ function apriBanco() {
   nascondiCartellino();
   lavoro.storia = [INTATTA];
   lavoro.punto = 0;
+  anteprima = null;
+  apriRighello(false);
   lavoro.nome = foto.dataset.nome;
   prima.src = foto.src;
   prima.alt = `${lavoro.nome}, com'è ora`;
@@ -1589,10 +1694,50 @@ document.addEventListener('keydown', (e) => {
   const tasto = e.key.toLowerCase();
   if (comando && tasto === 'z' && !e.shiftKey) { e.preventDefault(); annulla(); }
   else if (comando && ((tasto === 'z' && e.shiftKey) || tasto === 'y')) { e.preventDefault(); ripeti(); }
-  else if (e.key === 'Escape') { e.preventDefault(); tornaAGuardare(); }
+  else if (e.key === 'Escape') {
+    e.preventDefault();
+    // Esc chiude prima il righello, poi riporta a guardare
+    if (!righello.hidden) { apriRighello(false); cmdRaddrizza.focus(); } else tornaAGuardare();
+  }
 });
 
 window.addEventListener('resize', () => { if (!bancoLavoro.hidden) disegnaDopo(); });
+
+// Raddrizzare: la livella apre il righello; mentre lo muovi la griglia aiuta a vedere le linee dritte.
+// Lasciando il righello, il nuovo angolo diventa un passo che si può annullare.
+function apriRighello(aperto) {
+  righello.hidden = !aperto;
+  griglia.hidden = !aperto;
+  cmdRaddrizza.setAttribute('aria-pressed', String(aperto));
+  // Il righello toglie un po' di spazio alle foto: il "dopo" si ridisegna nella misura giusta
+  if (!bancoLavoro.hidden) disegnaDopo();
+}
+cmdRaddrizza.addEventListener('click', () => {
+  const apri = righello.hidden;
+  apriRighello(apri);
+  if (apri) gradi.focus();
+});
+
+const valoreRighello = () => Math.round(parseFloat(gradi.value) * 10) / 10;
+let disegnoRighello = false;
+gradi.addEventListener('input', () => {
+  anteprima = { ...attuale(), gradi: valoreRighello() };
+  gradiDetti.textContent = gradiInParole(anteprima.gradi);
+  if (disegnoRighello) return;
+  disegnoRighello = true;
+  requestAnimationFrame(() => { disegnoRighello = false; if (anteprima) disegnaDopo(); });
+});
+gradi.addEventListener('change', () => {
+  const g = valoreRighello();
+  anteprima = null;
+  if (g !== attuale().gradi) faiPasso('raddrizza', g);
+  else disegnaDopo();
+});
+// Doppio clic sul righello: di nuovo diritta
+gradi.addEventListener('dblclick', () => {
+  anteprima = null;
+  if (attuale().gradi !== 0) faiPasso('raddrizza', 0);
+});
 
 // ---- 90-avvio.js
 // Dopo la prima apertura l'app funziona anche senza internet.
