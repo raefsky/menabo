@@ -168,8 +168,18 @@
   </figure>
   <figure class="pannello">
     <figcaption>Dopo</figcaption>
-    <div class="cornice"><canvas id="dopo" role="img" aria-label="La foto come diventa"></canvas></div>
+    <div class="cornice">
+      <span class="tela-dopo"><canvas id="dopo" role="img" aria-label="La foto come diventa"></canvas><span class="griglia" id="griglia" aria-hidden="true" hidden></span></span>
+    </div>
+    <p class="avviso-taglio" id="avviso-taglio" hidden></p>
   </figure>
+  <div class="righello" id="righello" hidden>
+    <label for="gradi" class="solo-lettori">Quanto raddrizzare, in gradi</label>
+    <span class="estremo" aria-hidden="true">−15°</span>
+    <input type="range" id="gradi" min="-15" max="15" step="0.1" value="0">
+    <span class="estremo" aria-hidden="true">+15°</span>
+    <output id="gradi-detti" for="gradi">Diritta</output>
+  </div>
   <div class="attrezzi" role="toolbar" aria-label="Attrezzi">
     <button type="button" class="comando attrezzo" id="cmd-ruota-sinistra" aria-label="Ruota a sinistra" data-nome="Ruota a sinistra">
       <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -195,6 +205,15 @@
         <path class="squadra" d="M21 38 V12 L5 38 Z"/>
         <path class="squadra-ombra" d="M27 38 V12 L43 38 Z"/>
         <path class="asse" d="M24 6 V42"/>
+      </svg>
+    </button>
+    <button type="button" class="comando attrezzo" id="cmd-raddrizza" aria-label="Raddrizza" data-nome="Raddrizza" aria-pressed="false" aria-controls="righello">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- la livella, con la bolla al centro -->
+        <rect class="livella" x="4" y="18" width="40" height="12" rx="2" transform="rotate(-8 24 24)"/>
+        <rect class="fiala" x="17" y="20.5" width="14" height="7" rx="3.5" transform="rotate(-8 24 24)"/>
+        <circle class="bolla" cx="24" cy="24" r="2.2"/>
+        <path class="tacche" d="M21 21 V27 M27 21 V27" transform="rotate(-8 24 24)"/>
       </svg>
     </button>
     <span class="separa" aria-hidden="true"></span>

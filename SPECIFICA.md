@@ -18,6 +18,8 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **Formati:** JPG, PNG, WebP, GIF, BMP in lettura e scrittura. HEIC solo in lettura e solo dove il browser lo sa aprire da solo, cioè su Safari; altrove una scheda lo dice in parole semplici (decisione D2, presa l'11 dicembre 2026). Niente TIFF e niente RAW.
 - **Mondo grafico:** la camera oscura di una redazione di rotocalchi anni '50 (vedi sezione 5).
 - **Nome:** Menabò.
+- **Specchiare** (decisione D16, presa l'11 dicembre 2026): un solo attrezzo, "Specchia", che scambia destra e sinistra; per capovolgere dall'alto in basso si specchia e si ruota due volte.
+- **Raddrizzare** (decisione D9, presa l'11 dicembre 2026): la foto si taglia da sola per togliere gli angoli vuoti, tenendo le sue proporzioni; un avviso dice la misura nuova.
 - **Caratteri** (decisione D8, presa l'11 dicembre 2026): Bodoni Moda per i titoli, Oswald per i comandi, Libre Franklin per le frasi. Tutti con licenza SIL Open Font License 1.1 e inclusi nell'app.
 
 ## 3. Principi
@@ -55,8 +57,8 @@ L'app ha quattro parti, costruite in quest'ordine: Guardare, Sistemare, Ritrovar
 
 Una foto alla volta. Le modifiche previste sono quelle che servono davvero:
 
-- **Ruotare** di un quarto di giro, a destra o a sinistra, e capovolgere.
-- **Raddrizzare** di pochi gradi, per un orizzonte storto o un foglio scansionato di sbieco. Una griglia sottile aiuta a vedere le linee dritte. I bordi vuoti che si creano ruotando vengono tagliati via (vedi decisione D9).
+- **Ruotare** di un quarto di giro, a destra o a sinistra, e **specchiare** (decisione D16).
+- **Raddrizzare** di pochi gradi, per un orizzonte storto o un foglio scansionato di sbieco. Una griglia sottile aiuta a vedere le linee dritte. I bordi vuoti che si creano ruotando vengono tagliati via, e la foto tiene le sue proporzioni (decisione D9).
 - **Cambiare formato**, per esempio da PNG a JPG o da WebP a PNG. Per JPG e WebP si sceglie la qualità con tre parole semplici al posto dei numeri (vedi decisione D7).
 - **Prima e dopo.** Mentre sistemi, l'originale e il risultato stanno affiancati.
 - **Annullare e ripetere**, passo per passo, finché non chiudi la foto.
@@ -177,7 +179,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D8. Caratteri.** Decisa l'11 dicembre 2026, dopo il confronto in `prototipi/caratteri.html`: abbinamento A, cioè Bodoni Moda, Oswald e Libre Franklin. Ora è tra le scelte fatte.
 
-**D9. Bordi dopo il raddrizzamento.** Opzione A: l'immagine si taglia da sola per togliere gli angoli vuoti. Opzione B: gli angoli si riempiono con un colore. *Raccomando A* come comportamento normale, con un'avvertenza che la foto diventa un po' più piccola.
+**D9. Bordi dopo il raddrizzamento.** Decisa l'11 dicembre 2026: opzione A. L'immagine si taglia da sola per togliere gli angoli vuoti, e un avviso dice la misura nuova. Ora è tra le scelte fatte.
 
 **D10. Salvare in GIF.** Il GIF ha al massimo 256 colori. Proposta: si può salvare in GIF solo un'immagine ferma, con un avviso che i colori possono cambiare. Le GIF animate si guardano ma non si modificano. *Raccomando* questa soluzione per la prima versione.
 
@@ -191,7 +193,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D15. Arrivati in fondo.** Opzione A: all'ultima foto la freccia destra non fa nulla, e la manina destra si ritira. Opzione B: si ricomincia dalla prima. *Raccomando A*: si capisce sempre dove si è. Nella tappa 2 l'app fa così in via provvisoria.
 
-**D16. Capovolgere.** Nella sezione 4.2 "capovolgere" può voler dire due cose. Opzione A: un solo attrezzo, "Specchia", che scambia destra e sinistra; il capovolgimento dall'alto in basso si ottiene specchiando e ruotando due volte. Opzione B: due attrezzi, "Specchia" e "Capovolgi". *Raccomando A*: un attrezzo in meno, e per disegni e grafica serve quasi sempre lo specchio. Nella tappa 6 l'app fa così in via provvisoria.
+**D16. Capovolgere.** Decisa l'11 dicembre 2026: un solo attrezzo, "Specchia", che scambia destra e sinistra. Il capovolgimento dall'alto in basso si ottiene specchiando e ruotando due volte. Ora è tra le scelte fatte.
 
 Nota sulla D11: dalla tappa 6, tornare a guardare con modifiche non salvate chiede conferma, come propone la D11. La conferma dice che l'originale resta com'era. Il resto della D11 resta da decidere.
 

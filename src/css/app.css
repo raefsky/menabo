@@ -360,7 +360,7 @@ body.sistemando .visore, body.sistemando #cmd-apri, body.sistemando #cmd-lente, 
   padding: 4.5rem 1.5rem 7rem;
 }
 .banco-lavoro[hidden] { display: none; }
-.pannello { margin: 0; display: grid; grid-template-rows: auto 1fr; min-width: 0; min-height: 0; }
+.pannello { margin: 0; display: grid; grid-template-rows: auto 1fr auto; min-width: 0; min-height: 0; }
 .pannello figcaption {
   font-family: var(--comandi); font-size: .95rem; letter-spacing: .3em; text-transform: uppercase;
   color: var(--avorio-spento); text-align: center; margin-bottom: .6rem;
@@ -381,6 +381,41 @@ body.sistemando .visore, body.sistemando #cmd-apri, body.sistemando #cmd-lente, 
   box-shadow: 0 .6rem 1.6rem rgba(0, 0, 0, .5);
 }
 .attrezzi .separa { width: 1px; align-self: stretch; margin: .3rem .25rem; background: rgba(184, 148, 90, .35); }
+
+/* Raddrizzare: la livella, il righello d'ottone, la griglia sottile */
+.comando .livella { fill: rgba(184, 148, 90, .2); stroke: var(--ottone); }
+.comando .fiala { fill: rgba(239, 230, 210, .15); }
+.comando .bolla { fill: var(--rosso); stroke: none; }
+.comando .tacche { stroke-width: 1.2; }
+.tela-dopo { position: relative; display: block; line-height: 0; }
+.griglia {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(239, 230, 210, .55) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(239, 230, 210, .55) 1px, transparent 1px);
+  background-size: calc(100% / 6) calc(100% / 6);
+  mix-blend-mode: difference;
+}
+.griglia[hidden] { display: none; }
+.avviso-taglio { margin: .6rem 0 0; text-align: center; font-size: .9rem; color: var(--avorio-spento); }
+.avviso-taglio[hidden] { display: none; }
+.righello {
+  position: absolute; left: 50%; bottom: 6.6rem; translate: -50% 0;
+  display: flex; align-items: center; gap: .8rem;
+  padding: .5rem 1rem;
+  background: rgba(34, 29, 27, .92);
+  border: 1px solid rgba(184, 148, 90, .45); border-radius: .6rem;
+  font-family: var(--comandi); color: var(--avorio-spento);
+}
+.righello[hidden] { display: none; }
+/* Con il righello aperto, le foto lasciano posto anche a lui */
+.banco-lavoro:has(.righello:not([hidden])) { padding-bottom: 11rem; }
+.righello input[type="range"] {
+  width: min(28rem, 50vw); accent-color: var(--rosso);
+  /* le tacche del righello, una per grado */
+  background: repeating-linear-gradient(90deg, rgba(184, 148, 90, .6) 0 1px, transparent 1px calc(100% / 30)) center / 100% .6rem no-repeat;
+}
+.righello output { min-width: 9.5rem; color: var(--avorio); letter-spacing: .04em; }
 
 /* La conferma prima di perdere qualcosa */
 .conferma p { max-width: 26rem; }
