@@ -11,8 +11,10 @@ function mostraEtichetta(comando) {
   const margine = 8;
   let x = r.left + r.width / 2 - e.width / 2;
   x = Math.max(margine, Math.min(x, window.innerWidth - e.width - margine));
+  let y = r.bottom + margine;
+  if (y + e.height > window.innerHeight - margine) y = r.top - e.height - margine;
   etichetta.style.left = x + 'px';
-  etichetta.style.top = (r.bottom + margine) + 'px';
+  etichetta.style.top = y + 'px';
 }
 
 function nascondiEtichetta() {
@@ -24,10 +26,21 @@ function aggiornaEtichetta(comando) {
   if (comandoMostrato === comando) mostraEtichetta(comando);
 }
 
-for (const comando of document.querySelectorAll('.comando')) {
-  comando.addEventListener('pointerenter', () => mostraEtichetta(comando));
-  comando.addEventListener('pointerleave', nascondiEtichetta);
-  comando.addEventListener('focus', () => { if (comando.matches(':focus-visible')) mostraEtichetta(comando); });
-  comando.addEventListener('blur', nascondiEtichetta);
-}
+// Un solo ascoltatore per tutti i comandi, anche quelli che compaiono dopo
+document.addEventListener('pointerover', (e) => {
+  const comando = e.target.closest?.('.comando');
+  if (comando && comando !== comandoMostrato) mostraEtichetta(comando);
+});
+document.addEventListener('pointerout', (e) => {
+  const comando = e.target.closest?.('.comando');
+  if (comando && !comando.contains(e.relatedTarget)) nascondiEtichetta();
+});
+document.addEventListener('focusin', (e) => {
+  const comando = e.target.closest?.('.comando');
+  if (comando && comando.matches(':focus-visible')) mostraEtichetta(comando);
+});
+document.addEventListener('focusout', (e) => {
+  // Si nasconde solo il nome del comando che perde il fuoco, non quello sotto il mouse
+  if (e.target.closest?.('.comando') === comandoMostrato) nascondiEtichetta();
+});
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') nascondiEtichetta(); });

@@ -91,6 +91,13 @@ body {
 .comando .cartellino { fill: rgba(239, 230, 210, .12); }
 .comando .spago { stroke: var(--ottone); }
 .comando .foro { stroke-width: 1.4; }
+.comando .fronte { fill: rgba(169, 132, 88, .16); stroke: var(--ottone); }
+.comando .mobile { stroke: var(--ottone); }
+.comando .portacartellino { fill: rgba(239, 230, 210, .2); }
+/* La manina dei tipografi: vive in un <symbol>, quindi selettori semplici */
+.polsino { fill: rgba(239, 230, 210, .14); stroke: var(--ottone); stroke-width: 1.8; }
+.mano { fill: rgba(239, 230, 210, .1); stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.piega { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
 .comando:hover, .comando:focus-visible {
   border-color: var(--rosso);
   box-shadow: 0 0 .9rem rgba(210, 58, 44, .45);
@@ -179,10 +186,67 @@ body {
 }
 .chiudi:hover, .chiudi:focus-visible { background: rgba(122, 29, 21, .6); outline: none; }
 
+/* Il grande cassetto sul banco vuoto */
+.comando.grande { width: 5.5rem; height: 5.5rem; margin-top: 1.5rem; padding: .7rem; border-radius: .9rem; }
+
+/* Mentre guardi: solo la foto, su un fondo neutro senza luce rossa */
+body.guardando .banco { display: none; }
+body.guardando .lampada, body.guardando .retino { opacity: 0; }
+.lampada, .retino { transition: opacity .4s; }
+.visore {
+  position: fixed; inset: 0;
+  background: var(--neutro);
+  display: grid; place-items: center;
+}
+.visore[hidden] { display: none; }
+.foto {
+  object-fit: contain;
+  image-orientation: from-image;
+  box-shadow: 0 .5rem 2rem rgba(0, 0, 0, .5);
+  user-select: none; -webkit-user-drag: none;
+}
+.foto[hidden] { display: none; }
+/* La scheda al posto di un'immagine che non si apre */
+.cartolina {
+  max-width: 26rem; padding: 1.5rem 1.75rem;
+  background: #e9e0cb; color: #1d1814;
+  border-radius: .2rem;
+  box-shadow: 0 .6rem 1.5rem rgba(0, 0, 0, .5);
+  transform: rotate(-1deg);
+  text-align: center;
+}
+.cartolina[hidden] { display: none; }
+.cartolina-titolo { margin: 0 0 .5rem; font-size: 1.1rem; }
+.cartolina-nome { margin: 0; font-family: var(--comandi); letter-spacing: .04em; color: #5d4630; word-break: break-word; }
+/* L'attesa mentre una foto grande si carica: i puntini del retino che pulsano */
+.attesa {
+  position: absolute; width: 4rem; height: 4rem;
+  background-image: radial-gradient(circle, rgba(239, 230, 210, .5) 1.5px, transparent 2px);
+  background-size: 8px 8px;
+  border-radius: 50%;
+  animation: pulsa 1.2s ease-in-out infinite;
+}
+.attesa[hidden] { display: none; }
+@keyframes pulsa { 50% { opacity: .25; } }
+/* Le manine ai lati, per chi usa il mouse */
+.freccia { position: absolute; top: 50%; translate: 0 -50%; width: 3.5rem; height: 3.5rem; }
+.freccia.indietro { left: 1rem; }
+.freccia.indietro svg { transform: scaleX(-1); }
+.freccia.avanti { right: 1rem; }
+.freccia[hidden] { display: none; }
+/* Comandi e manine si ritirano quando il mouse sta fermo */
+.comandi, .freccia { transition: opacity .35s; }
+body.quieto .comandi:not(:hover):not(:focus-within),
+body.quieto .freccia:not(:hover):not(:focus-visible) { opacity: 0; pointer-events: none; }
+body.quieto { cursor: none; }
+
+.solo-lettori { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* Chi preferisce meno movimento */
 @media (prefers-reduced-motion: reduce) {
   .stampa { animation: none; }
-  .comando { transition: none; }
+  .comando, .comandi, .freccia, .lampada, .retino { transition: none; }
+  .attesa { animation: none; }
 }
 </style>
 </head>
@@ -191,6 +255,15 @@ body {
 <div class="retino" aria-hidden="true"></div>
 
 <nav class="comandi" aria-label="Comandi">
+  <button type="button" class="comando" id="cmd-apri" aria-label="Apri una cartella" data-nome="Apri una cartella">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <!-- il cassetto dello schedario, con la maniglia e il portacartellino -->
+      <path class="mobile" d="M6 14 L10 8 H38 L42 14"/>
+      <rect class="fronte" x="5" y="14" width="38" height="26" rx="1.5"/>
+      <rect class="portacartellino" x="17" y="19" width="14" height="7" rx=".8"/>
+      <path class="maniglia" d="M18 32 Q24 36.5 30 32"/>
+    </svg>
+  </button>
   <button type="button" class="comando" id="cmd-testo" aria-label="Testo più grande" aria-pressed="false" data-nome="Testo più grande">
     <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
       <!-- due caratteri di piombo, uno grande e uno piccolo -->
@@ -248,13 +321,48 @@ body {
   <div class="testata">
     <p class="occhiello">Camera oscura</p>
     <h1>Menabò</h1>
-    <p class="invito">Il banco è pronto.<br>Presto qui potrai aprire una cartella e guardare le tue immagini.</p>
+    <p class="invito" id="invito">Il banco è pronto.<br>Apri una cartella per cominciare.</p>
+    <button type="button" class="comando grande" id="cmd-apri-grande" aria-label="Apri una cartella" data-nome="Apri una cartella">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- il cassetto dello schedario, con la maniglia e il portacartellino -->
+        <path class="mobile" d="M6 14 L10 8 H38 L42 14"/>
+        <rect class="fronte" x="5" y="14" width="38" height="26" rx="1.5"/>
+        <rect class="portacartellino" x="17" y="19" width="14" height="7" rx=".8"/>
+        <path class="maniglia" d="M18 32 Q24 36.5 30 32"/>
+      </svg>
+    </button>
   </div>
 </main>
 
+<section class="visore" id="visore" aria-label="Immagine" hidden>
+  <img class="foto" id="foto" alt="">
+  <div class="cartolina" id="cartolina" hidden>
+    <p class="cartolina-titolo" id="cartolina-titolo"></p>
+    <p class="cartolina-nome" id="cartolina-nome"></p>
+  </div>
+  <div class="attesa" id="attesa" aria-hidden="true" hidden></div>
+  <button type="button" class="comando freccia indietro" id="cmd-precedente" aria-label="Foto precedente" data-nome="Foto precedente">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="manina"><use href="#manina"/></svg>
+  </button>
+  <button type="button" class="comando freccia avanti" id="cmd-successiva" aria-label="Foto successiva" data-nome="Foto successiva">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="manina"><use href="#manina"/></svg>
+  </button>
+</section>
+<p class="solo-lettori" id="annuncio" aria-live="polite"></p>
+<input type="file" id="scegli-file" accept="image/*,.heic,.heif,.bmp" multiple hidden>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- la manina dei tipografi, che indica la direzione -->
+  <symbol id="manina" viewBox="0 0 48 48">
+    <rect class="polsino" x="3" y="15" width="8" height="19" rx="1.2"/>
+    <path class="mano" d="M11 17 H22 L26 15 H44 Q46.5 15 46.5 17.5 Q46.5 20 44 20 H29 V22 H33 Q35.5 22 35.5 24.5 Q35.5 27 33 27 H29 V29 H32 Q34.3 29 34.3 31.3 Q34.3 33.5 32 33.5 H18 Q11 33.5 11 30 Z"/>
+    <path class="piega" d="M29 20 V22 M29 27 V29 M18 22 Q22 22.5 24 20"/>
+  </symbol>
+</svg>
+
 <dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
   <h2 id="scheda-titolo">Menabò</h2>
-  <p class="versione">Versione 0.1.0</p>
+  <p class="versione">Versione 0.2.0</p>
   <p>Le tue immagini restano sul tuo computer. Menabò non invia nulla a nessuno, e dopo la prima apertura funziona anche senza internet.</p>
   <h3>Caratteri</h3>
   <ul class="crediti">
@@ -307,8 +415,10 @@ function mostraEtichetta(comando) {
   const margine = 8;
   let x = r.left + r.width / 2 - e.width / 2;
   x = Math.max(margine, Math.min(x, window.innerWidth - e.width - margine));
+  let y = r.bottom + margine;
+  if (y + e.height > window.innerHeight - margine) y = r.top - e.height - margine;
   etichetta.style.left = x + 'px';
-  etichetta.style.top = (r.bottom + margine) + 'px';
+  etichetta.style.top = y + 'px';
 }
 
 function nascondiEtichetta() {
@@ -320,12 +430,23 @@ function aggiornaEtichetta(comando) {
   if (comandoMostrato === comando) mostraEtichetta(comando);
 }
 
-for (const comando of document.querySelectorAll('.comando')) {
-  comando.addEventListener('pointerenter', () => mostraEtichetta(comando));
-  comando.addEventListener('pointerleave', nascondiEtichetta);
-  comando.addEventListener('focus', () => { if (comando.matches(':focus-visible')) mostraEtichetta(comando); });
-  comando.addEventListener('blur', nascondiEtichetta);
-}
+// Un solo ascoltatore per tutti i comandi, anche quelli che compaiono dopo
+document.addEventListener('pointerover', (e) => {
+  const comando = e.target.closest?.('.comando');
+  if (comando && comando !== comandoMostrato) mostraEtichetta(comando);
+});
+document.addEventListener('pointerout', (e) => {
+  const comando = e.target.closest?.('.comando');
+  if (comando && !comando.contains(e.relatedTarget)) nascondiEtichetta();
+});
+document.addEventListener('focusin', (e) => {
+  const comando = e.target.closest?.('.comando');
+  if (comando && comando.matches(':focus-visible')) mostraEtichetta(comando);
+});
+document.addEventListener('focusout', (e) => {
+  // Si nasconde solo il nome del comando che perde il fuoco, non quello sotto il mouse
+  if (e.target.closest?.('.comando') === comandoMostrato) nascondiEtichetta();
+});
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') nascondiEtichetta(); });
 
 // ---- 30-informazioni.js
@@ -335,6 +456,254 @@ document.getElementById('cmd-info').addEventListener('click', () => {
   nascondiEtichetta();
   schedaInfo.showModal();
 });
+
+// ---- 40-formati.js
+// Quali file sono immagini, e in che ordine si mostrano.
+const FORMATI = {
+  jpg: 'JPG', jpeg: 'JPG', jpe: 'JPG', jfif: 'JPG',
+  png: 'PNG', webp: 'WebP', gif: 'GIF', bmp: 'BMP',
+  heic: 'HEIC', heif: 'HEIC',
+};
+
+function estensione(nome) {
+  const punto = nome.lastIndexOf('.');
+  return punto > 0 ? nome.slice(punto + 1).toLowerCase() : '';
+}
+
+function formatoDi(nome) {
+  return FORMATI[estensione(nome)] || null;
+}
+
+// I file nascosti (come quelli che il Mac lascia nelle chiavette, "._foto.jpg") non sono immagini da guardare
+function eImmagine(nome) {
+  return !nome.startsWith('.') && formatoDi(nome) !== null;
+}
+
+// Ordine per nome, con i numeri in ordine naturale: foto 2 viene prima di foto 10
+const confrontaNomi = new Intl.Collator('it', { numeric: true, sensitivity: 'base' }).compare;
+
+// ---- 50-cartella.js
+// Aprire una cartella: su Chrome ed Edge si sceglie la cartella intera,
+// altrove si scelgono i file dalla finestra del sistema.
+const sceltaFile = document.getElementById('scegli-file');
+const invito = document.getElementById('invito');
+
+async function apriCartella() {
+  nascondiEtichetta();
+  if (!('showDirectoryPicker' in window)) {
+    sceltaFile.value = '';
+    sceltaFile.click();
+    return;
+  }
+  let cartella;
+  try {
+    cartella = await window.showDirectoryPicker({ id: 'menabo', mode: 'read' });
+  } catch (errore) {
+    if (errore && errore.name === 'AbortError') return; // finestra chiusa senza scegliere: niente da fare
+    mostraInvito('Non riesco ad aprire questa cartella. Prova a sceglierne un\'altra.');
+    return;
+  }
+  let voci;
+  try {
+    voci = [];
+    for await (const elemento of cartella.values()) {
+      if (elemento.kind === 'file' && eImmagine(elemento.name)) {
+        voci.push({ nome: elemento.name, prendi: () => elemento.getFile() });
+      }
+    }
+  } catch {
+    mostraInvito('Non riesco a leggere questa cartella. Forse è stata spostata, o non ho il permesso di aprirla.');
+    return;
+  }
+  caricaVoci(voci, cartella.name);
+}
+
+sceltaFile.addEventListener('change', () => {
+  const voci = [...sceltaFile.files]
+    .filter((file) => eImmagine(file.name))
+    .map((file) => ({ nome: file.name, prendi: async () => file }));
+  if (sceltaFile.files.length) caricaVoci(voci, '');
+});
+
+function caricaVoci(voci, nomeCartella) {
+  voci.sort((a, b) => confrontaNomi(a.nome, b.nome));
+  if (!voci.length) {
+    chiudiVisore();
+    mostraInvito(nomeCartella
+      ? `Nella cartella ${nomeCartella} non ci sono immagini.\nProva a sceglierne un'altra.`
+      : 'Tra i file scelti non ci sono immagini.\nProva a sceglierne altri.');
+    return;
+  }
+  apriVisore(voci, nomeCartella);
+}
+
+function mostraInvito(frase) {
+  invito.textContent = '';
+  frase.split('\n').forEach((riga, i) => {
+    if (i) invito.append(document.createElement('br'));
+    invito.append(riga);
+  });
+}
+
+document.getElementById('cmd-apri').addEventListener('click', apriCartella);
+document.getElementById('cmd-apri-grande').addEventListener('click', apriCartella);
+
+// ---- 60-visore.js
+// Guardare: la foto grande, una alla volta, con le frecce.
+const visore = document.getElementById('visore');
+const foto = document.getElementById('foto');
+const cartolina = document.getElementById('cartolina');
+const cartolinaTitolo = document.getElementById('cartolina-titolo');
+const cartolinaNome = document.getElementById('cartolina-nome');
+const attesa = document.getElementById('attesa');
+const annuncio = document.getElementById('annuncio');
+const cmdPrecedente = document.getElementById('cmd-precedente');
+const cmdSuccessiva = document.getElementById('cmd-successiva');
+
+const stato = { voci: [], indice: -1, cartella: '', turno: 0 };
+
+// Le foto vicine si preparano in anticipo, così le frecce rispondono subito.
+// Si tengono al massimo tre foto pronte: quella mostrata e le due accanto.
+const pronte = new Map(); // indice -> Promise<{ url, larghezza, altezza } | { problema }>
+
+function prepara(indice) {
+  if (pronte.has(indice)) return pronte.get(indice);
+  const voce = stato.voci[indice];
+  const lavoro = (async () => {
+    if (formatoDi(voce.nome) === 'HEIC') return { problema: 'heic' };
+    let file;
+    try { file = await voce.prendi(); } catch { return { problema: 'sparito' }; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.src = url;
+    try {
+      await img.decode();
+    } catch {
+      URL.revokeObjectURL(url);
+      return { problema: 'rovinato' };
+    }
+    return { url, larghezza: img.naturalWidth, altezza: img.naturalHeight };
+  })();
+  pronte.set(indice, lavoro);
+  return lavoro;
+}
+
+function lasciaAndare(tenere) {
+  for (const [indice, lavoro] of pronte) {
+    if (tenere.has(indice)) continue;
+    pronte.delete(indice);
+    lavoro.then((r) => { if (r.url) URL.revokeObjectURL(r.url); });
+  }
+}
+
+const FRASI_PROBLEMA = {
+  rovinato: 'Questa immagine non si apre. Forse il file è rovinato.',
+  sparito: 'Questo file non c\'è più. Forse è stato spostato o cancellato.',
+  heic: 'Le foto HEIC si potranno guardare in una delle prossime versioni.',
+};
+
+async function mostra(indice) {
+  if (indice < 0 || indice >= stato.voci.length) return;
+  const turno = ++stato.turno;
+  stato.indice = indice;
+  const voce = stato.voci[indice];
+  document.title = `${voce.nome} · Menabò`;
+  cmdPrecedente.hidden = indice === 0;
+  cmdSuccessiva.hidden = indice === stato.voci.length - 1;
+
+  // L'attesa compare solo se la foto ci mette un po'
+  const timer = setTimeout(() => { if (turno === stato.turno) attesa.hidden = false; }, 150);
+  const esito = await prepara(indice);
+  clearTimeout(timer);
+  if (turno !== stato.turno) return; // nel frattempo si è passati a un'altra foto
+  attesa.hidden = true;
+
+  if (esito.problema) {
+    foto.hidden = true;
+    foto.removeAttribute('src');
+    cartolinaTitolo.textContent = FRASI_PROBLEMA[esito.problema];
+    cartolinaNome.textContent = voce.nome;
+    cartolina.hidden = false;
+  } else {
+    cartolina.hidden = true;
+    foto.dataset.larghezza = esito.larghezza;
+    foto.dataset.altezza = esito.altezza;
+    adatta();
+    foto.src = esito.url;
+    foto.alt = voce.nome;
+    foto.dataset.nome = voce.nome;
+    foto.hidden = false;
+  }
+  annuncio.textContent = `${voce.nome}, ${indice + 1} di ${stato.voci.length}`;
+
+  const vicine = new Set([indice - 1, indice, indice + 1].filter((i) => i >= 0 && i < stato.voci.length));
+  lasciaAndare(vicine);
+  for (const i of vicine) prepara(i);
+}
+
+// La foto occupa tutto lo spazio della finestra, anche quando è piccola
+const MARGINE = 16;
+function adatta() {
+  const w = Number(foto.dataset.larghezza), h = Number(foto.dataset.altezza);
+  if (!w || !h) return;
+  const scala = Math.min((window.innerWidth - 2 * MARGINE) / w, (window.innerHeight - 2 * MARGINE) / h);
+  foto.style.width = Math.round(w * scala) + 'px';
+  foto.style.height = Math.round(h * scala) + 'px';
+}
+window.addEventListener('resize', adatta);
+
+function apriVisore(voci, nomeCartella) {
+  lasciaAndare(new Set());
+  stato.voci = voci;
+  stato.cartella = nomeCartella;
+  document.body.classList.add('guardando');
+  visore.hidden = false;
+  mostra(0);
+  svegliaComandi();
+}
+
+function chiudiVisore() {
+  stato.turno++;
+  lasciaAndare(new Set());
+  stato.voci = [];
+  stato.indice = -1;
+  foto.removeAttribute('src');
+  visore.hidden = true;
+  document.body.classList.remove('guardando', 'quieto');
+  document.title = 'Menabò';
+}
+
+const vaiPrecedente = () => mostra(stato.indice - 1);
+const vaiSuccessiva = () => mostra(stato.indice + 1);
+cmdPrecedente.addEventListener('click', vaiPrecedente);
+cmdSuccessiva.addEventListener('click', vaiSuccessiva);
+
+document.addEventListener('keydown', (e) => {
+  if (visore.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (document.querySelector('dialog[open]')) return;
+  const azioni = {
+    ArrowRight: vaiSuccessiva,
+    ArrowLeft: vaiPrecedente,
+    Home: () => mostra(0),
+    End: () => mostra(stato.voci.length - 1),
+  };
+  const azione = azioni[e.key];
+  if (!azione) return;
+  e.preventDefault();
+  azione();
+});
+
+// Mentre guardi, i comandi si ritirano se il mouse sta fermo, e tornano appena lo muovi
+let timerQuieto = 0;
+function svegliaComandi() {
+  document.body.classList.remove('quieto');
+  clearTimeout(timerQuieto);
+  if (!visore.hidden) {
+    timerQuieto = setTimeout(() => document.body.classList.add('quieto'), 2500);
+  }
+}
+document.addEventListener('pointermove', svegliaComandi);
+document.addEventListener('keydown', (e) => { if (e.key === 'Tab') svegliaComandi(); });
 
 // ---- 90-avvio.js
 // Dopo la prima apertura l'app funziona anche senza internet.
