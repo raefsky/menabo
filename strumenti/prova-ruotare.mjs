@@ -63,6 +63,8 @@ await pagina.evaluate(async (colori) => {
 const improntaIniziale = await impronta();
 
 await pagina.click('#cmd-apri-grande');
+await pagina.waitForFunction(() => document.querySelector('.miniatura[aria-selected="true"]') === document.activeElement);
+await pagina.keyboard.press('Enter'); // dal provino alla camera oscura
 await pagina.waitForFunction(() => document.getElementById('foto').dataset.nome === 'a quadri.png' && document.getElementById('foto').complete);
 
 // Gli angoli del "dopo": in alto a sinistra, in alto a destra, in basso a destra, in basso a sinistra

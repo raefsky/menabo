@@ -8,6 +8,9 @@ const attesa = document.getElementById('attesa');
 const annuncio = document.getElementById('annuncio');
 const cmdPrecedente = document.getElementById('cmd-precedente');
 const cmdSuccessiva = document.getElementById('cmd-successiva');
+const contatore = document.getElementById('contatore');
+const cmdOscura = document.getElementById('cmd-oscura');
+const coloreBarra = document.querySelector('meta[name="theme-color"]');
 
 const stato = { voci: [], indice: -1, cartella: '', turno: 0 };
 
@@ -59,7 +62,8 @@ async function mostra(indice) {
   document.title = `${voce.nome} · Menabò`;
   cmdPrecedente.hidden = indice === 0;
   cmdSuccessiva.hidden = indice === stato.voci.length - 1;
-  selezionaSulFilo(indice);
+  selezionaSulProvino(indice, { mostra: false });
+  contatore.textContent = `${indice + 1} di ${stato.voci.length}`;
 
   // L'attesa compare solo se la foto ci mette un po'
   const timer = setTimeout(() => { if (turno === stato.turno) attesa.hidden = false; }, 150);
@@ -95,29 +99,66 @@ async function mostra(indice) {
   for (const i of vicine) prepara(i);
 }
 
-function apriVisore(voci, nomeCartella) {
+// Aprendo una cartella si vede il provino sul tavolo (decisione D20)
+function mostraProvino(voci, nomeCartella) {
+  esciDallaCameraOscura({ fuoco: false });
   lasciaAndare(new Set());
   stato.voci = voci;
+  stato.indice = 0;
   stato.cartella = nomeCartella;
+  document.getElementById('invito-zona').hidden = true;
+  cmdOscura.hidden = false;
+  document.title = nomeCartella ? `${nomeCartella} · Menabò` : 'Menabò';
+  preparaProvino(voci, nomeCartella);
+  selezionaSulProvino(0, { fuoco: true });
+  annuncio.textContent = `${voci.length === 1 ? 'Una immagine' : voci.length + ' immagini'} sul provino.`;
+}
+
+// Il tavolo torna vuoto, pronto per un'altra cartella
+function svuotaTavolo() {
+  esciDallaCameraOscura({ fuoco: false });
+  stato.voci = [];
+  stato.indice = -1;
+  svuotaProvino();
+  cmdOscura.hidden = true;
+  document.getElementById('invito-zona').hidden = false;
+  document.title = 'Menabò';
+}
+
+// Dal tavolo alla camera oscura, con la foto scelta
+function entraInCameraOscura(indice = prov.selezionata) {
+  if (!stato.voci.length || indice < 0) return;
+  nascondiEtichetta();
   document.body.classList.add('guardando');
+  tavolo.inert = true;
   visore.hidden = false;
-  preparaFilo(voci);
-  mostra(0);
+  coloreBarra.content = '#141111';
+  mostra(indice);
+  visore.focus({ preventScroll: true });
   svegliaComandi();
 }
 
-function chiudiVisore() {
+// Dalla camera oscura al tavolo: il provino mostra la foto che si stava guardando
+function esciDallaCameraOscura({ fuoco = true } = {}) {
+  if (visore.hidden) return;
   stato.turno++;
   lasciaAndare(new Set());
-  stato.voci = [];
-  stato.indice = -1;
   foto.removeAttribute('src');
+  foto.hidden = true;
+  delete foto.dataset.nome;
   visore.hidden = true;
-  svuotaFilo();
   nascondiCartellino();
+  nascondiEtichetta();
+  clearTimeout(timerQuieto);
   document.body.classList.remove('guardando', 'quieto');
-  document.title = 'Menabò';
+  tavolo.inert = false;
+  coloreBarra.content = '#f1eadb';
+  document.title = stato.cartella ? `${stato.cartella} · Menabò` : 'Menabò';
+  if (stato.voci.length) selezionaSulProvino(stato.indice, { fuoco });
 }
+
+cmdOscura.addEventListener('click', () => entraInCameraOscura());
+document.getElementById('cmd-tavolo').addEventListener('click', () => esciDallaCameraOscura());
 
 const vaiPrecedente = () => mostra(stato.indice - 1);
 const vaiSuccessiva = () => mostra(stato.indice + 1);
@@ -136,6 +177,7 @@ document.addEventListener('keydown', (e) => {
     '=': () => ingrandisciDi(1.25),
     '-': () => ingrandisciDi(1 / 1.25),
     '0': adattaAllaFinestra,
+    Escape: () => esciDallaCameraOscura(),
   };
   const azione = azioni[e.key];
   if (!azione) return;
@@ -152,7 +194,6 @@ function svegliaComandi() {
     timerQuieto = setTimeout(() => {
       document.body.classList.add('quieto');
       nascondiCartellino();
-      ritiraFilo();
     }, 2500);
   }
 }
