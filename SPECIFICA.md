@@ -8,6 +8,8 @@ Menabò è un visualizzatore di immagini da usare nel browser e da installare co
 
 Il nome viene dal menabò delle redazioni: il foglio su cui l'impaginatore disponeva foto e titoli prima della stampa. L'aspetto è quello della camera oscura di un rotocalco degli anni '50.
 
+**L'idea da cui parte** (nata l'11 dicembre 2026). Le immagini non sono file in una cartella: sono pezzi che aspettano il loro posto. Apri la cartella dove sono le immagini, scegli quelle che ti servono e dai a ciascuna un indirizzo, come il timbro che in redazione si metteva sul retro della stampa: «Blog», «Podcast», «Fumetto». Il timbro dice dove andrà l'immagine. Quando è pronta, tagliata e sistemata, finisce nella cartella del suo destino. Tutto questo deve essere gradevole da fare, non solo funzionare.
+
 Menabò è fatto per una persona che usa le immagini per fumetti e disegni, grafica, blog, copertine di podcast e di musica. Non vuole essere un programma di fotoritocco, né competere con le app famose.
 
 ## 2. Scelte fatte
@@ -76,28 +78,39 @@ Cosa succede quando qualcosa va storto nel salvataggio:
 - se la cartella non esiste più, l'app lo dice e propone di scegliere dove salvare;
 - in ogni caso l'originale resta intatto, e le modifiche fatte non si perdono finché la foto è aperta.
 
-### 4.3 Ritrovare
+### 4.3 Timbri e destini (proposta, decisione D17)
 
-Chi userà Menabò ritrova le immagini per cartelle e per progetto, ma fa fatica. La proposta è un aiuto in tre pezzi, che non sposta né copia mai i file:
+Il modo di lavorare è questo: prima si sceglie e si timbra, poi si sistema e si manda a destinazione.
 
-- **Cartelle recenti.** Le ultime cartelle aperte restano su uno schedario, pronte da riaprire con un clic.
-- **Buste.** Una busta è un progetto: per esempio "Copertina episodio 12" o "Fumetto, capitolo 3". Ci metti dentro immagini prese da cartelle diverse. La busta ricorda dove stanno; i file restano al loro posto. Aprire una busta è come aprire una cartella.
-- **Cerca per nome.** Scrivi una parte del nome e trovi le immagini nelle cartelle recenti e nelle buste.
+- **Un timbro per ogni destino.** «Blog», «Podcast», «Fumetto»: ognuno si prepara una volta sola, con il suo nome e la sua cartella sul computer. Più avanti potrà avere anche le sue forme e il suo formato (vedi 4.4).
+- **Timbrare.** Mentre guardi le foto, ne timbri una con un gesto. Una foto può avere più timbri, se serve a più destini. Il timbro si vede sulla miniatura del filo, come un segno sul retro della stampa.
+- **Aprire un timbro.** Ritrovi tutte le foto con quel timbro, anche se vengono da cartelle diverse. È quello che prima si chiamava «busta». I file restano al loro posto: il timbro ricorda solo dove sono.
+- **Mandare a destinazione.** Quando salvi una foto timbrata, la copia nasce nella cartella del suo destino. Senza timbro, nasce nella sottocartella «Menabò» (decisione D4).
+- **Cartelle recenti.** Le ultime cartelle aperte restano pronte da riaprire con un clic.
 
-Buste e cartelle recenti si conservano solo nel browser di quel computer. Le immagini che hai modificato con Menabò possono finire da sole nella busta da cui le avevi aperte. Le scelte sono nella decisione D6.
+Timbri e cartelle recenti si conservano solo nel browser di quel computer. Su Safari il browser non permette di scrivere nelle cartelle dei destini: lì le copie finiscono nei Download, e i timbri valgono solo finché la pagina è aperta.
 
-### 4.4 Collage (tappa a sé, dopo le altre)
+### 4.4 Le squadrette e le forme (proposta, decisione D18)
+
+Decidere cosa tagliare è la parte più scomoda del lavoro. In redazione si usavano due squadrette di cartone a L, appoggiate sulla stampa.
+
+- **Le squadrette.** Si spostano due angoli di cartone sulla foto; quello che resta fuori si scurisce. Niente maniglie e niente numeri.
+- **Le forme del destino.** Ogni timbro può avere le sue forme: la copertina quadrata del podcast, la testata larga del blog. Le squadrette prendono già la forma giusta, e la copia esce alla misura giusta.
+- **Proposte di taglio.** Per una forma, Menabò mette sul tavolo tre o quattro tagli possibili, calcolati dal contrasto e dai dettagli della foto, senza servizi esterni. Sono un aiuto: si sceglie e si rifinisce.
+- **Al suo posto.** La foto tagliata si vede alla grandezza in cui la vedrà chi la guarda, per esempio piccola come una copertina sul telefono.
+
+### 4.5 Collage (tappa a sé, dopo le altre)
 
 Il desiderio forte: comporre un collage da una serie di immagini, come un impaginatore sul suo menabò.
 
-- Si scelgono le immagini dal filo o da una busta.
+- Si scelgono le immagini dal filo o da un timbro.
 - Si parte da una griglia pronta (due, tre, quattro, sei riquadri) o si dispongono le foto a mano.
 - Si regolano spazio tra le foto, colore del fondo e misura finale, con misure pronte per gli usi più comuni (quadrata per le copertine, orizzontale per il blog).
 - Il collage si salva come immagine nuova, con le stesse regole di sicurezza del salvataggio.
 
 Il collage avrà una specifica più dettagliata quando ci arriveremo.
 
-### 4.5 Comandi sempre presenti
+### 4.6 Comandi sempre presenti
 
 Pochi e piccoli, nell'angolo, visibili quando si avvicina il mouse:
 
@@ -106,7 +119,7 @@ Pochi e piccoli, nell'angolo, visibili quando si avvicina il mouse:
 - schermo intero;
 - informazioni sull'app e licenze.
 
-### 4.6 Tastiera
+### 4.7 Tastiera
 
 Frecce per scorrere, Inizio e Fine, Esc per uscire, più e meno per ingrandire, zero per adattare. Ctrl o Cmd con Z per annullare. Le scorciatoie compaiono nel nome dei comandi al passaggio del mouse.
 
@@ -127,7 +140,7 @@ La camera oscura di una redazione di rotocalchi anni '50. È buio, una lampada r
   - annullare: la gomma;
   - prima e dopo: il provino a contatto;
   - testo più grande: una lettera di piombo grande e una piccola;
-  - buste: una busta d'archivio con lo spago;
+  - timbri: un timbro di gomma con il manico di legno;
   - collage: forbici e barattolo di colla.
 - **Caratteri d'epoca.** Per i titoli un carattere con contrasti forti tra pieni e filetti, come nelle testate dei rotocalchi. Per i nomi dei comandi un bastoncino stretto, come le didascalie. Tutti con licenza libera e inclusi nell'app, senza scaricarli da internet. La scelta è Bodoni Moda, Oswald e Libre Franklin (vedi le scelte fatte).
 - **Il retino.** I puntini del retino tipografico compaiono come trama leggera: nelle ombre dei pannelli, nei passaggi da una vista all'altra, nell'attesa mentre un'immagine si carica.
@@ -143,8 +156,8 @@ Questa sezione è per chi sviluppa.
 - **Linguaggi.** HTML, CSS e JavaScript, senza framework. Nessun servizio esterno.
 - **Installabile e senza rete.** Manifesto dell'app e service worker: dopo la prima apertura tutto funziona offline.
 - **Cartelle e salvataggio su Chrome ed Edge.** Con la File System Access API: `showDirectoryPicker` per aprire, permesso di scrittura chiesto solo al primo salvataggio, `createWritable` per scrivere. La scrittura avviene su un file temporaneo e diventa definitiva solo alla chiusura: se si interrompe, non resta un file a metà. Prima di scrivere si controlla che il nome sia libero.
-- **Memoria delle cartelle e delle buste.** In IndexedDB, che può conservare i riferimenti alle cartelle. Al ritorno il browser chiede di nuovo il permesso con un clic.
-- **Modo ridotto (Safari e Firefox).** Si sceglie una cartella dalla finestra del sistema (`<input webkitdirectory>`); si tengono solo i file che stanno direttamente lì, come su Chrome ed Edge. Il browser chiama il pulsante «Carica»: il banco spiega che le immagini restano sul computer. Il pizzico del trackpad di Safari arriva come gesto e ingrandisce. Senza lavoratore o tela fuori schermo, il filo mostra carte vuote. Senza schermo intero, il comando non c'è. Più avanti: il salvataggio diventa uno scaricamento con il nome proposto, e il messaggio dice che il file è nella cartella degli scaricamenti; niente cartelle recenti; buste solo per la sessione.
+- **Memoria delle cartelle e dei timbri.** In IndexedDB, che può conservare i riferimenti alle cartelle. Al ritorno il browser chiede di nuovo il permesso con un clic.
+- **Modo ridotto (Safari e Firefox).** Si sceglie una cartella dalla finestra del sistema (`<input webkitdirectory>`); si tengono solo i file che stanno direttamente lì, come su Chrome ed Edge. Il browser chiama il pulsante «Carica»: il banco spiega che le immagini restano sul computer. Il pizzico del trackpad di Safari arriva come gesto e ingrandisce. Senza lavoratore o tela fuori schermo, il filo mostra carte vuote. Senza schermo intero, il comando non c'è. Più avanti: il salvataggio diventa uno scaricamento con il nome proposto, e il messaggio dice che il file è nella cartella degli scaricamenti; niente cartelle recenti; timbri solo per la sessione.
 - **Lettura delle immagini.** JPG, PNG, WebP, GIF e BMP li legge il browser. L'orientamento scritto dalle fotocamere viene rispettato. HEIC si prova ad aprire come le altre: Safari ci riesce da solo, Chrome ed Edge no, e allora compare la scheda (decisione D2). Nessuna libreria aggiunta.
 - **Scrittura delle immagini.** JPG, PNG e WebP con `canvas.toBlob` (su Safari la scrittura WebP va verificata). BMP con un piccolo codificatore scritto apposta. Niente scrittura GIF: una GIF sistemata si salva in PNG (decisione D10).
 - **Miniature.** Create in un worker, una alla volta, solo per quelle visibili sul filo, e tenute in memoria finché la cartella resta aperta. Una cartella con mille immagini deve restare fluida.
@@ -178,7 +191,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D5. Annullare un salvataggio.** Decisa l'11 dicembre 2026: subito dopo il salvataggio il messaggio offre «Annulla», che toglie la copia appena creata, dopo una conferma. Vale solo per le copie fatte in quella sessione: un file che Menabò non ha creato non si cancella mai.
 
-**D6. Aiuto a ritrovare.** Proposta: cartelle recenti e buste nella tappa Ritrovare, ricerca per nome nella stessa tappa o subito dopo. *Raccomando* di partire da cartelle recenti e buste, e di aggiungere la ricerca solo se servono davvero. Da decidere anche se una copia salvata entra da sola nella busta da cui proveniva l'originale: *raccomando* di sì.
+**D6. Aiuto a ritrovare.** *Superata in parte dalla proposta D17: le buste diventano timbri.* Proposta di prima: cartelle recenti e buste nella tappa Ritrovare, ricerca per nome nella stessa tappa o subito dopo. *Raccomando* di partire da cartelle recenti e buste, e di aggiungere la ricerca solo se servono davvero. Da decidere anche se una copia salvata entra da sola nella busta da cui proveniva l'originale: *raccomando* di sì.
 
 **D7. Qualità di JPG e WebP.** Decisa l'11 dicembre 2026: tre scelte, «Leggera», «Buona» e «Massima», con «Buona» già scelta. Accanto, il peso previsto del file. Nessun cursore con i numeri.
 
@@ -188,7 +201,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D10. Salvare in GIF.** Decisa l'11 dicembre 2026: Menabò apre e mostra le GIF, ferme e animate, ma non salva in GIF. Se si sistema una GIF, la copia esce in PNG, che tiene tutti i colori e la trasparenza. Le GIF animate si guardano ma non si modificano.
 
-**D11. Conferme.** Decisa l'11 dicembre 2026: si chiede conferma prima di lasciare una foto con modifiche non salvate, prima di ricaricare o chiudere la pagina con modifiche non salvate, e prima di togliere una copia appena salvata (D5). Salvare una copia non chiede conferma, perché non distrugge nulla, ma mostra sempre il messaggio finale con nome e cartella. Le conferme per le buste si decideranno con la loro tappa.
+**D11. Conferme.** Decisa l'11 dicembre 2026: si chiede conferma prima di lasciare una foto con modifiche non salvate, prima di ricaricare o chiudere la pagina con modifiche non salvate, e prima di togliere una copia appena salvata (D5). Salvare una copia non chiede conferma, perché non distrugge nulla, ma mostra sempre il messaggio finale con nome e cartella. Le conferme per i timbri si decideranno con la loro tappa.
 
 **D12. Ordine delle immagini.** Proposta: per nome, con i numeri in ordine naturale. Un comando sul filo permette di ordinarle per data. *Raccomando* di aggiungere l'ordine per data solo se serve.
 
@@ -201,6 +214,12 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 **D16. Capovolgere.** Decisa l'11 dicembre 2026: un solo attrezzo, "Specchia", che scambia destra e sinistra. Il capovolgimento dall'alto in basso si ottiene specchiando e ruotando due volte. Ora è tra le scelte fatte.
 
 Nota sulla D11: la conferma prima di lasciare una foto c'è dalla tappa 6; quella prima di ricaricare o chiudere la pagina è nata provando la tappa 7.
+
+**D17. Timbri e destini.** Proposta: le buste diventano timbri, come descritto in 4.3. Ogni timbro ha nome e cartella; le foto timbrate si ritrovano aprendo il timbro e, salvate, finiscono nella cartella del destino. Prende il posto della D6 per buste e cartelle recenti; la ricerca per nome resta da decidere più avanti. *Raccomando* questa soluzione, perché segue il modo di lavorare di chi userà l'app. Nata l'11 dicembre 2026, l'idea è condivisa; i dettagli si decidono con la sua tappa.
+
+**D18. Le squadrette e le forme.** Proposta: il taglio come in 4.4, in una tappa dopo i timbri. *Raccomando* di cominciare dalle squadrette e dalle forme dei timbri, e di aggiungere le proposte di taglio subito dopo.
+
+**D19. Un aspetto più gradevole e più suo.** L'aspetto di oggi è troppo simile a tante app: pannelli scuri, bottoni arrotondati, bordi dorati. Proposta: due stanze, ognuna con la sua luce. La camera oscura, buia, dove si guarda e si sistema una foto. Il tavolo, chiaro come la carta, con segni a matita e disegni a mano, dove si scelgono le foto e si vedono i timbri. *Raccomando* di preparare prima un prototipo da vedere sul sito, come per i caratteri, e di decidere guardandolo.
 
 ## 9. Piano a tappe
 
@@ -217,8 +236,9 @@ Ogni tappa è piccola, ha un suo ramo e una sua pull request. A fine tappa si di
 | 6. Ruotare | Rotazione di un quarto di giro, capovolgere, prima e dopo affiancati, annullare e ripetere. | Il risultato è corretto in tutte le combinazioni; annulla riporta esattamente all'inizio; l'originale non cambia. |
 | 7. Raddrizzare | Raddrizzamento di pochi gradi con griglia e taglio dei bordi (D9). | Misure del risultato corrette; nessun angolo vuoto; prima e dopo coerenti. |
 | 8. Salvare | Cambio di formato, qualità (D7), salvataggio della copia (D4), messaggio con nome e cartella, annulla del salvataggio (D5), conferme (D11). | Tutti i formati in scrittura. Errori provati uno per uno: permesso negato, nome già esistente, scrittura interrotta, cartella sparita, disco pieno simulato. In ogni caso: originale intatto, nessun file a metà, messaggio chiaro. |
-| 9. Ritrovare | Cartelle recenti, buste, ricerca per nome (D6). | Le buste sopravvivono alla chiusura del browser; un file spostato o cancellato fuori da Menabò viene segnalato, senza errori; nessun file viene mai toccato. |
-| 10. Rifinitura | Icone definitive, movimento, accessibilità, finestra delle informazioni e licenze, README. | Prova completa del percorso: aprire, guardare, sistemare, salvare, ritrovare. Contrasto delle scritte. Movimento ridotto rispettato. |
-| 11. Collage | Specifica dettagliata del collage, poi costruzione a piccole tappe. | Da definire nella sua specifica. |
+| 9. Timbri | Timbri con nome e cartella, timbrare dal visore e dal filo, aprire un timbro, cartelle recenti, salvataggio nella cartella del destino (D17). | I timbri sopravvivono alla chiusura del browser; un file spostato o cancellato fuori da Menabò viene segnalato, senza errori; nessun file viene mai toccato. |
+| 10. Squadrette | Taglio con le squadrette, forme dei destini, proposte di taglio, la foto al suo posto (D18). | Misure del taglio corrette; la copia esce alla misura della forma; l'originale non cambia. |
+| 11. Rifinitura | Icone definitive, movimento, accessibilità, finestra delle informazioni e licenze, README. | Prova completa del percorso: aprire, guardare, timbrare, sistemare, salvare. Contrasto delle scritte. Movimento ridotto rispettato. |
+| 12. Collage | Specifica dettagliata del collage, poi costruzione a piccole tappe. | Da definire nella sua specifica. |
 
 Ogni tappa, prima di chiudersi, fa passare anche tutte le prove delle tappe precedenti.
