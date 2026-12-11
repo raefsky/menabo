@@ -109,6 +109,7 @@
     <p class="occhiello">Camera oscura</p>
     <h1>Menabò</h1>
     <p class="invito" id="invito">Il banco è pronto.<br>Apri una cartella per cominciare.</p>
+    <p class="nota-carica" id="nota-carica" hidden>Il browser potrebbe chiamare il pulsante «Carica», ma le immagini restano sul tuo computer.</p>
     <button type="button" class="comando grande" id="cmd-apri-grande" aria-label="Apri una cartella" data-nome="Apri una cartella">
       <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
         <!-- il cassetto dello schedario, con la maniglia e il portacartellino -->
@@ -151,7 +152,7 @@
   </div>
 </section>
 <p class="solo-lettori" id="annuncio" aria-live="polite"></p>
-<input type="file" id="scegli-file" accept="image/*,.heic,.heif,.bmp" multiple hidden>
+<input type="file" id="scegli-file" webkitdirectory multiple hidden>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <!-- la manina dei tipografi, che indica la direzione -->

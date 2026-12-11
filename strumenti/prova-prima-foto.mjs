@@ -107,6 +107,7 @@ const vicino = (a, b) => a && b && a.every((v, i) => Math.abs(v - b[i]) <= 14);
 // 1. Il banco invita ad aprire una cartella
 controlla(await pagina.locator('#invito').textContent() === 'Il banco è pronto.Apri una cartella per cominciare.', 'il banco invita ad aprire una cartella');
 controlla(await pagina.locator('#cmd-apri-grande').isVisible(), 'sul banco c\'è il cassetto grande');
+controlla(await pagina.locator('#nota-carica').isHidden(), 'su Chrome ed Edge non serve la nota sul pulsante «Carica»');
 await pagina.hover('#cmd-apri-grande');
 controlla(await pagina.locator('#etichetta').textContent() === 'Apri una cartella', 'il cassetto si chiama "Apri una cartella"');
 
@@ -234,22 +235,7 @@ await pagina.waitForFunction(() => {
   () => controlla(false, 'sul filo la HEIC ha la carta "HEIC", il file rovinato il punto di domanda'));
 await contesto.close();
 
-// 11. Senza la scelta della cartella (come su Safari): si scelgono i file.
-// I file si passano già in memoria: passati dal disco, Playwright perde quelli con gli accenti nel nome.
-const scelti = immagini.filter((i) => !i.nome.startsWith('.'))
-  .map((i) => ({ name: i.nome, mimeType: 'application/octet-stream', buffer: Buffer.from(i.bytes) }));
-const ridotta = await nuovaPagina();
-await ridotta.pagina.addInitScript(() => { delete window.showDirectoryPicker; delete Window.prototype.showDirectoryPicker; });
-await ridotta.pagina.goto(url);
-const [scelta] = await Promise.all([ridotta.pagina.waitForEvent('filechooser'), ridotta.pagina.click('#cmd-apri-grande')]);
-controlla(scelta.isMultiple(), 'senza la scelta della cartella si possono scegliere più file');
-await scelta.setFiles(scelti);
-await ridotta.pagina.waitForFunction(() => document.getElementById('foto').dataset.nome === 'Àncora animata.gif');
-controlla(true, 'dai file scelti compare la prima foto, in ordine di nome');
-await ridotta.pagina.keyboard.press('ArrowRight');
-await ridotta.pagina.waitForFunction(() => document.getElementById('foto').dataset.nome === 'foto 1.jpg');
-controlla(true, 'e la freccia porta alla successiva');
-await ridotta.contesto.close();
+// La scelta della cartella dove manca (Safari, Firefox) ha la sua prova: prova-ridotta.mjs
 
 // 12. Nessun errore, niente fuori dal computer
 controlla(errori.length === 0, 'nessun errore nella pagina', errori.join(' | '));

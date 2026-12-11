@@ -144,6 +144,8 @@ body {
   text-shadow: 0 0 1.6rem rgba(210, 58, 44, .25);
 }
 .invito { margin: 0 auto; font-size: 1.1rem; color: var(--avorio-spento); }
+.nota-carica { margin: 1rem auto 0; max-width: 26rem; font-size: .9rem; color: var(--avorio-spento); }
+.nota-carica[hidden] { display: none; }
 
 /* La scheda delle informazioni */
 .scheda {

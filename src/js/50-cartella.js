@@ -1,11 +1,14 @@
-// Aprire una cartella: su Chrome ed Edge si sceglie la cartella intera,
-// altrove si scelgono i file dalla finestra del sistema.
+// Aprire una cartella. Su Chrome ed Edge con la scelta della cartella vera e propria;
+// su Safari e Firefox con la scelta di una cartella per "caricarla": i file non vanno
+// da nessuna parte, ma il browser chiama il pulsante «Carica», e il banco lo spiega.
 const sceltaFile = document.getElementById('scegli-file');
 const invito = document.getElementById('invito');
+const modoRidotto = !('showDirectoryPicker' in window);
+document.getElementById('nota-carica').hidden = !modoRidotto;
 
 async function apriCartella() {
   nascondiEtichetta();
-  if (!('showDirectoryPicker' in window)) {
+  if (modoRidotto) {
     sceltaFile.value = '';
     sceltaFile.click();
     return;
@@ -34,10 +37,17 @@ async function apriCartella() {
 }
 
 sceltaFile.addEventListener('change', () => {
-  const voci = [...sceltaFile.files]
-    .filter((file) => eImmagine(file.name))
+  const tutti = [...sceltaFile.files];
+  if (!tutti.length) return; // finestra chiusa senza scegliere
+  // Con una cartella, ogni file ha il suo percorso: "Cartella/foto.jpg", "Cartella/sotto/foto.jpg".
+  // Come su Chrome ed Edge, si tengono solo i file che stanno direttamente nella cartella (decisione D13, provvisoria).
+  const percorso = (file) => (file.webkitRelativePath || '').split('/');
+  const nomeCartella = percorso(tutti[0]).length > 1 ? percorso(tutti[0])[0] : '';
+  const voci = tutti
+    .filter((file) => percorso(file).length <= 2 && eImmagine(file.name))
     .map((file) => ({ nome: file.name, prendi: async () => file }));
-  if (sceltaFile.files.length) caricaVoci(voci, '');
+  sceltaFile.value = '';
+  caricaVoci(voci, nomeCartella);
 });
 
 function caricaVoci(voci, nomeCartella) {
