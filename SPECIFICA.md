@@ -20,6 +20,7 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **Nome:** Menabò.
 - **Specchiare** (decisione D16, presa l'11 dicembre 2026): un solo attrezzo, "Specchia", che scambia destra e sinistra; per capovolgere dall'alto in basso si specchia e si ruota due volte.
 - **Raddrizzare** (decisione D9, presa l'11 dicembre 2026): la foto si taglia da sola per togliere gli angoli vuoti, tenendo le sue proporzioni; un avviso dice la misura nuova.
+- **Dove nasce la copia** (decisione D4, presa l'11 dicembre 2026): in una sottocartella «Menabò» dentro la cartella della foto, creata al primo salvataggio. Menabò propone un nome pronto, per esempio `copertina menabò.jpg`, e prima di salvare lo si può cambiare. Se il nome c'è già, non si sovrascrive mai: si aggiunge un numero.
 - **Caratteri** (decisione D8, presa l'11 dicembre 2026): Bodoni Moda per i titoli, Oswald per i comandi, Libre Franklin per le frasi. Tutti con licenza SIL Open Font License 1.1 e inclusi nell'app.
 
 ## 3. Principi
@@ -62,7 +63,7 @@ Una foto alla volta. Le modifiche previste sono quelle che servono davvero:
 - **Cambiare formato**, per esempio da PNG a JPG o da WebP a PNG. Per JPG e WebP si sceglie la qualità con tre parole semplici al posto dei numeri (vedi decisione D7).
 - **Prima e dopo.** Mentre sistemi, l'originale e il risultato stanno affiancati.
 - **Annullare e ripetere**, passo per passo, finché non chiudi la foto.
-- **Salvare una copia.** Il file nuovo nasce accanto all'originale, con un nome che lo distingue e non coincide mai con un file esistente (vedi decisione D4). Poi un messaggio dice nome e cartella.
+- **Salvare una copia.** Il file nuovo nasce nella sottocartella «Menabò», con un nome pronto che si può cambiare e che non coincide mai con un file esistente (decisione D4). Poi un messaggio dice nome e cartella.
 
 Cosa succede quando qualcosa va storto nel salvataggio:
 
@@ -169,7 +170,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D3. Metadati nella copia.** Opzione A: la copia non porta metadati (data di scatto, fotocamera, posizione). Opzione B: si conservano, tranne la posizione. *Raccomando A*: è più semplice e protegge la posizione, utile per immagini da pubblicare. L'app lo dice una volta, in parole semplici.
 
-**D4. Dove nasce la copia e come si chiama.** Proposta: nella stessa cartella dell'originale, con il nome dell'originale seguito da un segno chiaro e, se serve, da un numero. Per esempio `copertina.png` diventa `copertina menabò.jpg`, poi `copertina menabò 2.jpg`. Un comando "Salva altrove" permette di scegliere un'altra cartella. *Raccomando* questa soluzione: il file sta accanto all'originale e si ritrova subito. In alternativa, una sottocartella `Menabò` dentro ogni cartella.
+**D4. Dove nasce la copia e come si chiama.** Decisa l'11 dicembre 2026: le copie nascono in una sottocartella «Menabò» dentro la cartella della foto. Il nome è pronto, per esempio `copertina menabò.jpg`, ma prima di salvare si può cambiare. Se un file con quel nome esiste già, si aggiunge un numero: `copertina menabò 2.jpg`.
 
 **D5. Annullare un salvataggio.** Proposta: subito dopo il salvataggio il messaggio offre "Annulla", che toglie la copia appena creata, dopo una conferma. Vale solo per le copie fatte in quella sessione: un file che Menabò non ha creato non si cancella mai. *Raccomando* di farlo, perché toglie la paura di aver sbagliato.
 
@@ -195,7 +196,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D16. Capovolgere.** Decisa l'11 dicembre 2026: un solo attrezzo, "Specchia", che scambia destra e sinistra. Il capovolgimento dall'alto in basso si ottiene specchiando e ruotando due volte. Ora è tra le scelte fatte.
 
-Nota sulla D11: dalla tappa 6, tornare a guardare con modifiche non salvate chiede conferma, come propone la D11. La conferma dice che l'originale resta com'era. Il resto della D11 resta da decidere.
+Nota sulla D11: dalla tappa 6, tornare a guardare con modifiche non salvate chiede conferma, come propone la D11. La conferma dice che l'originale resta com'era. Il resto della D11 resta da decidere. Proposta in più, nata provando la tappa 7: se ci sono modifiche non salvate, prima di ricaricare o chiudere la pagina il browser chiede se andare via davvero.
 
 ## 9. Piano a tappe
 
