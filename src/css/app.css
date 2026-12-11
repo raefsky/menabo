@@ -77,6 +77,13 @@ body {
 .comando .cartellino { fill: rgba(239, 230, 210, .12); }
 .comando .spago { stroke: var(--ottone); }
 .comando .foro { stroke-width: 1.4; }
+.comando .fronte { fill: rgba(169, 132, 88, .16); stroke: var(--ottone); }
+.comando .mobile { stroke: var(--ottone); }
+.comando .portacartellino { fill: rgba(239, 230, 210, .2); }
+/* La manina dei tipografi: vive in un <symbol>, quindi selettori semplici */
+.polsino { fill: rgba(239, 230, 210, .14); stroke: var(--ottone); stroke-width: 1.8; }
+.mano { fill: rgba(239, 230, 210, .1); stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.piega { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
 .comando:hover, .comando:focus-visible {
   border-color: var(--rosso);
   box-shadow: 0 0 .9rem rgba(210, 58, 44, .45);
@@ -165,8 +172,65 @@ body {
 }
 .chiudi:hover, .chiudi:focus-visible { background: rgba(122, 29, 21, .6); outline: none; }
 
+/* Il grande cassetto sul banco vuoto */
+.comando.grande { width: 5.5rem; height: 5.5rem; margin-top: 1.5rem; padding: .7rem; border-radius: .9rem; }
+
+/* Mentre guardi: solo la foto, su un fondo neutro senza luce rossa */
+body.guardando .banco { display: none; }
+body.guardando .lampada, body.guardando .retino { opacity: 0; }
+.lampada, .retino { transition: opacity .4s; }
+.visore {
+  position: fixed; inset: 0;
+  background: var(--neutro);
+  display: grid; place-items: center;
+}
+.visore[hidden] { display: none; }
+.foto {
+  object-fit: contain;
+  image-orientation: from-image;
+  box-shadow: 0 .5rem 2rem rgba(0, 0, 0, .5);
+  user-select: none; -webkit-user-drag: none;
+}
+.foto[hidden] { display: none; }
+/* La scheda al posto di un'immagine che non si apre */
+.cartolina {
+  max-width: 26rem; padding: 1.5rem 1.75rem;
+  background: #e9e0cb; color: #1d1814;
+  border-radius: .2rem;
+  box-shadow: 0 .6rem 1.5rem rgba(0, 0, 0, .5);
+  transform: rotate(-1deg);
+  text-align: center;
+}
+.cartolina[hidden] { display: none; }
+.cartolina-titolo { margin: 0 0 .5rem; font-size: 1.1rem; }
+.cartolina-nome { margin: 0; font-family: var(--comandi); letter-spacing: .04em; color: #5d4630; word-break: break-word; }
+/* L'attesa mentre una foto grande si carica: i puntini del retino che pulsano */
+.attesa {
+  position: absolute; width: 4rem; height: 4rem;
+  background-image: radial-gradient(circle, rgba(239, 230, 210, .5) 1.5px, transparent 2px);
+  background-size: 8px 8px;
+  border-radius: 50%;
+  animation: pulsa 1.2s ease-in-out infinite;
+}
+.attesa[hidden] { display: none; }
+@keyframes pulsa { 50% { opacity: .25; } }
+/* Le manine ai lati, per chi usa il mouse */
+.freccia { position: absolute; top: 50%; translate: 0 -50%; width: 3.5rem; height: 3.5rem; }
+.freccia.indietro { left: 1rem; }
+.freccia.indietro svg { transform: scaleX(-1); }
+.freccia.avanti { right: 1rem; }
+.freccia[hidden] { display: none; }
+/* Comandi e manine si ritirano quando il mouse sta fermo */
+.comandi, .freccia { transition: opacity .35s; }
+body.quieto .comandi:not(:hover):not(:focus-within),
+body.quieto .freccia:not(:hover):not(:focus-visible) { opacity: 0; pointer-events: none; }
+body.quieto { cursor: none; }
+
+.solo-lettori { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
 /* Chi preferisce meno movimento */
 @media (prefers-reduced-motion: reduce) {
   .stampa { animation: none; }
-  .comando { transition: none; }
+  .comando, .comandi, .freccia, .lampada, .retino { transition: none; }
+  .attesa { animation: none; }
 }

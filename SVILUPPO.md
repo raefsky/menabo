@@ -45,6 +45,16 @@ node strumenti/prova-banco.mjs
 
 La prova serve l'app su `127.0.0.1` e la apre in Chromium. Controlla caratteri, testo più grande, nomi dei comandi, scheda delle informazioni, manifesto e icone, funzionamento senza rete, movimento ridotto e contrasto. Blocca e segnala qualsiasi richiesta verso l'esterno. Con una cartella come argomento salva anche alcune fotografie della pagina.
 
+Per la tappa 2, aprire una cartella e guardare:
+
+```bash
+node strumenti/prova-prima-foto.mjs
+```
+
+La finestra "Scegli cartella" del sistema non si può pilotare: la prova la sostituisce con una cartella vera nello spazio privato del browser (OPFS). Le immagini di prova sono generate da `strumenti/prova/genera.js`: colori pieni in ogni formato, un JPG con l'orientamento della fotocamera, una GIF animata, un file rovinato, un HEIC finto, file nascosti e un file che non è un'immagine. La prova controlla ordine dei nomi, frecce, Inizio e Fine, manine, schede per i file che non si aprono, comandi che si ritirano, memoria, e la scelta dei file senza cartella (come su Safari).
+
+Nella prova della scelta dei file, i file si passano già in memoria: passati dal disco, Playwright perde quelli con gli accenti nel nome. È un limite dello strumento di prova, non dell'app.
+
 Per aprire l'app a mano sul proprio computer:
 
 ```bash

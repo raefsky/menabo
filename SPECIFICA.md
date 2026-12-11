@@ -158,7 +158,7 @@ Questa sezione è per chi sviluppa.
 
 ## 8. Decisioni aperte
 
-Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché non arriva il via libera.
+Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché non arriva il via libera. Le decisioni prese restano qui con la data, e compaiono anche tra le scelte fatte.
 
 **D1. Licenza.** Proposta: PolyForm Noncommercial 1.0.0, con il nome "Menabò" e il logo riservati all'autore: chi modifica l'app e la ridistribuisce deve usare un altro nome e un altro logo. *Raccomando* questa scelta, con una nota chiara nel README e nella finestra delle informazioni. Da verificare: che le librerie incluse (per esempio il decodificatore HEIC) abbiano licenze compatibili, e che il loro testo sia nell'app.
 
@@ -183,6 +183,12 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 **D11. Conferme.** Proposta: si chiede conferma prima di chiudere una foto con modifiche non salvate, prima di togliere una copia appena salvata (D5) e prima di svuotare o eliminare una busta. Salvare una copia non chiede conferma, perché non distrugge nulla, ma mostra sempre il messaggio finale. *Raccomando* questo elenco: poche conferme, solo dove si può perdere qualcosa.
 
 **D12. Ordine delle immagini.** Proposta: per nome, con i numeri in ordine naturale. Un comando sul filo permette di ordinarle per data. *Raccomando* di aggiungere l'ordine per data solo se serve.
+
+**D13. Sottocartelle.** Quando apri una cartella, Menabò mostra solo le immagini che stanno direttamente lì, non quelle nelle cartelle interne. Opzione A: restare così. Opzione B: includere anche le sottocartelle, una dopo l'altra. *Raccomando A* per ora: è prevedibile, ed è veloce anche con cartelle grandi. Le sottocartelle si potranno raggiungere dal filo, in una tappa successiva. Nella tappa 2 l'app fa così in via provvisoria.
+
+**D14. Immagini più piccole della finestra.** Opzione A: si ingrandiscono fino a occupare la finestra, come dice la sezione 4.1. Opzione B: si mostrano alla loro misura vera, al centro. Per disegni piccoli e icone l'ingrandimento può sfocarle. *Raccomando A*, con un'eccezione da provare nella tappa 3: le immagini molto piccole si ingrandiscono a scatti interi e restano nitide. Nella tappa 2 l'app ingrandisce sempre.
+
+**D15. Arrivati in fondo.** Opzione A: all'ultima foto la freccia destra non fa nulla, e la manina destra si ritira. Opzione B: si ricomincia dalla prima. *Raccomando A*: si capisce sempre dove si è. Nella tappa 2 l'app fa così in via provvisoria.
 
 ## 9. Piano a tappe
 

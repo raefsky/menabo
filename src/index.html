@@ -20,6 +20,15 @@
 <div class="retino" aria-hidden="true"></div>
 
 <nav class="comandi" aria-label="Comandi">
+  <button type="button" class="comando" id="cmd-apri" aria-label="Apri una cartella" data-nome="Apri una cartella">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <!-- il cassetto dello schedario, con la maniglia e il portacartellino -->
+      <path class="mobile" d="M6 14 L10 8 H38 L42 14"/>
+      <rect class="fronte" x="5" y="14" width="38" height="26" rx="1.5"/>
+      <rect class="portacartellino" x="17" y="19" width="14" height="7" rx=".8"/>
+      <path class="maniglia" d="M18 32 Q24 36.5 30 32"/>
+    </svg>
+  </button>
   <button type="button" class="comando" id="cmd-testo" aria-label="Testo più grande" aria-pressed="false" data-nome="Testo più grande">
     <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
       <!-- due caratteri di piombo, uno grande e uno piccolo -->
@@ -77,9 +86,44 @@
   <div class="testata">
     <p class="occhiello">Camera oscura</p>
     <h1>Menabò</h1>
-    <p class="invito">Il banco è pronto.<br>Presto qui potrai aprire una cartella e guardare le tue immagini.</p>
+    <p class="invito" id="invito">Il banco è pronto.<br>Apri una cartella per cominciare.</p>
+    <button type="button" class="comando grande" id="cmd-apri-grande" aria-label="Apri una cartella" data-nome="Apri una cartella">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- il cassetto dello schedario, con la maniglia e il portacartellino -->
+        <path class="mobile" d="M6 14 L10 8 H38 L42 14"/>
+        <rect class="fronte" x="5" y="14" width="38" height="26" rx="1.5"/>
+        <rect class="portacartellino" x="17" y="19" width="14" height="7" rx=".8"/>
+        <path class="maniglia" d="M18 32 Q24 36.5 30 32"/>
+      </svg>
+    </button>
   </div>
 </main>
+
+<section class="visore" id="visore" aria-label="Immagine" hidden>
+  <img class="foto" id="foto" alt="">
+  <div class="cartolina" id="cartolina" hidden>
+    <p class="cartolina-titolo" id="cartolina-titolo"></p>
+    <p class="cartolina-nome" id="cartolina-nome"></p>
+  </div>
+  <div class="attesa" id="attesa" aria-hidden="true" hidden></div>
+  <button type="button" class="comando freccia indietro" id="cmd-precedente" aria-label="Foto precedente" data-nome="Foto precedente">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="manina"><use href="#manina"/></svg>
+  </button>
+  <button type="button" class="comando freccia avanti" id="cmd-successiva" aria-label="Foto successiva" data-nome="Foto successiva">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="manina"><use href="#manina"/></svg>
+  </button>
+</section>
+<p class="solo-lettori" id="annuncio" aria-live="polite"></p>
+<input type="file" id="scegli-file" accept="image/*,.heic,.heif,.bmp" multiple hidden>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- la manina dei tipografi, che indica la direzione -->
+  <symbol id="manina" viewBox="0 0 48 48">
+    <rect class="polsino" x="3" y="15" width="8" height="19" rx="1.2"/>
+    <path class="mano" d="M11 17 H22 L26 15 H44 Q46.5 15 46.5 17.5 Q46.5 20 44 20 H29 V22 H33 Q35.5 22 35.5 24.5 Q35.5 27 33 27 H29 V29 H32 Q34.3 29 34.3 31.3 Q34.3 33.5 32 33.5 H18 Q11 33.5 11 30 Z"/>
+    <path class="piega" d="M29 20 V22 M29 27 V29 M18 22 Q22 22.5 24 20"/>
+  </symbol>
+</svg>
 
 <dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
   <h2 id="scheda-titolo">Menabò</h2>

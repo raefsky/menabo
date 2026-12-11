@@ -1,7 +1,7 @@
-// Menabò, versione 0.1.0 (8eb2e7fe4d5a)
+// Menabò, versione 0.2.0 (77b2cb28ed15)
 // Tiene una copia dell'app nel browser, così funziona anche senza internet.
 // Non tocca mai le immagini: le immagini non passano di qui.
-const CASSETTO = 'menabo-8eb2e7fe4d5a';
+const CASSETTO = 'menabo-77b2cb28ed15';
 const FILE_APP = [
   "./",
   "index.html",
