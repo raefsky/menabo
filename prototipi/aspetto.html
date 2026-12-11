@@ -34,7 +34,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   min-height: 100vh;
   background: var(--grana), radial-gradient(ellipse at 30% 0%, #f7f1e4, var(--carta) 55%, var(--carta-scura));
   padding: 2.2rem 3rem 3rem;
-  display: grid; grid-template-columns: 1fr 19rem; grid-template-rows: auto 1fr; gap: 1.5rem 3rem;
+  display: grid; grid-template-columns: 1fr 19rem; grid-template-rows: auto auto 1fr; gap: 1.5rem 3rem;
 }
 .tavolo[hidden], .oscura[hidden] { display: none; }
 .testata { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 1.4rem; position: relative; padding-bottom: .9rem; }
@@ -53,6 +53,30 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 }
 .porta:hover .targa, .porta:focus-visible .targa { transform: rotate(-1.5deg); }
 .porta .lampadina { width: .75rem; height: .75rem; border-radius: 50%; background: #b9463a; box-shadow: 0 0 .6rem #e2533f; }
+
+/* Il muro dei progetti: fogli di menabò appesi */
+.muro { grid-column: 1 / -1; display: flex; gap: 1.6rem; align-items: flex-start; padding: .4rem 0 .6rem; }
+.muro h2 { font-family: var(--titoli); font-weight: 400; font-size: 1.5rem; margin: .3rem .4rem 0 0; writing-mode: horizontal-tb; }
+.muro h2 small { display: block; font-style: italic; font-size: .95rem; color: var(--grafite-chiara); margin-top: .2rem; }
+.foglio {
+  position: relative; width: 10.5rem; padding: .9rem .8rem .7rem; text-align: left;
+  background: #fbf8f0; box-shadow: 0 .5rem .9rem -.3rem #3b2a1a55, 0 0 0 1px #0000000d;
+  transition: transform .25s cubic-bezier(.2, .9, .3, 1.3);
+}
+.foglio:nth-of-type(odd) { rotate: -1.4deg; }
+.foglio:nth-of-type(even) { rotate: 1.1deg; }
+.foglio:hover, .foglio:focus-visible { transform: translateY(-.3rem); outline: none; }
+.foglio::before { content: ""; position: absolute; top: -.45rem; left: 50%; translate: -50% 0; width: .9rem; height: .9rem; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e8857a, #a8352a 60%, #6d2019); box-shadow: 0 .2rem .25rem #0005; }
+.foglio .titolo-foglio { font-family: var(--titoli); font-size: 1.02rem; line-height: 1.15; display: block; min-height: 2.3em; }
+.foglio .schema { display: grid; grid-template-columns: 1fr 1fr; gap: .3rem; margin: .5rem 0 .45rem; }
+.foglio .posto { aspect-ratio: 1; border: 1px dashed #a49d90; background-size: cover; background-position: center; }
+.foglio .posto.largo { grid-column: 1 / -1; aspect-ratio: 3 / 1; }
+.foglio .posto.pieno { border: 0; box-shadow: 0 1px 2px #0003; }
+.foglio .stato { font-size: .74rem; color: var(--grafite-chiara); display: block; }
+.foglio[aria-current="true"] { box-shadow: 0 .8rem 1.3rem -.3rem #3b2a1a77, 0 0 0 1px #0000000d; }
+.foglio[aria-current="true"] .titolo-foglio { background: linear-gradient(transparent 82%, #c0392b88 82%, #c0392b88 94%, transparent 94%); }
+.foglio.nuovo { background: transparent; box-shadow: none; border: 1.2px dashed var(--grafite-chiara); display: grid; place-items: center; min-height: 9.5rem; font-family: var(--titoli); font-style: italic; color: var(--grafite-chiara); text-align: center; }
+.foglio.nuovo::before { display: none; }
 
 /* Il provino: la striscia nera con i fotogrammi */
 .provino-zona { min-width: 0; }
@@ -170,7 +194,7 @@ button.nastro:hover, button.nastro:focus-visible { rotate: -3deg; outline: none;
 .attrezzo.stampa-copia svg { width: 4.4rem; }
 .etichetta-destino { position: absolute; top: -.7rem; right: 1.4rem; z-index: 2; }
 
-.cartellino-prototipo { position: fixed; right: 1rem; bottom: 1rem; max-width: 20rem; background: #fffdf6; color: #3b3833; font-size: .82rem; line-height: 1.4; padding: .7rem .9rem; box-shadow: 0 .4rem 1rem #0004; rotate: .6deg; z-index: 5; }
+.cartellino-prototipo { margin-top: 2rem; max-width: 20rem; background: #fffdf6; color: #3b3833; font-size: .82rem; line-height: 1.4; padding: .7rem .9rem; box-shadow: 0 .4rem 1rem #0004; rotate: .6deg; z-index: 5; }
 .cartellino-prototipo b { font-family: var(--comandi); font-weight: 400; letter-spacing: .14em; text-transform: uppercase; color: var(--lapis); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -201,8 +225,14 @@ button.nastro:hover, button.nastro:focus-visible { rotate: -3deg; outline: none;
     <svg class="riga" aria-hidden="true"><path id="riga-testata" fill="none" stroke="#3b3833" stroke-width="1.1" stroke-linecap="round"/></svg>
   </header>
 
+
+  <section class="muro" aria-label="I progetti">
+    <h2>I progetti<small>appesi al muro</small></h2>
+    <div id="fogli" style="display:contents"></div>
+    <button class="foglio nuovo" type="button">+ un progetto nuovo</button>
+  </section>
   <section class="provino-zona" aria-label="Il provino della cartella">
-    <p class="nota-matita">Dalla cartella <b>FOTO DELL'ESTATE</b>, dodici immagini. Il cerchio rosso vuol dire «questa sì».</p>
+    <p class="nota-matita">Per <b id="progetto-scelto">EPISODIO 12</b>, dalla cartella <b>FOTO DELL'ESTATE</b>. Il cerchio rosso vuol dire «questa sì».</p>
     <div class="provino" id="provino"></div>
   </section>
 
@@ -212,6 +242,7 @@ button.nastro:hover, button.nastro:focus-visible { rotate: -3deg; outline: none;
     <ul class="timbri" id="timbri"></ul>
     <button class="nuovo-timbro" type="button"><svg aria-hidden="true"><rect x="1" y="1" width="99%" height="96%" rx="4"/></svg>un timbro nuovo</button>
     <p class="fumetto-aiuto"><svg aria-hidden="true"><path d="M2 2 C 2 14, 4 22, 16 24 M11 19 L16 24 L10 28"/></svg>Prendi un timbro e premilo su una foto. Un doppio clic sulla foto la porta in camera oscura.</p>
+    <div class="cartellino-prototipo" role="note"><b>Prototipo</b><br>Serve solo a vedere l'aspetto. Al tavolo puoi scegliere un progetto e timbrare le foto; in camera oscura puoi spostare le squadrette. Il resto è disegnato, non funziona.</div>
   </aside>
 </main>
 
@@ -247,6 +278,7 @@ button.nastro:hover, button.nastro:focus-visible { rotate: -3deg; outline: none;
       <div class="riga-elenco fantasma"><div class="copertina"></div><div class="righe"><span></span><span></span></div></div>
       <div class="riga-elenco fantasma"><div class="copertina"></div><div class="righe"><span></span><span></span></div></div>
     </div>
+    <div class="cartellino-prototipo" role="note"><b>Prototipo</b><br>Serve solo a vedere l'aspetto. Al tavolo puoi scegliere un progetto e timbrare le foto; in camera oscura puoi spostare le squadrette. Il resto è disegnato, non funziona.</div>
   </aside>
 
   <nav class="bancone" aria-label="Gli attrezzi">
@@ -273,7 +305,6 @@ button.nastro:hover, button.nastro:focus-visible { rotate: -3deg; outline: none;
   </nav>
 </main>
 
-<div class="cartellino-prototipo" role="note"><b>Prototipo</b><br>Serve solo a vedere l'aspetto. Al tavolo puoi timbrare le foto; in camera oscura puoi spostare le squadrette. Il resto è disegnato, non funziona.</div>
 
 <script>
 'use strict';
@@ -324,6 +355,26 @@ function disegnaRiga() {
 }
 disegnaRiga();
 addEventListener('resize', disegnaRiga);
+
+// --- Il muro dei progetti ---
+const PROGETTI = [
+  { nome: 'Episodio 12', posti: [['il faro', ''], ['il vaso', ''], ['', 'largo']], stato: 'due posti su tre' },
+  { nome: 'Fumetto, capitolo 3', posti: [['la vignetta', ''], ['', ''], ['', ''], ['', '']], stato: 'un posto su quattro' },
+  { nome: 'Articolo sul mare', posti: [['il mare', 'largo'], ['la barca', ''], ['', '']], stato: 'due posti su tre' },
+];
+const fogli = document.getElementById('fogli');
+PROGETTI.forEach((pr, n) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'foglio'; b.setAttribute('aria-current', String(n === 0));
+  b.innerHTML = `<span class="titolo-foglio">${pr.nome}</span><span class="schema">${pr.posti.map(([foto, forma]) =>
+    `<span class="posto ${forma} ${foto ? 'pieno' : ''}" ${foto ? `style='background-image:${sceneUrl(foto)}'` : ''}></span>`).join('')}</span><span class="stato">${pr.stato}</span>`;
+  b.addEventListener('click', () => {
+    fogli.querySelectorAll('.foglio').forEach((f) => f.setAttribute('aria-current', 'false'));
+    b.setAttribute('aria-current', 'true');
+    document.getElementById('progetto-scelto').textContent = pr.nome.toUpperCase();
+  });
+  fogli.append(b);
+});
 
 // --- Il provino ---
 const SEGNI = { 'il faro': 'si', 'la vignetta': 'si', 'il vaso': 'si', 'la notte': 'no', 'la strada': 'no' };

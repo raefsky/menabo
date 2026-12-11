@@ -82,9 +82,11 @@ Cosa succede quando qualcosa va storto nel salvataggio:
 
 Il modo di lavorare è questo: prima si sceglie e si timbra, poi si sistema e si manda a destinazione.
 
-- **Un timbro per ogni destino.** «Blog», «Podcast», «Fumetto»: ognuno si prepara una volta sola, con il suo nome e la sua cartella sul computer. Più avanti potrà avere anche le sue forme e il suo formato (vedi 4.4).
+- **Progetti.** Come in Pando, si lavora per progetti, e se ne crea uno nuovo quando serve: «Episodio 12», «Fumetto, capitolo 3», «Articolo sul mare». Sul tavolo ogni progetto è un foglio di menabò appeso al muro, con i suoi posti disegnati a matita. Dentro un progetto si mettono le foto scelte, anche da cartelle diverse. Il progetto dice *per cosa* si lavora.
+
+- **Un timbro per ogni destino.** Il timbro dice *dove va* ogni immagine. «Blog», «Podcast», «Fumetto»: i timbri sono gli stessi per tutti i progetti, e ognuno si prepara una volta sola, con il suo nome e la sua cartella sul computer. Più avanti potrà avere anche le sue forme e il suo formato (vedi 4.4).
 - **Timbrare.** Mentre guardi le foto, ne timbri una con un gesto. Una foto può avere più timbri, se serve a più destini. Il timbro si vede sulla miniatura del filo, come un segno sul retro della stampa.
-- **Aprire un timbro.** Ritrovi tutte le foto con quel timbro, anche se vengono da cartelle diverse. È quello che prima si chiamava «busta». I file restano al loro posto: il timbro ricorda solo dove sono.
+- **Aprire un timbro.** Ritrovi tutte le foto con quel timbro, di tutti i progetti. Progetti e timbri insieme prendono il posto delle «buste». I file restano al loro posto: il timbro ricorda solo dove sono.
 - **Mandare a destinazione.** Quando salvi una foto timbrata, la copia nasce nella cartella del suo destino. Senza timbro, nasce nella sottocartella «Menabò» (decisione D4).
 - **Cartelle recenti.** Le ultime cartelle aperte restano pronte da riaprire con un clic.
 
@@ -215,7 +217,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 Nota sulla D11: la conferma prima di lasciare una foto c'è dalla tappa 6; quella prima di ricaricare o chiudere la pagina è nata provando la tappa 7.
 
-**D17. Timbri e destini.** Proposta: le buste diventano timbri, come descritto in 4.3. Ogni timbro ha nome e cartella; le foto timbrate si ritrovano aprendo il timbro e, salvate, finiscono nella cartella del destino. Prende il posto della D6 per buste e cartelle recenti; la ricerca per nome resta da decidere più avanti. *Raccomando* questa soluzione, perché segue il modo di lavorare di chi userà l'app. Nata l'11 dicembre 2026, l'idea è condivisa; i dettagli si decidono con la sua tappa.
+**D17. Progetti, timbri e destini.** Proposta: le buste diventano progetti e timbri, come descritto in 4.3. Progetti e destini sono separati (condiviso l'11 dicembre 2026). Ogni timbro ha nome e cartella; le foto timbrate si ritrovano aprendo il timbro e, salvate, finiscono nella cartella del destino. Prende il posto della D6 per buste e cartelle recenti; la ricerca per nome resta da decidere più avanti. *Raccomando* questa soluzione, perché segue il modo di lavorare di chi userà l'app. Nata l'11 dicembre 2026, l'idea è condivisa; i dettagli si decidono con la sua tappa.
 
 **D18. Le squadrette e le forme.** Proposta: il taglio come in 4.4, in una tappa dopo i timbri. *Raccomando* di cominciare dalle squadrette e dalle forme dei timbri, e di aggiungere le proposte di taglio subito dopo.
 
