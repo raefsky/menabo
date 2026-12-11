@@ -27,6 +27,7 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **Annullare un salvataggio** (decisione D5, presa l'11 dicembre 2026): subito dopo il salvataggio il messaggio offre «Annulla», che toglie la copia appena creata, dopo una conferma. Vale solo per le copie fatte in quella sessione: un file che Menabò non ha creato non si cancella mai.
 - **Metadati nella copia** (decisione D3, presa l'11 dicembre 2026): la copia non porta nessun metadato, né data di scatto, né fotocamera, né posizione, né altro. La massima riservatezza possibile. L'originale non cambia. L'app lo dice una volta, in parole semplici.
 - **Conferme** (decisione D11, presa l'11 dicembre 2026): solo dove si può perdere qualcosa. Prima di lasciare una foto con modifiche non salvate, prima di ricaricare o chiudere la pagina con modifiche non salvate, prima di togliere una copia appena salvata. Salvare non chiede conferma, ma alla fine c'è sempre un messaggio con nome e cartella.
+- **Aspetto: due stanze** (decisione D19, presa l'11 dicembre 2026, guardando il prototipo `prototipi/aspetto.html`): il tavolo, di carta chiara, con il muro dei progetti, il provino segnato a matita rossa e i timbri; la camera oscura, buia con la luce rossa, con le squadrette, «Al suo posto» e gli attrezzi come oggetti sul bancone.
 - **Caratteri** (decisione D8, presa l'11 dicembre 2026): Bodoni Moda per i titoli, Oswald per i comandi, Libre Franklin per le frasi. Tutti con licenza SIL Open Font License 1.1 e inclusi nell'app.
 
 ## 3. Principi
@@ -221,7 +222,7 @@ Nota sulla D11: la conferma prima di lasciare una foto c'è dalla tappa 6; quell
 
 **D18. Le squadrette e le forme.** Proposta: il taglio come in 4.4, in una tappa dopo i timbri. *Raccomando* di cominciare dalle squadrette e dalle forme dei timbri, e di aggiungere le proposte di taglio subito dopo.
 
-**D19. Un aspetto più gradevole e più suo.** L'aspetto di oggi è troppo simile a tante app: pannelli scuri, bottoni arrotondati, bordi dorati. Proposta: due stanze, ognuna con la sua luce. La camera oscura, buia, dove si guarda e si sistema una foto. Il tavolo, chiaro come la carta, con segni a matita e disegni a mano, dove si scelgono le foto e si vedono i timbri. *Raccomando* di preparare prima un prototipo da vedere sul sito, come per i caratteri, e di decidere guardandolo.
+**D19. Un aspetto più gradevole e più suo.** Decisa l'11 dicembre 2026, guardando il prototipo: due stanze, ognuna con la sua luce. Il tavolo, chiaro come la carta, con segni a matita e disegni a mano, dove si scelgono le foto, si appendono i progetti e si timbra. La camera oscura, buia, dove si guarda e si sistema una foto, con gli attrezzi come oggetti.
 
 ## 9. Piano a tappe
 
