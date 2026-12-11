@@ -353,6 +353,54 @@ body:not(.guardando) .solo-guardando { display: none; }
 .miniatura:focus-visible { outline: none; }
 .miniatura:focus-visible .carta { box-shadow: 0 0 0 2px var(--avorio), 0 .3rem .7rem rgba(0, 0, 0, .55); }
 
+/* Sistemare: il banco di lavoro, con il prima e il dopo affiancati */
+.comando .squadra { fill: rgba(184, 148, 90, .2); stroke: var(--ottone); }
+.comando .squadra-vuoto { fill: var(--fumo); stroke: var(--ottone); stroke-width: 1.3; }
+.comando .squadra-ombra { fill: none; stroke: var(--ottone); stroke-dasharray: 2.5 2.5; }
+.comando .matita { fill: rgba(239, 230, 210, .14); }
+.comando .punta { fill: currentColor; }
+.comando .verso, .comando .punta-verso { stroke: var(--rosso); stroke-width: 2.2; }
+.comando .asse { stroke: var(--rosso); stroke-dasharray: 3 3; }
+.comando .gomma { fill: rgba(210, 58, 44, .18); }
+.comando .iride { fill: rgba(184, 148, 90, .25); stroke: var(--ottone); }
+.comando .pupilla { fill: currentColor; }
+.comando:disabled { opacity: .35; cursor: default; box-shadow: none; border-color: rgba(239, 230, 210, .16); }
+
+body.sistemando .visore, body.sistemando #cmd-apri, body.sistemando #cmd-lente, body.sistemando #cmd-sistema { display: none; }
+.banco-lavoro {
+  position: fixed; inset: 0;
+  background: var(--neutro);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;
+  padding: 4.5rem 1.5rem 7rem;
+}
+.banco-lavoro[hidden] { display: none; }
+.pannello { margin: 0; display: grid; grid-template-rows: auto 1fr; min-width: 0; min-height: 0; }
+.pannello figcaption {
+  font-family: var(--comandi); font-size: .95rem; letter-spacing: .3em; text-transform: uppercase;
+  color: var(--avorio-spento); text-align: center; margin-bottom: .6rem;
+}
+.cornice { position: relative; min-width: 0; min-height: 0; display: grid; place-items: center; }
+.cornice img, .cornice canvas {
+  max-width: 100%; max-height: 100%;
+  box-shadow: 0 .5rem 1.6rem rgba(0, 0, 0, .5);
+  image-orientation: from-image;
+}
+.attrezzi {
+  position: absolute; left: 50%; bottom: 1.5rem; translate: -50% 0;
+  display: flex; align-items: center; gap: .5rem;
+  padding: .5rem .75rem;
+  background: rgba(34, 29, 27, .9);
+  border: 1px solid rgba(184, 148, 90, .35);
+  border-radius: .8rem;
+  box-shadow: 0 .6rem 1.6rem rgba(0, 0, 0, .5);
+}
+.attrezzi .separa { width: 1px; align-self: stretch; margin: .3rem .25rem; background: rgba(184, 148, 90, .35); }
+
+/* La conferma prima di perdere qualcosa */
+.conferma p { max-width: 26rem; }
+.scelte { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+.chiudi.principale { background: rgba(122, 29, 21, .6); }
+
 /* Chi preferisce meno movimento */
 @media (prefers-reduced-motion: reduce) {
   .stampa { animation: none; }
@@ -383,6 +431,16 @@ body:not(.guardando) .solo-guardando { display: none; }
       <path class="gambe" d="M16 20 L11 36 M32 20 L37 36"/>
       <rect class="base" x="8" y="36" width="32" height="6" rx="1"/>
       <path class="finestrella" d="M18 39 H30"/>
+    </svg>
+  </button>
+  <button type="button" class="comando solo-guardando" id="cmd-sistema" aria-label="Sistema questa foto" data-nome="Sistema questa foto">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <!-- la squadra e la matita del ritoccatore -->
+      <path class="squadra" d="M7 41 V9 L39 41 Z"/>
+      <path class="squadra-vuoto" d="M13 35 V23 L25 35 Z"/>
+      <path class="matita" d="M30 8 L41 19 L24 36 L18 37 L19 31 Z"/>
+      <path class="punta" d="M18 37 L19 31 L24 36 Z"/>
+      <path class="ghiera" d="M26 12 L37 23"/>
     </svg>
   </button>
   <button type="button" class="comando solo-guardando" id="cmd-schermo" aria-label="Schermo intero" data-nome="Schermo intero">
@@ -497,6 +555,81 @@ body:not(.guardando) .solo-guardando { display: none; }
     </div>
   </div>
 </section>
+<section class="banco-lavoro" id="banco-lavoro" aria-label="Sistemare la foto" hidden>
+  <figure class="pannello">
+    <figcaption>Prima</figcaption>
+    <div class="cornice"><img id="prima" alt=""></div>
+  </figure>
+  <figure class="pannello">
+    <figcaption>Dopo</figcaption>
+    <div class="cornice"><canvas id="dopo" role="img" aria-label="La foto come diventa"></canvas></div>
+  </figure>
+  <div class="attrezzi" role="toolbar" aria-label="Attrezzi">
+    <button type="button" class="comando attrezzo" id="cmd-ruota-sinistra" aria-label="Ruota a sinistra" data-nome="Ruota a sinistra">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- una squadra che gira, con la freccia del verso -->
+        <path class="squadra" transform="translate(48 0) scale(-1 1)" d="M12 38 V16 L34 38 Z"/>
+        <path class="squadra-vuoto" transform="translate(48 0) scale(-1 1)" d="M16.5 33.5 V26 L24 33.5 Z"/>
+        <path class="verso" transform="translate(48 0) scale(-1 1)" d="M22 9 A16 16 0 0 1 40 22"/>
+        <path class="punta-verso" transform="translate(48 0) scale(-1 1)" d="M36 21 L40 22.5 L42 18.5"/>
+      </svg>
+    </button>
+    <button type="button" class="comando attrezzo" id="cmd-ruota-destra" aria-label="Ruota a destra" data-nome="Ruota a destra">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- una squadra che gira, con la freccia del verso -->
+        <path class="squadra" d="M12 38 V16 L34 38 Z"/>
+        <path class="squadra-vuoto" d="M16.5 33.5 V26 L24 33.5 Z"/>
+        <path class="verso" d="M22 9 A16 16 0 0 1 40 22"/>
+        <path class="punta-verso" d="M36 21 L40 22.5 L42 18.5"/>
+      </svg>
+    </button>
+    <button type="button" class="comando attrezzo" id="cmd-specchia" aria-label="Specchia" data-nome="Specchia">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- due squadre una di fronte all'altra, con l'asse dello specchio -->
+        <path class="squadra" d="M21 38 V12 L5 38 Z"/>
+        <path class="squadra-ombra" d="M27 38 V12 L43 38 Z"/>
+        <path class="asse" d="M24 6 V42"/>
+      </svg>
+    </button>
+    <span class="separa" aria-hidden="true"></span>
+    <button type="button" class="comando attrezzo" id="cmd-annulla" aria-label="Annulla" data-nome="Annulla" data-tasto="⌘Z">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- la gomma, con la freccia che torna indietro -->
+        <path class="gomma" d="M10 30 L24 16 L34 26 L20 40 H14 Z"/>
+        <path class="fascetta" d="M17 23 L27 33"/>
+        <path class="verso" d="M30 9 A9 9 0 0 1 42 17"/>
+        <path class="punta-verso" d="M30 5 L29.5 9.5 L34 10"/>
+      </svg>
+    </button>
+    <button type="button" class="comando attrezzo" id="cmd-ripeti" aria-label="Ripeti" data-nome="Ripeti" data-tasto="⇧⌘Z">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- la gomma, con la freccia che va avanti -->
+        <path class="gomma" d="M10 30 L24 16 L34 26 L20 40 H14 Z"/>
+        <path class="fascetta" d="M17 23 L27 33"/>
+        <path class="verso" d="M42 17 A9 9 0 0 0 30 9"/>
+        <path class="punta-verso" d="M42 13 L42 17.5 L37.5 18"/>
+      </svg>
+    </button>
+    <span class="separa" aria-hidden="true"></span>
+    <button type="button" class="comando attrezzo" id="cmd-guarda" aria-label="Torna a guardare" data-nome="Torna a guardare" data-tasto="Esc">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- l'occhio di chi guarda: torna a guardare -->
+        <path class="occhio-contorno" d="M4 24 Q24 6 44 24 Q24 42 4 24 Z"/>
+        <circle class="iride" cx="24" cy="24" r="7"/>
+        <circle class="pupilla" cx="24" cy="24" r="2.5"/>
+      </svg>
+    </button>
+  </div>
+</section>
+
+<dialog class="scheda conferma" id="conferma-lascia" aria-labelledby="conferma-titolo">
+  <h2 id="conferma-titolo">Lasci le modifiche?</h2>
+  <p>Le modifiche a questa foto non sono salvate. Se torni a guardare, le perdi. La foto originale resta com'era.</p>
+  <form method="dialog" class="scelte">
+    <button class="chiudi principale" value="resta" autofocus>Continua a sistemare</button>
+    <button class="chiudi" value="lascia">Torna a guardare senza salvare</button>
+  </form>
+</dialog>
 <p class="solo-lettori" id="annuncio" aria-live="polite"></p>
 <input type="file" id="scegli-file" webkitdirectory multiple hidden>
 
@@ -511,7 +644,7 @@ body:not(.guardando) .solo-guardando { display: none; }
 
 <dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
   <h2 id="scheda-titolo">Menabò</h2>
-  <p class="versione">Versione 0.4.0</p>
+  <p class="versione">Versione 0.5.0</p>
   <p>Le tue immagini restano sul tuo computer. Menabò non invia nulla a nessuno, e dopo la prima apertura funziona anche senza internet.</p>
   <h3>Caratteri</h3>
   <ul class="crediti">
@@ -794,6 +927,7 @@ async function mostra(indice) {
     cartolina.hidden = false;
     nascondiCartellino();
     nuovaFotoNellaLente(0, 0);
+    cmdSistema.hidden = true;
   } else {
     cartolina.hidden = true;
     nuovaFotoNellaLente(esito.larghezza, esito.altezza);
@@ -802,6 +936,7 @@ async function mostra(indice) {
     foto.dataset.nome = voce.nome;
     foto.hidden = false;
     riempiCartellino(voce, esito);
+    cmdSistema.hidden = false;
   }
   annuncio.textContent = `${voce.nome}, ${indice + 1} di ${stato.voci.length}`;
 
@@ -840,7 +975,7 @@ cmdPrecedente.addEventListener('click', vaiPrecedente);
 cmdSuccessiva.addEventListener('click', vaiSuccessiva);
 
 document.addEventListener('keydown', (e) => {
-  if (visore.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (visore.hidden || document.body.classList.contains('sistemando') || e.altKey || e.ctrlKey || e.metaKey) return;
   if (document.querySelector('dialog[open]')) return;
   const azioni = {
     ArrowRight: vaiSuccessiva,
@@ -863,7 +998,7 @@ let timerQuieto = 0;
 function svegliaComandi() {
   document.body.classList.remove('quieto');
   clearTimeout(timerQuieto);
-  if (!visore.hidden) {
+  if (!visore.hidden && !document.body.classList.contains('sistemando')) {
     timerQuieto = setTimeout(() => {
       document.body.classList.add('quieto');
       nascondiCartellino();
@@ -1327,6 +1462,137 @@ cmdSchermo.addEventListener('click', async () => {
   } catch { /* il browser non lo permette ora: niente da fare */ }
 });
 document.addEventListener('fullscreenchange', aggiornaSchermo);
+
+// ---- 70-sistemare.js
+// Sistemare: una foto alla volta, con il prima e il dopo affiancati.
+// Le modifiche sono una storia di passi: si annullano e si ripetono.
+// L'originale non si tocca mai: il "dopo" è un disegno nuovo.
+const bancoLavoro = document.getElementById('banco-lavoro');
+const prima = document.getElementById('prima');
+const dopo = document.getElementById('dopo');
+const cmdSistema = document.getElementById('cmd-sistema');
+const cmdAnnulla = document.getElementById('cmd-annulla');
+const cmdRipeti = document.getElementById('cmd-ripeti');
+const confermaLascia = document.getElementById('conferma-lascia');
+
+// Un orientamento è fatto di quarti di giro a destra (0-3) e di uno specchio (prima si specchia, poi si gira)
+const INTATTA = Object.freeze({ quarti: 0, specchio: false });
+const lavoro = { storia: [INTATTA], punto: 0, nome: '' };
+const attuale = () => lavoro.storia[lavoro.punto];
+const eModificata = () => attuale().quarti !== 0 || attuale().specchio;
+
+const PASSI = {
+  ruotaDestra: (o) => ({ quarti: (o.quarti + 1) % 4, specchio: o.specchio }),
+  ruotaSinistra: (o) => ({ quarti: (o.quarti + 3) % 4, specchio: o.specchio }),
+  // Specchiare dopo aver girato equivale a specchiare prima e girare al contrario
+  specchia: (o) => ({ quarti: (4 - o.quarti) % 4, specchio: !o.specchio }),
+};
+
+// Disegna l'immagine con un orientamento, alla scala data. Servirà anche per salvare.
+function disegnaOrientata(sorgente, larghezza, altezza, orientamento, scala = 1) {
+  const giraDiLato = orientamento.quarti % 2 === 1;
+  const tela = document.createElement('canvas');
+  tela.width = Math.max(1, Math.round((giraDiLato ? altezza : larghezza) * scala));
+  tela.height = Math.max(1, Math.round((giraDiLato ? larghezza : altezza) * scala));
+  const g = tela.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.translate(tela.width / 2, tela.height / 2);
+  g.rotate(orientamento.quarti * Math.PI / 2);
+  if (orientamento.specchio) g.scale(-1, 1);
+  g.drawImage(sorgente, -larghezza * scala / 2, -altezza * scala / 2, larghezza * scala, altezza * scala);
+  return tela;
+}
+
+function disegnaDopo() {
+  const o = attuale();
+  const w = foto.naturalWidth, h = foto.naturalHeight;
+  const giraDiLato = o.quarti % 2 === 1;
+  const rw = giraDiLato ? h : w, rh = giraDiLato ? w : h;
+  const spazio = dopo.parentElement.getBoundingClientRect();
+  // Come il "prima": grande quanto lo spazio, ma mai più grande della foto vera
+  const scalaVista = Math.min(1, spazio.width / rw, spazio.height / rh);
+  const densita = Math.min(window.devicePixelRatio || 1, 1 / scalaVista);
+  const tela = disegnaOrientata(foto, w, h, o, scalaVista * densita);
+  dopo.width = tela.width;
+  dopo.height = tela.height;
+  dopo.getContext('2d').drawImage(tela, 0, 0);
+  dopo.style.width = rw * scalaVista + 'px';
+  dopo.style.height = rh * scalaVista + 'px';
+  dopo.dataset.quarti = o.quarti;
+  dopo.dataset.specchio = o.specchio ? 'si' : 'no';
+  cmdAnnulla.disabled = lavoro.punto === 0;
+  cmdRipeti.disabled = lavoro.punto === lavoro.storia.length - 1;
+}
+
+function faiPasso(nome) {
+  const nuovo = PASSI[nome](attuale());
+  lavoro.storia = lavoro.storia.slice(0, lavoro.punto + 1);
+  lavoro.storia.push(nuovo);
+  lavoro.punto++;
+  disegnaDopo();
+}
+function annulla() { if (lavoro.punto > 0) { lavoro.punto--; disegnaDopo(); } }
+function ripeti() { if (lavoro.punto < lavoro.storia.length - 1) { lavoro.punto++; disegnaDopo(); } }
+
+function apriBanco() {
+  if (foto.hidden || !foto.dataset.nome || !foto.complete) return;
+  nascondiEtichetta();
+  nascondiCartellino();
+  lavoro.storia = [INTATTA];
+  lavoro.punto = 0;
+  lavoro.nome = foto.dataset.nome;
+  prima.src = foto.src;
+  prima.alt = `${lavoro.nome}, com'è ora`;
+  document.body.classList.add('sistemando');
+  document.body.classList.remove('quieto');
+  bancoLavoro.hidden = false;
+  disegnaDopo();
+  annuncio.textContent = `Sistemi ${lavoro.nome}. A sinistra com'è, a destra come diventa.`;
+  document.getElementById('cmd-ruota-destra').focus({ focusVisible: false });
+}
+
+function chiudiBanco() {
+  bancoLavoro.hidden = true;
+  document.body.classList.remove('sistemando');
+  prima.removeAttribute('src');
+  nascondiEtichetta();
+  svegliaComandi();
+  cmdSistema.focus({ focusVisible: false });
+}
+
+// Tornare a guardare: se ci sono modifiche, prima si chiede
+function tornaAGuardare() {
+  if (!eModificata()) { chiudiBanco(); return; }
+  confermaLascia.returnValue = '';
+  confermaLascia.showModal();
+}
+confermaLascia.addEventListener('close', () => {
+  if (confermaLascia.returnValue === 'lascia') chiudiBanco();
+});
+
+// Le scorciatoie: ⌘ sul Mac, Ctrl altrove
+const suMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+cmdAnnulla.dataset.tasto = suMac ? '⌘Z' : 'Ctrl+Z';
+cmdRipeti.dataset.tasto = suMac ? '⇧⌘Z' : 'Ctrl+Y';
+
+cmdSistema.addEventListener('click', apriBanco);
+document.getElementById('cmd-ruota-sinistra').addEventListener('click', () => faiPasso('ruotaSinistra'));
+document.getElementById('cmd-ruota-destra').addEventListener('click', () => faiPasso('ruotaDestra'));
+document.getElementById('cmd-specchia').addEventListener('click', () => faiPasso('specchia'));
+cmdAnnulla.addEventListener('click', annulla);
+cmdRipeti.addEventListener('click', ripeti);
+document.getElementById('cmd-guarda').addEventListener('click', tornaAGuardare);
+
+document.addEventListener('keydown', (e) => {
+  if (bancoLavoro.hidden || document.querySelector('dialog[open]')) return;
+  const comando = e.metaKey || e.ctrlKey;
+  const tasto = e.key.toLowerCase();
+  if (comando && tasto === 'z' && !e.shiftKey) { e.preventDefault(); annulla(); }
+  else if (comando && ((tasto === 'z' && e.shiftKey) || tasto === 'y')) { e.preventDefault(); ripeti(); }
+  else if (e.key === 'Escape') { e.preventDefault(); tornaAGuardare(); }
+});
+
+window.addEventListener('resize', () => { if (!bancoLavoro.hidden) disegnaDopo(); });
 
 // ---- 90-avvio.js
 // Dopo la prima apertura l'app funziona anche senza internet.
