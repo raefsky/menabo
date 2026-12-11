@@ -19,7 +19,6 @@ function prepara(indice) {
   if (pronte.has(indice)) return pronte.get(indice);
   const voce = stato.voci[indice];
   const lavoro = (async () => {
-    if (formatoDi(voce.nome) === 'HEIC') return { problema: 'heic' };
     let file;
     try { file = await voce.prendi(); } catch { return { problema: 'sparito' }; }
     const url = URL.createObjectURL(file);
@@ -29,7 +28,8 @@ function prepara(indice) {
       await img.decode();
     } catch {
       URL.revokeObjectURL(url);
-      return { problema: 'rovinato' };
+      // Le HEIC le apre solo Safari: altrove non è il file a essere rovinato
+      return { problema: formatoDi(voce.nome) === 'HEIC' ? 'heic' : 'rovinato' };
     }
     return { url, larghezza: img.naturalWidth, altezza: img.naturalHeight, peso: file.size, data: file.lastModified };
   })();
@@ -48,7 +48,7 @@ function lasciaAndare(tenere) {
 const FRASI_PROBLEMA = {
   rovinato: 'Questa immagine non si apre. Forse il file è rovinato.',
   sparito: 'Questo file non c\'è più. Forse è stato spostato o cancellato.',
-  heic: 'Le foto HEIC si potranno guardare in una delle prossime versioni.',
+  heic: 'Questo browser non sa aprire le foto HEIC. Su Safari si aprono.',
 };
 
 async function mostra(indice) {

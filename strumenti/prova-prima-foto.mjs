@@ -161,7 +161,7 @@ for (const nome of ORDINE_ATTESO.slice(1)) {
     controlla(v.cartolina?.includes('non si apre') && v.cartolina.includes(nome), 'un file rovinato mostra una scheda con una frase semplice', JSON.stringify(v));
     if (cartellaFoto) await pagina.screenshot({ path: join(cartellaFoto, '4-rovinata.png') });
   } else if (nome === 'ritratto.HEIC') {
-    controlla(v.cartolina?.includes('HEIC') && v.cartolina.includes(nome), 'una foto HEIC, per ora, mostra una scheda che lo spiega', JSON.stringify(v));
+    controlla(v.cartolina?.includes('HEIC') && v.cartolina.includes(nome), 'una foto HEIC, su un browser che non la sa aprire, mostra una scheda che lo spiega', JSON.stringify(v));
   } else {
     const atteso = attese[nome];
     controlla(v.nome === nome && v.misure === atteso.misure && vicino(v.colore, atteso.colore),
@@ -225,6 +225,13 @@ await pagina.mouse.move(600, 300);
 await pagina.click('#cmd-apri');
 await attendiNome(ORDINE_ATTESO[0]);
 controlla((await visto()).nome === ORDINE_ATTESO[0], 'il cassetto nell\'angolo riapre una cartella dalla prima foto');
+// La miniatura di una HEIC che il browser non sa aprire dice HEIC, quella del file rovinato un punto di domanda
+await pagina.mouse.move(640, 795);
+await pagina.waitForFunction(() => {
+  const carta = (n) => document.querySelector(`.miniatura[data-nome="${n}"] .vuota`)?.textContent;
+  return carta('ritratto.HEIC') === 'HEIC' && carta('rovinata.jpg') === '?';
+}, null, { timeout: 10000 }).then(() => controlla(true, 'sul filo la HEIC ha la carta "HEIC", il file rovinato il punto di domanda'),
+  () => controlla(false, 'sul filo la HEIC ha la carta "HEIC", il file rovinato il punto di domanda'));
 await contesto.close();
 
 // 11. Senza la scelta della cartella (come su Safari): si scelgono i file.

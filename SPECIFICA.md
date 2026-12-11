@@ -15,7 +15,7 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **App web installabile**, pubblicata su GitHub Pages. Si apre da un indirizzo e si può installare sul computer come un'app. Funziona anche senza internet.
 - **Le immagini non lasciano mai il computer.** Nessun server, nessun account, nessun invio di dati.
 - **Browser:** Chrome ed Edge sono i principali, perché permettono di aprire cartelle intere e di salvare accanto all'originale. Safari funziona in modo ridotto. Sistemi: Mac e Windows.
-- **Formati:** JPG, PNG, WebP, GIF, BMP in lettura e scrittura; HEIC solo in lettura. Niente TIFF e niente RAW.
+- **Formati:** JPG, PNG, WebP, GIF, BMP in lettura e scrittura. HEIC solo in lettura e solo dove il browser lo sa aprire da solo, cioè su Safari; altrove una scheda lo dice in parole semplici (decisione D2, presa l'11 dicembre 2026). Niente TIFF e niente RAW.
 - **Mondo grafico:** la camera oscura di una redazione di rotocalchi anni '50 (vedi sezione 5).
 - **Nome:** Menabò.
 - **Caratteri** (decisione D8, presa l'11 dicembre 2026): Bodoni Moda per i titoli, Oswald per i comandi, Libre Franklin per le frasi. Tutti con licenza SIL Open Font License 1.1 e inclusi nell'app.
@@ -57,7 +57,7 @@ Una foto alla volta. Le modifiche previste sono quelle che servono davvero:
 
 - **Ruotare** di un quarto di giro, a destra o a sinistra, e capovolgere.
 - **Raddrizzare** di pochi gradi, per un orizzonte storto o un foglio scansionato di sbieco. Una griglia sottile aiuta a vedere le linee dritte. I bordi vuoti che si creano ruotando vengono tagliati via (vedi decisione D9).
-- **Cambiare formato**, per esempio da PNG a JPG o da HEIC a WebP. Per JPG e WebP si sceglie la qualità con tre parole semplici al posto dei numeri (vedi decisione D7).
+- **Cambiare formato**, per esempio da PNG a JPG o da WebP a PNG. Per JPG e WebP si sceglie la qualità con tre parole semplici al posto dei numeri (vedi decisione D7).
 - **Prima e dopo.** Mentre sistemi, l'originale e il risultato stanno affiancati.
 - **Annullare e ripetere**, passo per passo, finché non chiudi la foto.
 - **Salvare una copia.** Il file nuovo nasce accanto all'originale, con un nome che lo distingue e non coincide mai con un file esistente (vedi decisione D4). Poi un messaggio dice nome e cartella.
@@ -138,7 +138,7 @@ Questa sezione è per chi sviluppa.
 - **Cartelle e salvataggio su Chrome ed Edge.** Con la File System Access API: `showDirectoryPicker` per aprire, permesso di scrittura chiesto solo al primo salvataggio, `createWritable` per scrivere. La scrittura avviene su un file temporaneo e diventa definitiva solo alla chiusura: se si interrompe, non resta un file a metà. Prima di scrivere si controlla che il nome sia libero.
 - **Memoria delle cartelle e delle buste.** In IndexedDB, che può conservare i riferimenti alle cartelle. Al ritorno il browser chiede di nuovo il permesso con un clic.
 - **Modo ridotto (Safari, e Firefox se serve).** Si aprono file scelti dalla finestra di sistema, anche molti insieme. Il salvataggio diventa uno scaricamento con il nome proposto. Niente cartelle recenti, buste solo per la sessione. Il messaggio dopo il salvataggio dice che il file è nella cartella degli scaricamenti.
-- **Lettura delle immagini.** JPG, PNG, WebP, GIF e BMP li legge il browser. L'orientamento scritto dalle fotocamere viene rispettato. HEIC: Safari lo legge da solo; per Chrome ed Edge serve un decodificatore in WebAssembly, caricato solo quando si apre un file HEIC (vedi decisione D2).
+- **Lettura delle immagini.** JPG, PNG, WebP, GIF e BMP li legge il browser. L'orientamento scritto dalle fotocamere viene rispettato. HEIC si prova ad aprire come le altre: Safari ci riesce da solo, Chrome ed Edge no, e allora compare la scheda (decisione D2). Nessuna libreria aggiunta.
 - **Scrittura delle immagini.** JPG, PNG e WebP con `canvas.toBlob` (su Safari la scrittura WebP va verificata). BMP con un piccolo codificatore scritto apposta. GIF con un codificatore che riduce i colori a 256 (vedi decisione D10).
 - **Miniature.** Create in un worker, una alla volta, solo per quelle visibili sul filo, e tenute in memoria finché la cartella resta aperta. Una cartella con mille immagini deve restare fluida.
 - **Organizzazione.** Sorgenti in `src/`, divisi per argomento. Un piccolo script in Node monta la versione pubblicata. Nessuna dipendenza da installare per montare.
@@ -148,6 +148,7 @@ Questa sezione è per chi sviluppa.
 ## 7. Cosa resta fuori
 
 - TIFF, RAW e la scrittura in HEIC.
+- HEIC su Chrome, Edge e Firefox (decisione D2).
 - Ritocco: luci, colori, filtri, pennelli, ritaglio libero, testo sulle immagini.
 - Modifiche a molte immagini insieme. Una foto alla volta.
 - Spostare, rinominare o cancellare i file originali.
@@ -162,7 +163,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D1. Licenza.** Proposta: PolyForm Noncommercial 1.0.0, con il nome "Menabò" e il logo riservati all'autore: chi modifica l'app e la ridistribuisce deve usare un altro nome e un altro logo. *Raccomando* questa scelta, con una nota chiara nel README e nella finestra delle informazioni. Da verificare: che le librerie incluse (per esempio il decodificatore HEIC) abbiano licenze compatibili, e che il loro testo sia nell'app.
 
-**D2. HEIC su Chrome ed Edge.** Opzione A: un decodificatore in WebAssembly basato su libheif, caricato solo quando serve. Opzione B: HEIC solo su Safari, che lo legge da solo. *Raccomando A*, perché i file HEIC arrivano spesso dai telefoni e devono aprirsi dove si lavora davvero. La libreria va scelta controllando licenza, peso e aggiornamenti.
+**D2. HEIC su Chrome ed Edge.** Decisa l'11 dicembre 2026: nessun lettore aggiunto. HEIC lo usa soprattutto l'iPhone, e per fumetti, disegni, grafica, blog e copertine conta poco. Le foto HEIC si aprono dove il browser sa farlo da solo, cioè su Safari; altrove compare una scheda che lo dice. La tappa 4 è tolta dal piano. Ora è tra le scelte fatte.
 
 **D3. Metadati nella copia.** Opzione A: la copia non porta metadati (data di scatto, fotocamera, posizione). Opzione B: si conservano, tranne la posizione. *Raccomando A*: è più semplice e protegge la posizione, utile per immagini da pubblicare. L'app lo dice una volta, in parole semplici.
 
@@ -200,7 +201,7 @@ Ogni tappa è piccola, ha un suo ramo e una sua pull request. A fine tappa si di
 | 1. Il banco | Pagina vuota con il mondo grafico di base: fondo, luce rossa, caratteri, retino, comando "testo più grande". Installabile e senza rete. Prima prova automatica. | Si apre da GitHub Pages; si installa su Chrome ed Edge; funziona senza rete; il testo si ingrandisce e resta grande alla riapertura. Prototipo dei caratteri per D8 (decisa: abbinamento A). |
 | 2. La prima foto | Aprire una cartella, vedere la prima foto grande, frecce, Inizio e Fine. JPG, PNG, WebP, GIF, BMP. | Cartella di prova con tutti i formati, nomi con accenti e spazi, ordine naturale, file rovinato, file non immagine, cartella vuota, foto con orientamento da fotocamera, GIF animata. |
 | 3. Il filo | Miniature sul filo con le mollette, il cartellino delle informazioni, ingrandire, adattare, schermo intero. | Cartella con mille immagini: l'app resta fluida e la memoria non esplode. Il cartellino compare e sparisce. Tastiera completa. |
-| 4. HEIC | Lettura HEIC su Chrome ed Edge (se D2 è A). | File HEIC di prova, anche verticali; il decodificatore si carica solo quando serve; licenza inclusa. |
+| 4. HEIC | Tolta: per la decisione D2 non serve un lettore di HEIC. | La scheda delle foto HEIC dice che su questo browser non si aprono (verificato nella tappa 2). |
 | 5. Safari | Modo ridotto per Safari (e Firefox). | Aprire più file, scorrere, messaggi giusti dove una funzione manca. Prova a mano su Safari, perché le prove automatiche usano Chromium. |
 | 6. Ruotare | Rotazione di un quarto di giro, capovolgere, prima e dopo affiancati, annullare e ripetere. | Il risultato è corretto in tutte le combinazioni; annulla riporta esattamente all'inizio; l'originale non cambia. |
 | 7. Raddrizzare | Raddrizzamento di pochi gradi con griglia e taglio dei bordi (D9). | Misure del risultato corrette; nessun angolo vuoto; prima e dopo coerenti. |
