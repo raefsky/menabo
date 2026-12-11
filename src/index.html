@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menabò</title>
+<meta name="description" content="Menabò, un visualizzatore di immagini con l'anima di una camera oscura. Le immagini restano sul tuo computer.">
+<meta name="theme-color" content="#141111">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone/icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone/menabo-180.png">
+<link rel="preload" href="caratteri/bodoni-moda-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="caratteri/oswald-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@@css@@
+</style>
+</head>
+<body>
+<div class="lampada" aria-hidden="true"></div>
+<div class="retino" aria-hidden="true"></div>
+
+<nav class="comandi" aria-label="Comandi">
+  <button type="button" class="comando" id="cmd-testo" aria-label="Testo più grande" aria-pressed="false" data-nome="Testo più grande">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <!-- due caratteri di piombo, uno grande e uno piccolo -->
+      <rect class="piombo" x="5" y="12" width="22" height="30" rx="1.5"/>
+      <path class="occhio" d="M10 35 L16 17 L22 35 M12.3 29 H19.7"/>
+      <rect class="piombo" x="30" y="24" width="13" height="18" rx="1.2"/>
+      <path class="occhio" d="M33 38 L36.5 28 L40 38 M34.3 34.6 H38.7"/>
+      <path class="tacca" d="M5 38.5 H27 M30 39.5 H43"/>
+    </svg>
+  </button>
+  <button type="button" class="comando" id="cmd-info" aria-label="Informazioni" data-nome="Informazioni" aria-haspopup="dialog">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <!-- cartellino con lo spago -->
+      <path class="spago" d="M6 6 C12 10, 14 14, 17 17"/>
+      <path class="cartellino" d="M17 13 L37 13 L43 24 L37 35 L17 35 Z" transform="rotate(35 30 24)"/>
+      <circle class="foro" cx="21.5" cy="17.5" r="2.2"/>
+      <path class="righe" d="M26 26 L33 31 M24 30 L30 34.5" />
+    </svg>
+  </button>
+</nav>
+<div class="etichetta" id="etichetta" role="tooltip" hidden></div>
+
+<main class="banco">
+  <svg class="filo" viewBox="0 0 900 260" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="puntini" width="7" height="7" patternUnits="userSpaceOnUse">
+        <circle cx="3.5" cy="3.5" r="1.1" fill="#3a2f26" opacity=".22"/>
+      </pattern>
+      <radialGradient id="velo" cx="50%" cy="45%" r="60%">
+        <stop offset="0" stop-color="#f3ead6"/>
+        <stop offset="1" stop-color="#d9ccb0"/>
+      </radialGradient>
+    </defs>
+    <path class="corda" d="M0 36 Q450 92 900 36"/>
+    <g class="stampa s1" style="transform-origin:190px 62px">
+      <rect x="128" y="60" width="124" height="158" fill="url(#velo)"/>
+      <rect x="128" y="60" width="124" height="158" fill="url(#puntini)"/>
+      <rect x="140" y="72" width="100" height="112" class="riquadro"/>
+      <g class="molletta"><rect x="183" y="44" width="7" height="30" rx="2"/><rect x="191" y="44" width="7" height="30" rx="2"/><rect x="181" y="56" width="19" height="4" class="molla"/></g>
+    </g>
+    <g class="stampa s2" style="transform-origin:452px 76px">
+      <rect x="378" y="74" width="148" height="114" fill="url(#velo)"/>
+      <rect x="378" y="74" width="148" height="114" fill="url(#puntini)"/>
+      <rect x="390" y="86" width="124" height="74" class="riquadro"/>
+      <g class="molletta"><rect x="444" y="58" width="7" height="30" rx="2"/><rect x="452" y="58" width="7" height="30" rx="2"/><rect x="442" y="70" width="19" height="4" class="molla"/></g>
+    </g>
+    <g class="stampa s3" style="transform-origin:712px 62px">
+      <rect x="655" y="60" width="114" height="114" fill="url(#velo)"/>
+      <rect x="655" y="60" width="114" height="114" fill="url(#puntini)"/>
+      <rect x="667" y="72" width="90" height="90" class="riquadro"/>
+      <g class="molletta"><rect x="705" y="44" width="7" height="30" rx="2"/><rect x="713" y="44" width="7" height="30" rx="2"/><rect x="703" y="56" width="19" height="4" class="molla"/></g>
+    </g>
+  </svg>
+
+  <div class="testata">
+    <p class="occhiello">Camera oscura</p>
+    <h1>Menabò</h1>
+    <p class="invito">Il banco è pronto.<br>Presto qui potrai aprire una cartella e guardare le tue immagini.</p>
+  </div>
+</main>
+
+<dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
+  <h2 id="scheda-titolo">Menabò</h2>
+  <p class="versione">Versione @@versione@@</p>
+  <p>Le tue immagini restano sul tuo computer. Menabò non invia nulla a nessuno, e dopo la prima apertura funziona anche senza internet.</p>
+  <h3>Caratteri</h3>
+  <ul class="crediti">
+    <li>Bodoni Moda, per i titoli. <a href="caratteri/licenze/bodoni-moda.txt" target="_blank" rel="noopener">Licenza</a></li>
+    <li>Oswald, per i comandi. <a href="caratteri/licenze/oswald.txt" target="_blank" rel="noopener">Licenza</a></li>
+    <li>Libre Franklin, per i testi. <a href="caratteri/licenze/libre-franklin.txt" target="_blank" rel="noopener">Licenza</a></li>
+  </ul>
+  <p class="nota">Tutti e tre sono distribuiti con la SIL Open Font License 1.1.</p>
+  <form method="dialog"><button class="chiudi" value="chiudi">Chiudi</button></form>
+</dialog>
+
+<script>
+@@js@@
+</script>
+</body>
+</html>

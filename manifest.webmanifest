@@ -1,0 +1,16 @@
+{
+  "name": "Menabò",
+  "short_name": "Menabò",
+  "description": "Un visualizzatore di immagini con l'anima di una camera oscura. Le immagini restano sul tuo computer.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#141111",
+  "theme_color": "#141111",
+  "icons": [
+    { "src": "icone/menabo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone/menabo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone/menabo-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

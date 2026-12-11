@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menabò: prova dei caratteri</title>
+<style>
+@font-face { font-family: "Bodoni Moda"; src: url("../caratteri/bodoni-moda-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "Oswald"; src: url("../caratteri/oswald-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "Libre Franklin"; src: url("../caratteri/libre-franklin-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "Playfair Display"; src: url("caratteri/playfair-display-latin-700-normal.woff2"); font-weight: 700; }
+@font-face { font-family: "Bebas Neue"; src: url("caratteri/bebas-neue-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "Abril Fatface"; src: url("caratteri/abril-fatface-latin-400-normal.woff2"); font-weight: 400; }
+@font-face { font-family: "Barlow Condensed"; src: url("caratteri/barlow-condensed-latin-400-normal.woff2"); font-weight: 400; }
+body { margin: 0; padding: 2rem; background: #141111; color: #efe6d2; font-family: "Libre Franklin", sans-serif;
+  background-image: radial-gradient(ellipse 55% 45% at 88% -8%, rgba(210,58,44,.35), transparent 70%); min-height: 100vh; box-sizing: border-box; }
+h1 { font-family: "Oswald"; font-weight: 400; letter-spacing: .3em; text-transform: uppercase; font-size: 1rem; color: #d23a2c; margin: 0 0 1.5rem; }
+.abbinamenti { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.prova { background: #221d1b; border: 1px solid rgba(184,148,90,.4); border-radius: .5rem; padding: 1.5rem; }
+.lettera { font-family: "Oswald"; color: #b8945a; letter-spacing: .2em; font-size: .85rem; }
+.testata { font-size: 3.6rem; line-height: 1; margin: .3rem 0 .6rem; }
+.occhiello { letter-spacing: .3em; text-transform: uppercase; color: #d23a2c; font-size: .95rem; }
+.comandi { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0; }
+.comandi span { background: #efe6d2; color: #141111; padding: .2rem .6rem; border-radius: .3rem; font-size: 1rem; letter-spacing: .04em; }
+.frase { color: #b9ae98; font-size: 1.05rem; line-height: 1.5; margin: 0; }
+.nomi { margin-top: 1rem; font-size: .85rem; color: #b9ae98; }
+.A .testata { font-family: "Bodoni Moda"; font-weight: 700; } .A .occhiello, .A .comandi span { font-family: "Oswald"; }
+.B .testata { font-family: "Playfair Display"; font-weight: 700; } .B .occhiello, .B .comandi span { font-family: "Bebas Neue"; font-size: 1.15rem; }
+.C .testata { font-family: "Abril Fatface"; } .C .occhiello, .C .comandi span { font-family: "Barlow Condensed"; font-size: 1.1rem; }
+</style>
+</head>
+<body>
+<h1>Prova dei caratteri, decisione D8</h1>
+<div class="abbinamenti">
+  <section class="prova A"><div class="lettera">ABBINAMENTO A, IN USO ORA</div>
+    <p class="occhiello">Camera oscura</p><div class="testata">Menabò</div>
+    <div class="comandi"><span>Apri una cartella</span><span>Ruota a destra</span><span>Salva una copia</span></div>
+    <p class="frase">Salvata come copertina menabò.jpg nella cartella Disegni.</p>
+    <p class="nomi">Bodoni Moda e Oswald</p></section>
+  <section class="prova B"><div class="lettera">ABBINAMENTO B</div>
+    <p class="occhiello">Camera oscura</p><div class="testata">Menabò</div>
+    <div class="comandi"><span>Apri una cartella</span><span>Ruota a destra</span><span>Salva una copia</span></div>
+    <p class="frase">Salvata come copertina menabò.jpg nella cartella Disegni.</p>
+    <p class="nomi">Playfair Display e Bebas Neue</p></section>
+  <section class="prova C"><div class="lettera">ABBINAMENTO C</div>
+    <p class="occhiello">Camera oscura</p><div class="testata">Menabò</div>
+    <div class="comandi"><span>Apri una cartella</span><span>Ruota a destra</span><span>Salva una copia</span></div>
+    <p class="frase">Salvata come copertina menabò.jpg nella cartella Disegni.</p>
+    <p class="nomi">Abril Fatface e Barlow Condensed</p></section>
+</div>
+<p class="frase" style="margin-top:1.5rem">In tutti e tre, le frasi sono in Libre Franklin. Tutti i caratteri hanno la licenza SIL Open Font License 1.1, i cui testi sono in questa cartella.</p>
+</body>
+</html>

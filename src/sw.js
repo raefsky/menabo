@@ -1,0 +1,37 @@
+// Menabò, versione @@versione@@ (@@impronta@@)
+// Tiene una copia dell'app nel browser, così funziona anche senza internet.
+// Non tocca mai le immagini: le immagini non passano di qui.
+const CASSETTO = 'menabo-@@impronta@@';
+const FILE_APP = @@file@@;
+
+self.addEventListener('install', (evento) => {
+  evento.waitUntil(
+    caches.open(CASSETTO)
+      .then((cassetto) => cassetto.addAll(FILE_APP))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (evento) => {
+  evento.waitUntil(
+    caches.keys()
+      .then((nomi) => Promise.all(nomi.filter((n) => n.startsWith('menabo-') && n !== CASSETTO).map((n) => caches.delete(n))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (evento) => {
+  const richiesta = evento.request;
+  if (richiesta.method !== 'GET') return;
+  const url = new URL(richiesta.url);
+  if (url.origin !== self.location.origin) return;
+  if (richiesta.mode === 'navigate') {
+    evento.respondWith(
+      caches.match('./index.html', { ignoreSearch: true }).then((copia) => copia || fetch(richiesta))
+    );
+    return;
+  }
+  evento.respondWith(
+    caches.match(richiesta, { ignoreSearch: true }).then((copia) => copia || fetch(richiesta))
+  );
+});

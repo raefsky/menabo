@@ -1,0 +1,172 @@
+/* Caratteri, inclusi nell'app (licenza SIL OFL 1.1, vedi caratteri/licenze) */
+@font-face { font-family: "Bodoni Moda"; src: url("caratteri/bodoni-moda-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Bodoni Moda"; src: url("caratteri/bodoni-moda-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Oswald"; src: url("caratteri/oswald-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Oswald"; src: url("caratteri/oswald-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Libre Franklin"; src: url("caratteri/libre-franklin-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Libre Franklin"; src: url("caratteri/libre-franklin-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --fumo: #141111;        /* fondo, nero fumo */
+  --antracite: #221d1b;   /* pannelli */
+  --neutro: #1a1a1a;      /* intorno alla foto: grigio neutro, senza rosso */
+  --avorio: #efe6d2;      /* scritte, carta fotografica */
+  --avorio-spento: #b9ae98;
+  --rosso: #d23a2c;       /* lampada di sicurezza */
+  --rosso-scuro: #7a1d15;
+  --seppia: #8a6a4a;
+  --ottone: #b8945a;
+  --titoli: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --comandi: "Oswald", "Arial Narrow", sans-serif;
+  --testi: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+
+/* Testo più grande: tutto è misurato in rem, quindi basta cambiare la base */
+html { font-size: 100%; }
+html.testo-grande { font-size: 125%; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--fumo);
+  color: var(--avorio);
+  font-family: var(--testi);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+/* La luce rossa della lampada, in alto a destra */
+.lampada {
+  position: fixed; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 45% at 88% -8%, rgba(210, 58, 44, .38), transparent 70%),
+    radial-gradient(ellipse 80% 60% at 50% 120%, rgba(138, 106, 74, .10), transparent 70%);
+}
+
+/* I puntini del retino, più fitti verso i bordi */
+.retino {
+  position: fixed; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(239, 230, 210, .09) 1px, transparent 1.7px);
+  background-size: 6px 6px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, transparent 40%, #000 100%);
+          mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, transparent 40%, #000 100%);
+}
+
+/* Comandi sempre presenti, nell'angolo */
+.comandi {
+  position: fixed; top: 1rem; right: 1rem; z-index: 10;
+  display: flex; gap: .5rem;
+}
+.comando {
+  width: 3rem; height: 3rem; padding: .35rem;
+  background: rgba(34, 29, 27, .72);
+  border: 1px solid rgba(239, 230, 210, .16);
+  border-radius: .6rem;
+  color: var(--avorio);
+  cursor: pointer;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.comando svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.comando svg * { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.comando .piombo { fill: rgba(184, 148, 90, .18); stroke: var(--ottone); }
+.comando .tacca { stroke: var(--ottone); stroke-width: 1.2; }
+.comando .cartellino { fill: rgba(239, 230, 210, .12); }
+.comando .spago { stroke: var(--ottone); }
+.comando .foro { stroke-width: 1.4; }
+.comando:hover, .comando:focus-visible {
+  border-color: var(--rosso);
+  box-shadow: 0 0 .9rem rgba(210, 58, 44, .45);
+  outline: none;
+}
+.comando[aria-pressed="true"] {
+  background: rgba(122, 29, 21, .55);
+  border-color: var(--rosso);
+}
+
+/* Il nome del comando, al passaggio del mouse o con la tastiera */
+.etichetta {
+  position: fixed; z-index: 20;
+  padding: .3rem .65rem;
+  background: var(--avorio); color: var(--fumo);
+  font-family: var(--comandi); font-size: .95rem; letter-spacing: .04em;
+  border-radius: .3rem;
+  box-shadow: 0 .3rem 1rem rgba(0, 0, 0, .5);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.etichetta[hidden] { display: none; }
+
+/* Il banco vuoto */
+.banco {
+  position: relative;
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+.filo { width: min(56rem, 94vw); height: auto; margin-bottom: 1.5rem; filter: drop-shadow(0 .6rem 1rem rgba(0, 0, 0, .55)); }
+.filo .corda { fill: none; stroke: var(--seppia); stroke-width: 2; }
+.filo .riquadro { fill: none; stroke: #3a2f26; stroke-opacity: .18; stroke-width: 1; }
+.filo .molletta rect { fill: #a98458; stroke: #5d4630; stroke-width: 1; }
+.filo .molletta .molla { fill: #6f6a66; stroke: none; }
+.stampa { animation: dondola 7s ease-in-out infinite; }
+.stampa.s1 { transform: rotate(-2.5deg); animation-delay: -1s; }
+.stampa.s2 { transform: rotate(1.5deg); animation-delay: -3.5s; }
+.stampa.s3 { transform: rotate(3deg); animation-delay: -5s; }
+@keyframes dondola {
+  0%, 100% { rotate: -1deg; }
+  50% { rotate: 1deg; }
+}
+
+.testata { max-width: 34rem; }
+.occhiello {
+  margin: 0;
+  font-family: var(--comandi); font-size: .95rem; font-weight: 400;
+  letter-spacing: .32em; text-transform: uppercase;
+  color: var(--rosso);
+}
+.testata h1 {
+  margin: .1em 0 .2em;
+  font-family: var(--titoli); font-weight: 700;
+  font-size: clamp(3.2rem, 9vw, 6rem); line-height: 1;
+  letter-spacing: .02em;
+  text-shadow: 0 0 1.6rem rgba(210, 58, 44, .25);
+}
+.invito { margin: 0 auto; font-size: 1.1rem; color: var(--avorio-spento); }
+
+/* La scheda delle informazioni */
+.scheda {
+  max-width: min(32rem, 92vw);
+  padding: 1.75rem 2rem 1.5rem;
+  background: var(--antracite); color: var(--avorio);
+  border: 1px solid rgba(184, 148, 90, .5);
+  border-radius: .5rem;
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .7);
+}
+.scheda::backdrop { background: rgba(10, 8, 8, .7); }
+.scheda h2 { margin: 0; font-family: var(--titoli); font-size: 2.2rem; font-weight: 700; }
+.scheda h3 { margin: 1.25rem 0 .4rem; font-family: var(--comandi); font-weight: 400; font-size: 1rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ottone); }
+.scheda .versione { margin-top: 0; font-family: var(--comandi); color: var(--avorio-spento); letter-spacing: .06em; }
+.scheda a { color: var(--avorio); text-decoration-color: var(--rosso); text-underline-offset: .2em; }
+.scheda a:focus-visible { outline: 2px solid var(--rosso); outline-offset: 2px; }
+.crediti { margin: 0; padding-left: 1.2rem; }
+.nota { font-size: .9rem; color: var(--avorio-spento); }
+.chiudi {
+  margin-top: .5rem;
+  padding: .45rem 1.2rem;
+  font-family: var(--comandi); font-size: 1rem; letter-spacing: .08em;
+  background: transparent; color: var(--avorio);
+  border: 1px solid var(--rosso); border-radius: .35rem;
+  cursor: pointer;
+}
+.chiudi:hover, .chiudi:focus-visible { background: rgba(122, 29, 21, .6); outline: none; }
+
+/* Chi preferisce meno movimento */
+@media (prefers-reduced-motion: reduce) {
+  .stampa { animation: none; }
+  .comando { transition: none; }
+}

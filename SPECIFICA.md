@@ -173,7 +173,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D7. Qualità di JPG e WebP.** Proposta: tre scelte, "Leggera", "Buona", "Massima", con "Buona" già scelta. Accanto, il peso previsto del file. *Raccomando* questa soluzione al posto di un cursore con i numeri.
 
-**D8. Caratteri.** Proposta: un carattere didone con licenza libera per i titoli (per esempio Bodoni Moda o Playfair Display) e un bastoncino stretto per i comandi (per esempio Oswald o Bebas Neue), tutti con licenza SIL OFL e inclusi nell'app. *Raccomando* di scegliere guardando un piccolo prototipo con due o tre abbinamenti, nella prima tappa.
+**D8. Caratteri.** Proposta: un carattere didone con licenza libera per i titoli (per esempio Bodoni Moda o Playfair Display) e un bastoncino stretto per i comandi (per esempio Oswald o Bebas Neue), tutti con licenza SIL OFL e inclusi nell'app. Per le frasi lunghe, come i messaggi dopo il salvataggio, serve un terzo carattere più riposante (per esempio Libre Franklin). *Raccomando* di scegliere guardando il prototipo con tre abbinamenti, in `prototipi/caratteri.html`. Nella tappa 1 l'app usa in via provvisoria Bodoni Moda, Oswald e Libre Franklin.
 
 **D9. Bordi dopo il raddrizzamento.** Opzione A: l'immagine si taglia da sola per togliere gli angoli vuoti. Opzione B: gli angoli si riempiono con un colore. *Raccomando A* come comportamento normale, con un'avvertenza che la foto diventa un po' più piccola.
 

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menabò</title>
+<meta name="description" content="Menabò, un visualizzatore di immagini con l'anima di una camera oscura. Le immagini restano sul tuo computer.">
+<meta name="theme-color" content="#141111">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone/icona.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone/menabo-180.png">
+<link rel="preload" href="caratteri/bodoni-moda-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="caratteri/oswald-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Caratteri, inclusi nell'app (licenza SIL OFL 1.1, vedi caratteri/licenze) */
+@font-face { font-family: "Bodoni Moda"; src: url("caratteri/bodoni-moda-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Bodoni Moda"; src: url("caratteri/bodoni-moda-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Oswald"; src: url("caratteri/oswald-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Oswald"; src: url("caratteri/oswald-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Libre Franklin"; src: url("caratteri/libre-franklin-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Libre Franklin"; src: url("caratteri/libre-franklin-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+
+:root {
+  --fumo: #141111;        /* fondo, nero fumo */
+  --antracite: #221d1b;   /* pannelli */
+  --neutro: #1a1a1a;      /* intorno alla foto: grigio neutro, senza rosso */
+  --avorio: #efe6d2;      /* scritte, carta fotografica */
+  --avorio-spento: #b9ae98;
+  --rosso: #d23a2c;       /* lampada di sicurezza */
+  --rosso-scuro: #7a1d15;
+  --seppia: #8a6a4a;
+  --ottone: #b8945a;
+  --titoli: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --comandi: "Oswald", "Arial Narrow", sans-serif;
+  --testi: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+
+/* Testo più grande: tutto è misurato in rem, quindi basta cambiare la base */
+html { font-size: 100%; }
+html.testo-grande { font-size: 125%; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--fumo);
+  color: var(--avorio);
+  font-family: var(--testi);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+/* La luce rossa della lampada, in alto a destra */
+.lampada {
+  position: fixed; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 45% at 88% -8%, rgba(210, 58, 44, .38), transparent 70%),
+    radial-gradient(ellipse 80% 60% at 50% 120%, rgba(138, 106, 74, .10), transparent 70%);
+}
+
+/* I puntini del retino, più fitti verso i bordi */
+.retino {
+  position: fixed; inset: 0; pointer-events: none;
+  background-image: radial-gradient(circle, rgba(239, 230, 210, .09) 1px, transparent 1.7px);
+  background-size: 6px 6px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, transparent 40%, #000 100%);
+          mask-image: radial-gradient(ellipse 70% 65% at 50% 50%, transparent 40%, #000 100%);
+}
+
+/* Comandi sempre presenti, nell'angolo */
+.comandi {
+  position: fixed; top: 1rem; right: 1rem; z-index: 10;
+  display: flex; gap: .5rem;
+}
+.comando {
+  width: 3rem; height: 3rem; padding: .35rem;
+  background: rgba(34, 29, 27, .72);
+  border: 1px solid rgba(239, 230, 210, .16);
+  border-radius: .6rem;
+  color: var(--avorio);
+  cursor: pointer;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.comando svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.comando svg * { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.comando .piombo { fill: rgba(184, 148, 90, .18); stroke: var(--ottone); }
+.comando .tacca { stroke: var(--ottone); stroke-width: 1.2; }
+.comando .cartellino { fill: rgba(239, 230, 210, .12); }
+.comando .spago { stroke: var(--ottone); }
+.comando .foro { stroke-width: 1.4; }
+.comando:hover, .comando:focus-visible {
+  border-color: var(--rosso);
+  box-shadow: 0 0 .9rem rgba(210, 58, 44, .45);
+  outline: none;
+}
+.comando[aria-pressed="true"] {
+  background: rgba(122, 29, 21, .55);
+  border-color: var(--rosso);
+}
+
+/* Il nome del comando, al passaggio del mouse o con la tastiera */
+.etichetta {
+  position: fixed; z-index: 20;
+  padding: .3rem .65rem;
+  background: var(--avorio); color: var(--fumo);
+  font-family: var(--comandi); font-size: .95rem; letter-spacing: .04em;
+  border-radius: .3rem;
+  box-shadow: 0 .3rem 1rem rgba(0, 0, 0, .5);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.etichetta[hidden] { display: none; }
+
+/* Il banco vuoto */
+.banco {
+  position: relative;
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+.filo { width: min(56rem, 94vw); height: auto; margin-bottom: 1.5rem; filter: drop-shadow(0 .6rem 1rem rgba(0, 0, 0, .55)); }
+.filo .corda { fill: none; stroke: var(--seppia); stroke-width: 2; }
+.filo .riquadro { fill: none; stroke: #3a2f26; stroke-opacity: .18; stroke-width: 1; }
+.filo .molletta rect { fill: #a98458; stroke: #5d4630; stroke-width: 1; }
+.filo .molletta .molla { fill: #6f6a66; stroke: none; }
+.stampa { animation: dondola 7s ease-in-out infinite; }
+.stampa.s1 { transform: rotate(-2.5deg); animation-delay: -1s; }
+.stampa.s2 { transform: rotate(1.5deg); animation-delay: -3.5s; }
+.stampa.s3 { transform: rotate(3deg); animation-delay: -5s; }
+@keyframes dondola {
+  0%, 100% { rotate: -1deg; }
+  50% { rotate: 1deg; }
+}
+
+.testata { max-width: 34rem; }
+.occhiello {
+  margin: 0;
+  font-family: var(--comandi); font-size: .95rem; font-weight: 400;
+  letter-spacing: .32em; text-transform: uppercase;
+  color: var(--rosso);
+}
+.testata h1 {
+  margin: .1em 0 .2em;
+  font-family: var(--titoli); font-weight: 700;
+  font-size: clamp(3.2rem, 9vw, 6rem); line-height: 1;
+  letter-spacing: .02em;
+  text-shadow: 0 0 1.6rem rgba(210, 58, 44, .25);
+}
+.invito { margin: 0 auto; font-size: 1.1rem; color: var(--avorio-spento); }
+
+/* La scheda delle informazioni */
+.scheda {
+  max-width: min(32rem, 92vw);
+  padding: 1.75rem 2rem 1.5rem;
+  background: var(--antracite); color: var(--avorio);
+  border: 1px solid rgba(184, 148, 90, .5);
+  border-radius: .5rem;
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .7);
+}
+.scheda::backdrop { background: rgba(10, 8, 8, .7); }
+.scheda h2 { margin: 0; font-family: var(--titoli); font-size: 2.2rem; font-weight: 700; }
+.scheda h3 { margin: 1.25rem 0 .4rem; font-family: var(--comandi); font-weight: 400; font-size: 1rem; letter-spacing: .2em; text-transform: uppercase; color: var(--ottone); }
+.scheda .versione { margin-top: 0; font-family: var(--comandi); color: var(--avorio-spento); letter-spacing: .06em; }
+.scheda a { color: var(--avorio); text-decoration-color: var(--rosso); text-underline-offset: .2em; }
+.scheda a:focus-visible { outline: 2px solid var(--rosso); outline-offset: 2px; }
+.crediti { margin: 0; padding-left: 1.2rem; }
+.nota { font-size: .9rem; color: var(--avorio-spento); }
+.chiudi {
+  margin-top: .5rem;
+  padding: .45rem 1.2rem;
+  font-family: var(--comandi); font-size: 1rem; letter-spacing: .08em;
+  background: transparent; color: var(--avorio);
+  border: 1px solid var(--rosso); border-radius: .35rem;
+  cursor: pointer;
+}
+.chiudi:hover, .chiudi:focus-visible { background: rgba(122, 29, 21, .6); outline: none; }
+
+/* Chi preferisce meno movimento */
+@media (prefers-reduced-motion: reduce) {
+  .stampa { animation: none; }
+  .comando { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="lampada" aria-hidden="true"></div>
+<div class="retino" aria-hidden="true"></div>
+
+<nav class="comandi" aria-label="Comandi">
+  <button type="button" class="comando" id="cmd-testo" aria-label="Testo più grande" aria-pressed="false" data-nome="Testo più grande">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <!-- due caratteri di piombo, uno grande e uno piccolo -->
+      <rect class="piombo" x="5" y="12" width="22" height="30" rx="1.5"/>
+      <path class="occhio" d="M10 35 L16 17 L22 35 M12.3 29 H19.7"/>
+      <rect class="piombo" x="30" y="24" width="13" height="18" rx="1.2"/>
+      <path class="occhio" d="M33 38 L36.5 28 L40 38 M34.3 34.6 H38.7"/>
+      <path class="tacca" d="M5 38.5 H27 M30 39.5 H43"/>
+    </svg>
+  </button>
+  <button type="button" class="comando" id="cmd-info" aria-label="Informazioni" data-nome="Informazioni" aria-haspopup="dialog">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <!-- cartellino con lo spago -->
+      <path class="spago" d="M6 6 C12 10, 14 14, 17 17"/>
+      <path class="cartellino" d="M17 13 L37 13 L43 24 L37 35 L17 35 Z" transform="rotate(35 30 24)"/>
+      <circle class="foro" cx="21.5" cy="17.5" r="2.2"/>
+      <path class="righe" d="M26 26 L33 31 M24 30 L30 34.5" />
+    </svg>
+  </button>
+</nav>
+<div class="etichetta" id="etichetta" role="tooltip" hidden></div>
+
+<main class="banco">
+  <svg class="filo" viewBox="0 0 900 260" aria-hidden="true" focusable="false">
+    <defs>
+      <pattern id="puntini" width="7" height="7" patternUnits="userSpaceOnUse">
+        <circle cx="3.5" cy="3.5" r="1.1" fill="#3a2f26" opacity=".22"/>
+      </pattern>
+      <radialGradient id="velo" cx="50%" cy="45%" r="60%">
+        <stop offset="0" stop-color="#f3ead6"/>
+        <stop offset="1" stop-color="#d9ccb0"/>
+      </radialGradient>
+    </defs>
+    <path class="corda" d="M0 36 Q450 92 900 36"/>
+    <g class="stampa s1" style="transform-origin:190px 62px">
+      <rect x="128" y="60" width="124" height="158" fill="url(#velo)"/>
+      <rect x="128" y="60" width="124" height="158" fill="url(#puntini)"/>
+      <rect x="140" y="72" width="100" height="112" class="riquadro"/>
+      <g class="molletta"><rect x="183" y="44" width="7" height="30" rx="2"/><rect x="191" y="44" width="7" height="30" rx="2"/><rect x="181" y="56" width="19" height="4" class="molla"/></g>
+    </g>
+    <g class="stampa s2" style="transform-origin:452px 76px">
+      <rect x="378" y="74" width="148" height="114" fill="url(#velo)"/>
+      <rect x="378" y="74" width="148" height="114" fill="url(#puntini)"/>
+      <rect x="390" y="86" width="124" height="74" class="riquadro"/>
+      <g class="molletta"><rect x="444" y="58" width="7" height="30" rx="2"/><rect x="452" y="58" width="7" height="30" rx="2"/><rect x="442" y="70" width="19" height="4" class="molla"/></g>
+    </g>
+    <g class="stampa s3" style="transform-origin:712px 62px">
+      <rect x="655" y="60" width="114" height="114" fill="url(#velo)"/>
+      <rect x="655" y="60" width="114" height="114" fill="url(#puntini)"/>
+      <rect x="667" y="72" width="90" height="90" class="riquadro"/>
+      <g class="molletta"><rect x="705" y="44" width="7" height="30" rx="2"/><rect x="713" y="44" width="7" height="30" rx="2"/><rect x="703" y="56" width="19" height="4" class="molla"/></g>
+    </g>
+  </svg>
+
+  <div class="testata">
+    <p class="occhiello">Camera oscura</p>
+    <h1>Menabò</h1>
+    <p class="invito">Il banco è pronto.<br>Presto qui potrai aprire una cartella e guardare le tue immagini.</p>
+  </div>
+</main>
+
+<dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
+  <h2 id="scheda-titolo">Menabò</h2>
+  <p class="versione">Versione 0.1.0</p>
+  <p>Le tue immagini restano sul tuo computer. Menabò non invia nulla a nessuno, e dopo la prima apertura funziona anche senza internet.</p>
+  <h3>Caratteri</h3>
+  <ul class="crediti">
+    <li>Bodoni Moda, per i titoli. <a href="caratteri/licenze/bodoni-moda.txt" target="_blank" rel="noopener">Licenza</a></li>
+    <li>Oswald, per i comandi. <a href="caratteri/licenze/oswald.txt" target="_blank" rel="noopener">Licenza</a></li>
+    <li>Libre Franklin, per i testi. <a href="caratteri/licenze/libre-franklin.txt" target="_blank" rel="noopener">Licenza</a></li>
+  </ul>
+  <p class="nota">Tutti e tre sono distribuiti con la SIL Open Font License 1.1.</p>
+  <form method="dialog"><button class="chiudi" value="chiudi">Chiudi</button></form>
+</dialog>
+
+<script>
+(() => {
+'use strict';
+// ---- 10-testo.js
+// Testo più grande: un clic ingrandisce tutte le scritte, e la scelta resta.
+const CHIAVE_TESTO = 'menabo.testoGrande';
+
+function leggiTestoGrande() {
+  try { return localStorage.getItem(CHIAVE_TESTO) === 'si'; } catch { return false; }
+}
+
+function impostaTestoGrande(attivo) {
+  document.documentElement.classList.toggle('testo-grande', attivo);
+  const pulsante = document.getElementById('cmd-testo');
+  pulsante.setAttribute('aria-pressed', String(attivo));
+  const nome = attivo ? 'Testo normale' : 'Testo più grande';
+  pulsante.setAttribute('aria-label', nome);
+  pulsante.dataset.nome = nome;
+  try { localStorage.setItem(CHIAVE_TESTO, attivo ? 'si' : 'no'); } catch { /* spazio non disponibile: vale per questa volta */ }
+}
+
+impostaTestoGrande(leggiTestoGrande());
+document.getElementById('cmd-testo').addEventListener('click', (e) => {
+  impostaTestoGrande(!document.documentElement.classList.contains('testo-grande'));
+  aggiornaEtichetta(e.currentTarget);
+});
+
+// ---- 20-etichette.js
+// Il nome di ogni comando compare al passaggio del mouse e quando ci si arriva con la tastiera.
+const etichetta = document.getElementById('etichetta');
+let comandoMostrato = null;
+
+function mostraEtichetta(comando) {
+  comandoMostrato = comando;
+  etichetta.textContent = comando.dataset.nome;
+  etichetta.hidden = false;
+  const r = comando.getBoundingClientRect();
+  const e = etichetta.getBoundingClientRect();
+  const margine = 8;
+  let x = r.left + r.width / 2 - e.width / 2;
+  x = Math.max(margine, Math.min(x, window.innerWidth - e.width - margine));
+  etichetta.style.left = x + 'px';
+  etichetta.style.top = (r.bottom + margine) + 'px';
+}
+
+function nascondiEtichetta() {
+  comandoMostrato = null;
+  etichetta.hidden = true;
+}
+
+function aggiornaEtichetta(comando) {
+  if (comandoMostrato === comando) mostraEtichetta(comando);
+}
+
+for (const comando of document.querySelectorAll('.comando')) {
+  comando.addEventListener('pointerenter', () => mostraEtichetta(comando));
+  comando.addEventListener('pointerleave', nascondiEtichetta);
+  comando.addEventListener('focus', () => { if (comando.matches(':focus-visible')) mostraEtichetta(comando); });
+  comando.addEventListener('blur', nascondiEtichetta);
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') nascondiEtichetta(); });
+
+// ---- 30-informazioni.js
+// La scheda delle informazioni: versione, privacy, licenze dei caratteri.
+const schedaInfo = document.getElementById('scheda-info');
+document.getElementById('cmd-info').addEventListener('click', () => {
+  nascondiEtichetta();
+  schedaInfo.showModal();
+});
+
+// ---- 90-avvio.js
+// Dopo la prima apertura l'app funziona anche senza internet.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* senza service worker l'app funziona lo stesso, solo non offline */ });
+  });
+}
+
+})();
+</script>
+</body>
+</html>
