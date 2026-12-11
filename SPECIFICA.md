@@ -23,6 +23,7 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **Dove nasce la copia** (decisione D4, presa l'11 dicembre 2026): in una sottocartella «Menabò» dentro la cartella della foto, creata al primo salvataggio. Menabò propone un nome pronto, per esempio `copertina menabò.jpg`, e prima di salvare lo si può cambiare. Se il nome c'è già, non si sovrascrive mai: si aggiunge un numero.
 - **Qualità di JPG e WebP** (decisione D7, presa l'11 dicembre 2026): tre scelte, «Leggera», «Buona» e «Massima», con «Buona» già scelta. Accanto, il peso previsto del file.
 - **Annullare un salvataggio** (decisione D5, presa l'11 dicembre 2026): subito dopo il salvataggio il messaggio offre «Annulla», che toglie la copia appena creata, dopo una conferma. Vale solo per le copie fatte in quella sessione: un file che Menabò non ha creato non si cancella mai.
+- **Metadati nella copia** (decisione D3, presa l'11 dicembre 2026): la copia non porta nessun metadato, né data di scatto, né fotocamera, né posizione, né altro. La massima riservatezza possibile. L'originale non cambia. L'app lo dice una volta, in parole semplici.
 - **Caratteri** (decisione D8, presa l'11 dicembre 2026): Bodoni Moda per i titoli, Oswald per i comandi, Libre Franklin per le frasi. Tutti con licenza SIL Open Font License 1.1 e inclusi nell'app.
 
 ## 3. Principi
@@ -170,7 +171,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D2. HEIC su Chrome ed Edge.** Decisa l'11 dicembre 2026: nessun lettore aggiunto. HEIC lo usa soprattutto l'iPhone, e per fumetti, disegni, grafica, blog e copertine conta poco. Le foto HEIC si aprono dove il browser sa farlo da solo, cioè su Safari; altrove compare una scheda che lo dice. La tappa 4 è tolta dal piano. Ora è tra le scelte fatte.
 
-**D3. Metadati nella copia.** Opzione A: la copia non porta metadati (data di scatto, fotocamera, posizione). Opzione B: si conservano, tranne la posizione. *Raccomando A*: è più semplice e protegge la posizione, utile per immagini da pubblicare. L'app lo dice una volta, in parole semplici.
+**D3. Metadati nella copia.** Decisa l'11 dicembre 2026: la copia non porta nessun metadato (data di scatto, fotocamera, posizione, programmi usati, commenti, profili nascosti). Si vuole la massima riservatezza possibile. Le prove controllano che nelle copie non resti nulla di tutto questo. L'originale non cambia. L'app lo dice una volta, in parole semplici.
 
 **D4. Dove nasce la copia e come si chiama.** Decisa l'11 dicembre 2026: le copie nascono in una sottocartella «Menabò» dentro la cartella della foto. Il nome è pronto, per esempio `copertina menabò.jpg`, ma prima di salvare si può cambiare. Se un file con quel nome esiste già, si aggiunge un numero: `copertina menabò 2.jpg`.
 
