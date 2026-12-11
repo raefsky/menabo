@@ -47,7 +47,7 @@ function prendiLavoratore() {
       const { id, generazione, blob } = e.data;
       if (generazione !== filoStato.generazione) return;
       filoStato.inLavoro.delete(id);
-      conserva(id, blob || 'errore');
+      conserva(id, blob || (formatoDi(stato.voci[id]?.nome || '') === 'HEIC' ? 'heic' : 'errore'));
       aggiornaAppesa(id);
       pompa();
     };
@@ -175,7 +175,6 @@ function pompa() {
   for (const indice of mancanti) {
     if (filoStato.inLavoro.size >= IN_PARALLELO) break;
     const voce = stato.voci[indice];
-    if (formatoDi(voce.nome) === 'HEIC') { conserva(indice, 'heic'); aggiornaAppesa(indice); continue; }
     if (!lav) { conserva(indice, 'errore'); aggiornaAppesa(indice); continue; }
     filoStato.inLavoro.add(indice);
     const generazione = filoStato.generazione;
