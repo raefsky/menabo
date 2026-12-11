@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="luce" cx="78%" cy="12%" r="75%">
+      <stop offset="0" stop-color="#d23a2c" stop-opacity=".75"/>
+      <stop offset=".55" stop-color="#7a1d15" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#141111" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="retino" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="2.4" fill="#efe6d2" opacity=".10"/>
+    </pattern>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#141111"/>
+  <rect width="512" height="512" rx="96" fill="url(#luce)"/>
+  <rect width="512" height="512" rx="96" fill="url(#retino)"/>
+  <!-- il filo e una stampa appesa -->
+  <path d="M40 120 Q256 170 472 120" fill="none" stroke="#8a6a4a" stroke-width="8"/>
+  <g transform="rotate(-4 256 150)">
+    <rect x="128" y="140" width="256" height="300" fill="#efe6d2"/>
+    <rect x="148" y="160" width="216" height="216" fill="none" stroke="#3a2f26" stroke-opacity=".25" stroke-width="3"/>
+    <!-- una M fatta di linee, come un monogramma tipografico -->
+    <path d="M178 352 V184 L256 300 L334 184 V352" fill="none" stroke="#141111" stroke-width="26" stroke-linejoin="miter"/>
+    <path d="M160 352 H200 M312 352 H352" stroke="#141111" stroke-width="10"/>
+    <rect x="236" y="116" width="16" height="64" rx="5" fill="#a98458" stroke="#5d4630" stroke-width="3"/>
+    <rect x="256" y="116" width="16" height="64" rx="5" fill="#a98458" stroke="#5d4630" stroke-width="3"/>
+    <rect x="232" y="144" width="44" height="8" fill="#6f6a66"/>
+  </g>
+  <circle cx="420" cy="420" r="14" fill="#d23a2c"/>
+</svg>

@@ -18,6 +18,7 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **Formati:** JPG, PNG, WebP, GIF, BMP in lettura e scrittura; HEIC solo in lettura. Niente TIFF e niente RAW.
 - **Mondo grafico:** la camera oscura di una redazione di rotocalchi anni '50 (vedi sezione 5).
 - **Nome:** Menabò.
+- **Caratteri** (decisione D8, presa l'11 dicembre 2026): Bodoni Moda per i titoli, Oswald per i comandi, Libre Franklin per le frasi. Tutti con licenza SIL Open Font License 1.1 e inclusi nell'app.
 
 ## 3. Principi
 
@@ -121,7 +122,7 @@ La camera oscura di una redazione di rotocalchi anni '50. È buio, una lampada r
   - testo più grande: una lettera di piombo grande e una piccola;
   - buste: una busta d'archivio con lo spago;
   - collage: forbici e barattolo di colla.
-- **Caratteri d'epoca.** Per i titoli un carattere con contrasti forti tra pieni e filetti, come nelle testate dei rotocalchi. Per i nomi dei comandi un bastoncino stretto, come le didascalie. Tutti con licenza libera e inclusi nell'app, senza scaricarli da internet (vedi decisione D8).
+- **Caratteri d'epoca.** Per i titoli un carattere con contrasti forti tra pieni e filetti, come nelle testate dei rotocalchi. Per i nomi dei comandi un bastoncino stretto, come le didascalie. Tutti con licenza libera e inclusi nell'app, senza scaricarli da internet. La scelta è Bodoni Moda, Oswald e Libre Franklin (vedi le scelte fatte).
 - **Il retino.** I puntini del retino tipografico compaiono come trama leggera: nelle ombre dei pannelli, nei passaggi da una vista all'altra, nell'attesa mentre un'immagine si carica.
 - **Movimento.** Poco e morbido: le stampe che oscillano appena quando le sfiori, la luce rossa che si accende quando un comando si attiva. Chi preferisce meno movimento lo indica nel sistema, e l'app lo rispetta.
 - **Leggibilità.** Il contrasto tra scritte e fondo resta alto. Il rosso non porta mai da solo un'informazione importante.
@@ -173,7 +174,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D7. Qualità di JPG e WebP.** Proposta: tre scelte, "Leggera", "Buona", "Massima", con "Buona" già scelta. Accanto, il peso previsto del file. *Raccomando* questa soluzione al posto di un cursore con i numeri.
 
-**D8. Caratteri.** Proposta: un carattere didone con licenza libera per i titoli (per esempio Bodoni Moda o Playfair Display) e un bastoncino stretto per i comandi (per esempio Oswald o Bebas Neue), tutti con licenza SIL OFL e inclusi nell'app. *Raccomando* di scegliere guardando un piccolo prototipo con due o tre abbinamenti, nella prima tappa.
+**D8. Caratteri.** Decisa l'11 dicembre 2026, dopo il confronto in `prototipi/caratteri.html`: abbinamento A, cioè Bodoni Moda, Oswald e Libre Franklin. Ora è tra le scelte fatte.
 
 **D9. Bordi dopo il raddrizzamento.** Opzione A: l'immagine si taglia da sola per togliere gli angoli vuoti. Opzione B: gli angoli si riempiono con un colore. *Raccomando A* come comportamento normale, con un'avvertenza che la foto diventa un po' più piccola.
 
@@ -190,7 +191,7 @@ Ogni tappa è piccola, ha un suo ramo e una sua pull request. A fine tappa si di
 | Tappa | Cosa si fa | Cosa si verifica |
 |---|---|---|
 | 0. Specifica | Questo documento e le regole per Claude. | Che la specifica descriva l'app voluta. Le decisioni aperte vengono discusse. |
-| 1. Il banco | Pagina vuota con il mondo grafico di base: fondo, luce rossa, caratteri, retino, comando "testo più grande". Installabile e senza rete. Prima prova automatica. | Si apre da GitHub Pages; si installa su Chrome ed Edge; funziona senza rete; il testo si ingrandisce e resta grande alla riapertura. Prototipo dei caratteri per D8. |
+| 1. Il banco | Pagina vuota con il mondo grafico di base: fondo, luce rossa, caratteri, retino, comando "testo più grande". Installabile e senza rete. Prima prova automatica. | Si apre da GitHub Pages; si installa su Chrome ed Edge; funziona senza rete; il testo si ingrandisce e resta grande alla riapertura. Prototipo dei caratteri per D8 (decisa: abbinamento A). |
 | 2. La prima foto | Aprire una cartella, vedere la prima foto grande, frecce, Inizio e Fine. JPG, PNG, WebP, GIF, BMP. | Cartella di prova con tutti i formati, nomi con accenti e spazi, ordine naturale, file rovinato, file non immagine, cartella vuota, foto con orientamento da fotocamera, GIF animata. |
 | 3. Il filo | Miniature sul filo con le mollette, il cartellino delle informazioni, ingrandire, adattare, schermo intero. | Cartella con mille immagini: l'app resta fluida e la memoria non esplode. Il cartellino compare e sparisce. Tastiera completa. |
 | 4. HEIC | Lettura HEIC su Chrome ed Edge (se D2 è A). | File HEIC di prova, anche verticali; il decodificatore si carica solo quando serve; licenza inclusa. |
