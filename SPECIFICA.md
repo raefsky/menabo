@@ -1,0 +1,205 @@
+# Menabò: specifica
+
+Versione di lavoro, dicembre 2026. Questo documento descrive cosa sarà Menabò prima di scriverne il codice. Cambia solo con decisioni prese insieme.
+
+## 1. Cos'è
+
+Menabò è un visualizzatore di immagini da usare nel browser e da installare come un'app. Apri una cartella e vedi subito la prima foto, grande. Passi alle altre con le frecce. Quando serve, la sistemi: la ruoti, la raddrizzi, la salvi in un altro formato. L'originale resta com'era, sempre.
+
+Il nome viene dal menabò delle redazioni: il foglio su cui l'impaginatore disponeva foto e titoli prima della stampa. L'aspetto è quello della camera oscura di un rotocalco degli anni '50.
+
+Menabò è fatto per una persona che usa le immagini per fumetti e disegni, grafica, blog, copertine di podcast e di musica. Non vuole essere un programma di fotoritocco, né competere con le app famose.
+
+## 2. Scelte fatte
+
+- **App web installabile**, pubblicata su GitHub Pages. Si apre da un indirizzo e si può installare sul computer come un'app. Funziona anche senza internet.
+- **Le immagini non lasciano mai il computer.** Nessun server, nessun account, nessun invio di dati.
+- **Browser:** Chrome ed Edge sono i principali, perché permettono di aprire cartelle intere e di salvare accanto all'originale. Safari funziona in modo ridotto. Sistemi: Mac e Windows.
+- **Formati:** JPG, PNG, WebP, GIF, BMP in lettura e scrittura; HEIC solo in lettura. Niente TIFF e niente RAW.
+- **Mondo grafico:** la camera oscura di una redazione di rotocalchi anni '50 (vedi sezione 5).
+- **Nome:** Menabò.
+
+## 3. Principi
+
+Questi principi vengono dal modo di lavorare di chi userà l'app. Ogni scelta futura si misura su di loro.
+
+1. **Subito la foto.** Apri una cartella e la prima immagine compare grande, senza altri passaggi. Le frecce portano alla successiva e alla precedente.
+2. **Mentre guardi, solo la foto.** Nessun pannello fisso intorno. Le informazioni sul file compaiono discrete quando passi il mouse, e spariscono quando lo togli.
+3. **L'originale non si tocca.** Ogni modifica si salva come file nuovo. Nessun salvataggio può cancellare o sovrascrivere qualcosa.
+4. **Sapere sempre dov'è il file.** Dopo ogni salvataggio, un messaggio chiaro dice il nome del file nuovo e la cartella in cui si trova.
+5. **Si può sempre tornare indietro.** Ogni modifica si annulla. Prima delle azioni importanti, una conferma in parole semplici.
+6. **Una foto alla volta, con il prima e il dopo.** Quando sistemi un'immagine, vedi l'originale e il risultato affiancati.
+7. **Pochi comandi, tutti icone.** Icone belle da guardare, disegnate come attrezzi del mestiere. Al passaggio del mouse compare il nome, in parole semplici. Niente file di pulsanti, niente parole tecniche.
+8. **Si impara provando.** Nessun manuale necessario. Quello che si può fare si vede; quello che non si può fare non c'è, oppure dice perché.
+9. **Testo più grande con un clic.** Un comando sempre a portata ingrandisce tutte le scritte dell'app.
+10. **Caldo, non freddo.** L'app deve avere carattere. Il buio della camera oscura è accogliente, non tetro.
+11. **La foto si vede per quello che è.** Il mondo grafico non deve alterare i colori dell'immagine: intorno alla foto i toni sono neutri, la luce rossa resta ai bordi e nei comandi.
+
+## 4. Le parti dell'app
+
+L'app ha quattro parti, costruite in quest'ordine: Guardare, Sistemare, Ritrovare e, come tappa a sé, Collage.
+
+### 4.1 Guardare
+
+- **Aprire.** Un solo comando apre una cartella. Le immagini compaiono in ordine di nome, con i numeri in ordine naturale (foto 2 prima di foto 10). I file che non sono immagini vengono ignorati senza avvisi.
+- **La foto grande.** Occupa tutto lo spazio, adattata alla finestra. Si può ingrandire e spostare; un comando la riporta adattata.
+- **Le frecce.** Destra e sinistra passano da una foto all'altra. Inizio e Fine portano alla prima e all'ultima. Esc esce dallo schermo intero.
+- **Il filo.** In basso, quando avvicini il mouse, compare un filo teso con le miniature appese con le mollette, come stampe ad asciugare. Si scorre e si clicca. Quando togli il mouse, il filo si ritira.
+- **Il cartellino.** Al passaggio del mouse sulla foto compare un cartellino con nome, formato, misure in pixel, peso del file e data. Niente di più, salvo richiesta.
+- **Schermo intero.** Un comando mostra solo la foto, su fondo scuro neutro.
+- **GIF animate.** Si guardano in movimento.
+- **File che non si aprono.** Se un'immagine è rovinata o in un formato non previsto, al suo posto compare una scheda che lo dice con una frase semplice. La navigazione continua.
+
+### 4.2 Sistemare
+
+Una foto alla volta. Le modifiche previste sono quelle che servono davvero:
+
+- **Ruotare** di un quarto di giro, a destra o a sinistra, e capovolgere.
+- **Raddrizzare** di pochi gradi, per un orizzonte storto o un foglio scansionato di sbieco. Una griglia sottile aiuta a vedere le linee dritte. I bordi vuoti che si creano ruotando vengono tagliati via (vedi decisione D9).
+- **Cambiare formato**, per esempio da PNG a JPG o da HEIC a WebP. Per JPG e WebP si sceglie la qualità con tre parole semplici al posto dei numeri (vedi decisione D7).
+- **Prima e dopo.** Mentre sistemi, l'originale e il risultato stanno affiancati.
+- **Annullare e ripetere**, passo per passo, finché non chiudi la foto.
+- **Salvare una copia.** Il file nuovo nasce accanto all'originale, con un nome che lo distingue e non coincide mai con un file esistente (vedi decisione D4). Poi un messaggio dice nome e cartella.
+
+Cosa succede quando qualcosa va storto nel salvataggio:
+
+- se manca il permesso di scrivere nella cartella, l'app lo chiede in parole semplici e, se non arriva, propone di scegliere un'altra cartella;
+- se il disco è pieno o la scrittura si interrompe, non resta nessun file a metà, e un messaggio lo dice;
+- se la cartella non esiste più, l'app lo dice e propone di scegliere dove salvare;
+- in ogni caso l'originale resta intatto, e le modifiche fatte non si perdono finché la foto è aperta.
+
+### 4.3 Ritrovare
+
+Chi userà Menabò ritrova le immagini per cartelle e per progetto, ma fa fatica. La proposta è un aiuto in tre pezzi, che non sposta né copia mai i file:
+
+- **Cartelle recenti.** Le ultime cartelle aperte restano su uno schedario, pronte da riaprire con un clic.
+- **Buste.** Una busta è un progetto: per esempio "Copertina episodio 12" o "Fumetto, capitolo 3". Ci metti dentro immagini prese da cartelle diverse. La busta ricorda dove stanno; i file restano al loro posto. Aprire una busta è come aprire una cartella.
+- **Cerca per nome.** Scrivi una parte del nome e trovi le immagini nelle cartelle recenti e nelle buste.
+
+Buste e cartelle recenti si conservano solo nel browser di quel computer. Le immagini che hai modificato con Menabò possono finire da sole nella busta da cui le avevi aperte. Le scelte sono nella decisione D6.
+
+### 4.4 Collage (tappa a sé, dopo le altre)
+
+Il desiderio forte: comporre un collage da una serie di immagini, come un impaginatore sul suo menabò.
+
+- Si scelgono le immagini dal filo o da una busta.
+- Si parte da una griglia pronta (due, tre, quattro, sei riquadri) o si dispongono le foto a mano.
+- Si regolano spazio tra le foto, colore del fondo e misura finale, con misure pronte per gli usi più comuni (quadrata per le copertine, orizzontale per il blog).
+- Il collage si salva come immagine nuova, con le stesse regole di sicurezza del salvataggio.
+
+Il collage avrà una specifica più dettagliata quando ci arriveremo.
+
+### 4.5 Comandi sempre presenti
+
+Pochi e piccoli, nell'angolo, visibili quando si avvicina il mouse:
+
+- aprire una cartella;
+- testo più grande;
+- schermo intero;
+- informazioni sull'app e licenze.
+
+### 4.6 Tastiera
+
+Frecce per scorrere, Inizio e Fine, Esc per uscire, più e meno per ingrandire, zero per adattare. Ctrl o Cmd con Z per annullare. Le scorciatoie compaiono nel nome dei comandi al passaggio del mouse.
+
+## 5. Mondo grafico
+
+La camera oscura di una redazione di rotocalchi anni '50. È buio, una lampada rossa illumina il banco, le stampe asciugano appese a un filo.
+
+- **Colori.** Nero fumo e grigio antracite per il fondo. Rosso della lampada di sicurezza per gli accenti e per ciò che è attivo. Avorio della carta fotografica per le scritte. Un tocco di seppia e di ottone per le cornici e gli attrezzi.
+- **La foto al centro, neutra.** Intorno all'immagine il fondo è grigio scuro neutro, senza riflessi rossi, perché i colori si giudichino bene (principio 11).
+- **Il filo con le mollette.** Le miniature pendono da un filo, leggermente storte, con una molletta di legno. Quella aperta è sotto la luce rossa.
+- **Icone come attrezzi.** Ogni comando è un attrezzo del mestiere, disegnato apposta. Alcune idee:
+  - aprire una cartella: il cassetto dello schedario;
+  - ingrandire: il contafili, la lente dei tipografi;
+  - ruotare: una squadra che gira;
+  - raddrizzare: la livella;
+  - cambiare formato: la taglierina da tavolo;
+  - salvare una copia: un timbro "Si stampi";
+  - annullare: la gomma;
+  - prima e dopo: il provino a contatto;
+  - testo più grande: una lettera di piombo grande e una piccola;
+  - buste: una busta d'archivio con lo spago;
+  - collage: forbici e barattolo di colla.
+- **Caratteri d'epoca.** Per i titoli un carattere con contrasti forti tra pieni e filetti, come nelle testate dei rotocalchi. Per i nomi dei comandi un bastoncino stretto, come le didascalie. Tutti con licenza libera e inclusi nell'app, senza scaricarli da internet (vedi decisione D8).
+- **Il retino.** I puntini del retino tipografico compaiono come trama leggera: nelle ombre dei pannelli, nei passaggi da una vista all'altra, nell'attesa mentre un'immagine si carica.
+- **Movimento.** Poco e morbido: le stampe che oscillano appena quando le sfiori, la luce rossa che si accende quando un comando si attiva. Chi preferisce meno movimento lo indica nel sistema, e l'app lo rispetta.
+- **Leggibilità.** Il contrasto tra scritte e fondo resta alto. Il rosso non porta mai da solo un'informazione importante.
+
+Tutto è disegnato da zero. Non si imitano riviste vere, né il loro nome né la loro grafica, né l'aspetto di altre app.
+
+## 6. Tecnologia
+
+Questa sezione è per chi sviluppa.
+
+- **Linguaggi.** HTML, CSS e JavaScript, senza framework. Nessun servizio esterno.
+- **Installabile e senza rete.** Manifesto dell'app e service worker: dopo la prima apertura tutto funziona offline.
+- **Cartelle e salvataggio su Chrome ed Edge.** Con la File System Access API: `showDirectoryPicker` per aprire, permesso di scrittura chiesto solo al primo salvataggio, `createWritable` per scrivere. La scrittura avviene su un file temporaneo e diventa definitiva solo alla chiusura: se si interrompe, non resta un file a metà. Prima di scrivere si controlla che il nome sia libero.
+- **Memoria delle cartelle e delle buste.** In IndexedDB, che può conservare i riferimenti alle cartelle. Al ritorno il browser chiede di nuovo il permesso con un clic.
+- **Modo ridotto (Safari, e Firefox se serve).** Si aprono file scelti dalla finestra di sistema, anche molti insieme. Il salvataggio diventa uno scaricamento con il nome proposto. Niente cartelle recenti, buste solo per la sessione. Il messaggio dopo il salvataggio dice che il file è nella cartella degli scaricamenti.
+- **Lettura delle immagini.** JPG, PNG, WebP, GIF e BMP li legge il browser. L'orientamento scritto dalle fotocamere viene rispettato. HEIC: Safari lo legge da solo; per Chrome ed Edge serve un decodificatore in WebAssembly, caricato solo quando si apre un file HEIC (vedi decisione D2).
+- **Scrittura delle immagini.** JPG, PNG e WebP con `canvas.toBlob` (su Safari la scrittura WebP va verificata). BMP con un piccolo codificatore scritto apposta. GIF con un codificatore che riduce i colori a 256 (vedi decisione D10).
+- **Miniature.** Create in un worker, una alla volta, solo per quelle visibili sul filo, e tenute in memoria finché la cartella resta aperta. Una cartella con mille immagini deve restare fluida.
+- **Organizzazione.** Sorgenti in `src/`, divisi per argomento. Un piccolo script in Node monta la versione pubblicata. Nessuna dipendenza da installare per montare.
+- **Prove.** Playwright con Chromium. Le prove aprono una cartella di immagini generate apposta, una per formato e una per ogni caso difficile (nome con accenti e spazi, file rovinato, file che non è un'immagine, immagine enorme, GIF animata, foto con orientamento da fotocamera). Per il salvataggio si usa lo spazio privato del browser (OPFS) al posto delle finestre di sistema, e si simulano gli errori: permesso negato, nome già esistente, scrittura interrotta, cartella sparita.
+- **Pubblicazione.** GitHub Pages dal ramo `main`.
+
+## 7. Cosa resta fuori
+
+- TIFF, RAW e la scrittura in HEIC.
+- Ritocco: luci, colori, filtri, pennelli, ritaglio libero, testo sulle immagini.
+- Modifiche a molte immagini insieme. Una foto alla volta.
+- Spostare, rinominare o cancellare i file originali.
+- Account, cloud, condivisione, sincronizzazione tra computer.
+- Telefoni e tablet come uso previsto. L'app si apre anche lì, ma non è pensata per loro.
+- Firefox come browser principale: funziona in modo ridotto, come Safari.
+- Lettura e modifica dei metadati (vedi decisione D3).
+
+## 8. Decisioni aperte
+
+Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché non arriva il via libera.
+
+**D1. Licenza.** Proposta: PolyForm Noncommercial 1.0.0, con il nome "Menabò" e il logo riservati all'autore: chi modifica l'app e la ridistribuisce deve usare un altro nome e un altro logo. *Raccomando* questa scelta, con una nota chiara nel README e nella finestra delle informazioni. Da verificare: che le librerie incluse (per esempio il decodificatore HEIC) abbiano licenze compatibili, e che il loro testo sia nell'app.
+
+**D2. HEIC su Chrome ed Edge.** Opzione A: un decodificatore in WebAssembly basato su libheif, caricato solo quando serve. Opzione B: HEIC solo su Safari, che lo legge da solo. *Raccomando A*, perché i file HEIC arrivano spesso dai telefoni e devono aprirsi dove si lavora davvero. La libreria va scelta controllando licenza, peso e aggiornamenti.
+
+**D3. Metadati nella copia.** Opzione A: la copia non porta metadati (data di scatto, fotocamera, posizione). Opzione B: si conservano, tranne la posizione. *Raccomando A*: è più semplice e protegge la posizione, utile per immagini da pubblicare. L'app lo dice una volta, in parole semplici.
+
+**D4. Dove nasce la copia e come si chiama.** Proposta: nella stessa cartella dell'originale, con il nome dell'originale seguito da un segno chiaro e, se serve, da un numero. Per esempio `copertina.png` diventa `copertina menabò.jpg`, poi `copertina menabò 2.jpg`. Un comando "Salva altrove" permette di scegliere un'altra cartella. *Raccomando* questa soluzione: il file sta accanto all'originale e si ritrova subito. In alternativa, una sottocartella `Menabò` dentro ogni cartella.
+
+**D5. Annullare un salvataggio.** Proposta: subito dopo il salvataggio il messaggio offre "Annulla", che toglie la copia appena creata, dopo una conferma. Vale solo per le copie fatte in quella sessione: un file che Menabò non ha creato non si cancella mai. *Raccomando* di farlo, perché toglie la paura di aver sbagliato.
+
+**D6. Aiuto a ritrovare.** Proposta: cartelle recenti e buste nella tappa Ritrovare, ricerca per nome nella stessa tappa o subito dopo. *Raccomando* di partire da cartelle recenti e buste, e di aggiungere la ricerca solo se servono davvero. Da decidere anche se una copia salvata entra da sola nella busta da cui proveniva l'originale: *raccomando* di sì.
+
+**D7. Qualità di JPG e WebP.** Proposta: tre scelte, "Leggera", "Buona", "Massima", con "Buona" già scelta. Accanto, il peso previsto del file. *Raccomando* questa soluzione al posto di un cursore con i numeri.
+
+**D8. Caratteri.** Proposta: un carattere didone con licenza libera per i titoli (per esempio Bodoni Moda o Playfair Display) e un bastoncino stretto per i comandi (per esempio Oswald o Bebas Neue), tutti con licenza SIL OFL e inclusi nell'app. *Raccomando* di scegliere guardando un piccolo prototipo con due o tre abbinamenti, nella prima tappa.
+
+**D9. Bordi dopo il raddrizzamento.** Opzione A: l'immagine si taglia da sola per togliere gli angoli vuoti. Opzione B: gli angoli si riempiono con un colore. *Raccomando A* come comportamento normale, con un'avvertenza che la foto diventa un po' più piccola.
+
+**D10. Salvare in GIF.** Il GIF ha al massimo 256 colori. Proposta: si può salvare in GIF solo un'immagine ferma, con un avviso che i colori possono cambiare. Le GIF animate si guardano ma non si modificano. *Raccomando* questa soluzione per la prima versione.
+
+**D11. Conferme.** Proposta: si chiede conferma prima di chiudere una foto con modifiche non salvate, prima di togliere una copia appena salvata (D5) e prima di svuotare o eliminare una busta. Salvare una copia non chiede conferma, perché non distrugge nulla, ma mostra sempre il messaggio finale. *Raccomando* questo elenco: poche conferme, solo dove si può perdere qualcosa.
+
+**D12. Ordine delle immagini.** Proposta: per nome, con i numeri in ordine naturale. Un comando sul filo permette di ordinarle per data. *Raccomando* di aggiungere l'ordine per data solo se serve.
+
+## 9. Piano a tappe
+
+Ogni tappa è piccola, ha un suo ramo e una sua pull request. A fine tappa si dice cosa è stato verificato e cosa no, e si aspetta il via libera.
+
+| Tappa | Cosa si fa | Cosa si verifica |
+|---|---|---|
+| 0. Specifica | Questo documento e le regole per Claude. | Che la specifica descriva l'app voluta. Le decisioni aperte vengono discusse. |
+| 1. Il banco | Pagina vuota con il mondo grafico di base: fondo, luce rossa, caratteri, retino, comando "testo più grande". Installabile e senza rete. Prima prova automatica. | Si apre da GitHub Pages; si installa su Chrome ed Edge; funziona senza rete; il testo si ingrandisce e resta grande alla riapertura. Prototipo dei caratteri per D8. |
+| 2. La prima foto | Aprire una cartella, vedere la prima foto grande, frecce, Inizio e Fine. JPG, PNG, WebP, GIF, BMP. | Cartella di prova con tutti i formati, nomi con accenti e spazi, ordine naturale, file rovinato, file non immagine, cartella vuota, foto con orientamento da fotocamera, GIF animata. |
+| 3. Il filo | Miniature sul filo con le mollette, il cartellino delle informazioni, ingrandire, adattare, schermo intero. | Cartella con mille immagini: l'app resta fluida e la memoria non esplode. Il cartellino compare e sparisce. Tastiera completa. |
+| 4. HEIC | Lettura HEIC su Chrome ed Edge (se D2 è A). | File HEIC di prova, anche verticali; il decodificatore si carica solo quando serve; licenza inclusa. |
+| 5. Safari | Modo ridotto per Safari (e Firefox). | Aprire più file, scorrere, messaggi giusti dove una funzione manca. Prova a mano su Safari, perché le prove automatiche usano Chromium. |
+| 6. Ruotare | Rotazione di un quarto di giro, capovolgere, prima e dopo affiancati, annullare e ripetere. | Il risultato è corretto in tutte le combinazioni; annulla riporta esattamente all'inizio; l'originale non cambia. |
+| 7. Raddrizzare | Raddrizzamento di pochi gradi con griglia e taglio dei bordi (D9). | Misure del risultato corrette; nessun angolo vuoto; prima e dopo coerenti. |
+| 8. Salvare | Cambio di formato, qualità (D7), salvataggio della copia (D4), messaggio con nome e cartella, annulla del salvataggio (D5), conferme (D11). | Tutti i formati in scrittura. Errori provati uno per uno: permesso negato, nome già esistente, scrittura interrotta, cartella sparita, disco pieno simulato. In ogni caso: originale intatto, nessun file a metà, messaggio chiaro. |
+| 9. Ritrovare | Cartelle recenti, buste, ricerca per nome (D6). | Le buste sopravvivono alla chiusura del browser; un file spostato o cancellato fuori da Menabò viene segnalato, senza errori; nessun file viene mai toccato. |
+| 10. Rifinitura | Icone definitive, movimento, accessibilità, finestra delle informazioni e licenze, README. | Prova completa del percorso: aprire, guardare, sistemare, salvare, ritrovare. Contrasto delle scritte. Movimento ridotto rispettato. |
+| 11. Collage | Specifica dettagliata del collage, poi costruzione a piccole tappe. | Da definire nella sua specifica. |
+
+Ogni tappa, prima di chiudersi, fa passare anche tutte le prove delle tappe precedenti.
