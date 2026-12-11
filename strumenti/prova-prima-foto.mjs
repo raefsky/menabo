@@ -197,7 +197,7 @@ await pagina.click('#cmd-precedente');
 await attendiNome('orientata.jpg');
 controlla((await visto()).nome === 'orientata.jpg', 'la manina sinistra porta alla foto precedente');
 await pagina.hover('#cmd-successiva');
-controlla(await pagina.locator('#etichetta').textContent() === 'Foto successiva', 'la manina destra si chiama "Foto successiva"');
+controlla(await pagina.locator('#etichetta').textContent() === 'Foto successiva→', 'la manina destra si chiama "Foto successiva", con il tasto freccia accanto');
 await pagina.click('#cmd-successiva');
 await attendiNome('ritratto.HEIC');
 controlla((await visto()).titolo === 'ritratto.HEIC · Menabò', 'la manina destra porta alla foto successiva');
@@ -215,7 +215,8 @@ controlla(await pagina.evaluate(() => getComputedStyle(document.querySelector('.
 for (let i = 0; i < 8; i++) await pagina.keyboard.press('ArrowLeft');
 for (let i = 0; i < 8; i++) await pagina.keyboard.press('ArrowRight');
 await pagina.waitForTimeout(500);
-const vivi = await pagina.evaluate(() => window.__indirizziVivi);
+// Dal conto si tolgono le miniature appese al filo e il lavoratore che le prepara
+const vivi = await pagina.evaluate(() => window.__indirizziVivi - document.querySelectorAll('.miniatura img').length - 1);
 controlla(vivi <= 3, 'in memoria restano al massimo tre foto pronte', `${vivi}`);
 
 // 10. Aprire un'altra cartella dal cassetto nell'angolo

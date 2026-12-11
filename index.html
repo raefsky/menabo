@@ -197,15 +197,20 @@ body.guardando .lampada, body.guardando .retino { opacity: 0; }
   position: fixed; inset: 0;
   background: var(--neutro);
   display: grid; place-items: center;
+  overflow: hidden;
 }
 .visore[hidden] { display: none; }
 .foto {
+  position: absolute; left: 0; top: 0;
+  max-width: none; max-height: none;
   object-fit: contain;
   image-orientation: from-image;
   box-shadow: 0 .5rem 2rem rgba(0, 0, 0, .5);
   user-select: none; -webkit-user-drag: none;
 }
 .foto[hidden] { display: none; }
+.foto.ingrandita { cursor: grab; }
+.foto.ingrandita.trascino { cursor: grabbing; }
 /* La scheda al posto di un'immagine che non si apre */
 .cartolina {
   max-width: 26rem; padding: 1.5rem 1.75rem;
@@ -242,10 +247,114 @@ body.quieto { cursor: none; }
 
 .solo-lettori { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* I comandi che servono solo mentre guardi */
+body:not(.guardando) .solo-guardando { display: none; }
+.comando .lente { fill: rgba(239, 230, 210, .1); }
+.comando .riflesso { stroke-width: 1.2; }
+.comando .gambe, .comando .colonna, .comando .braccio { stroke: var(--ottone); }
+.comando .base, .comando .piano { fill: rgba(184, 148, 90, .18); stroke: var(--ottone); }
+.comando .finestrella { stroke-width: 1.4; }
+.comando .testa { fill: rgba(239, 230, 210, .12); }
+.comando .obiettivo { fill: rgba(239, 230, 210, .3); }
+.comando .luce { stroke: var(--rosso); stroke-width: 1.3; stroke-dasharray: 2 2.5; }
+.comando[aria-pressed="true"] .luce { stroke-dasharray: none; }
+
+/* Il tasto della scorciatoia, accanto al nome del comando */
+.etichetta .tasto {
+  display: inline-block; margin-left: .5em; padding: 0 .4em;
+  border: 1px solid rgba(20, 17, 17, .35); border-radius: .25em;
+  font-size: .85em; line-height: 1.4;
+}
+
+/* Il cartellino delle informazioni, appeso in alto a sinistra */
+.cartellino-info {
+  position: absolute; top: 1rem; left: 1rem; z-index: 5;
+  max-width: min(22rem, 60vw);
+  padding: .8rem 1rem .8rem 1.4rem;
+  background: #e9e0cb; color: #1d1814;
+  border-radius: .2rem .2rem .2rem .2rem;
+  clip-path: polygon(0 .9rem, .9rem 0, 100% 0, 100% 100%, 0 100%);
+  box-shadow: 0 .4rem 1.2rem rgba(0, 0, 0, .45);
+  font-size: .9rem;
+  pointer-events: none;
+}
+.cartellino-info[hidden] { display: none; }
+.cartellino-info::before {
+  content: ""; position: absolute; top: .55rem; left: .55rem;
+  width: .45rem; height: .45rem; border-radius: 50%;
+  background: var(--neutro); box-shadow: inset 0 0 0 1px #8a6a4a;
+}
+.info-nome { margin: 0 0 .4rem; font-family: var(--comandi); font-size: 1.05rem; letter-spacing: .03em; word-break: break-word; }
+.cartellino-info dl { display: grid; grid-template-columns: auto 1fr; gap: .1rem .8rem; margin: 0; }
+.cartellino-info dt { color: #6b5540; }
+.cartellino-info dd { margin: 0; }
+
+/* Il filo con le miniature, in basso */
+.filo-foto {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 6;
+  height: 9.5rem;
+  background: linear-gradient(to top, rgba(14, 12, 12, .92) 70%, rgba(14, 12, 12, 0));
+  transform: translateY(0); transition: transform .3s ease, opacity .3s;
+}
+.filo-foto[hidden] { display: none; }
+.filo-foto.ritirato:not(:focus-within) { transform: translateY(100%); opacity: 0; pointer-events: none; }
+.contatore {
+  position: absolute; left: 1rem; top: .2rem; margin: 0;
+  font-family: var(--comandi); font-size: .85rem; letter-spacing: .12em; color: var(--avorio-spento);
+}
+.scorrimento {
+  position: absolute; left: 0; right: 0; top: 1.4rem; bottom: 0;
+  overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: thin; scrollbar-color: rgba(184, 148, 90, .5) transparent;
+  outline: none;
+}
+.binario {
+  position: relative; height: 100%;
+  background: linear-gradient(var(--seppia), var(--seppia)) 0 .9rem / 100% 2px no-repeat;
+}
+.miniatura {
+  position: absolute; top: .5rem;
+  width: 6rem; height: 6.6rem;
+  padding: 0; border: 0; background: none; cursor: pointer;
+  display: flex; justify-content: center; align-items: flex-start;
+}
+.miniatura .carta {
+  margin-top: .65rem;
+  padding: .3rem;
+  background: #efe6d2;
+  box-shadow: 0 .3rem .7rem rgba(0, 0, 0, .55);
+  transform: rotate(var(--storto, 0deg)); transform-origin: 50% 0;
+  transition: transform .2s;
+}
+.miniatura img, .miniatura .vuota {
+  display: block; max-width: 5rem; max-height: 4.6rem; min-width: 2.5rem; min-height: 2.5rem;
+  object-fit: contain;
+}
+.miniatura .vuota {
+  width: 4rem; height: 3.2rem;
+  background-image: radial-gradient(circle, rgba(58, 47, 38, .35) 1px, transparent 1.6px);
+  background-size: 5px 5px;
+  display: grid; place-items: center;
+  font-family: var(--comandi); font-size: .8rem; color: #6b5540;
+}
+.miniatura::before {
+  /* la molletta di legno */
+  content: ""; position: absolute; top: .35rem; left: 50%; translate: -50% 0; z-index: 1;
+  width: .55rem; height: 1.3rem; border-radius: .15rem;
+  background: linear-gradient(90deg, #a98458 0 45%, #5d4630 45% 55%, #a98458 55%);
+  box-shadow: 0 .1rem .2rem rgba(0, 0, 0, .5);
+}
+.miniatura:hover .carta, .miniatura:focus-visible .carta { transform: rotate(0deg) translateY(.15rem); }
+.miniatura[aria-selected="true"] .carta {
+  box-shadow: 0 0 0 2px var(--rosso), 0 0 1.1rem rgba(210, 58, 44, .55);
+}
+.miniatura:focus-visible { outline: none; }
+.miniatura:focus-visible .carta { box-shadow: 0 0 0 2px var(--avorio), 0 .3rem .7rem rgba(0, 0, 0, .55); }
+
 /* Chi preferisce meno movimento */
 @media (prefers-reduced-motion: reduce) {
   .stampa { animation: none; }
-  .comando, .comandi, .freccia, .lampada, .retino { transition: none; }
+  .comando, .comandi, .freccia, .lampada, .retino, .filo-foto, .miniatura .carta { transition: none; }
   .attesa { animation: none; }
 }
 </style>
@@ -262,6 +371,28 @@ body.quieto { cursor: none; }
       <rect class="fronte" x="5" y="14" width="38" height="26" rx="1.5"/>
       <rect class="portacartellino" x="17" y="19" width="14" height="7" rx=".8"/>
       <path class="maniglia" d="M18 32 Q24 36.5 30 32"/>
+    </svg>
+  </button>
+  <button type="button" class="comando solo-guardando" id="cmd-lente" aria-label="Misura vera" data-nome="Misura vera" data-tasto="+">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <!-- il contafili dei tipografi: la lente sopra, le gambe pieghevoli, la base con la finestrella -->
+      <circle class="lente" cx="24" cy="14" r="9"/>
+      <path class="riflesso" d="M19 11 Q21 8 24.5 7.8"/>
+      <path class="gambe" d="M16 20 L11 36 M32 20 L37 36"/>
+      <rect class="base" x="8" y="36" width="32" height="6" rx="1"/>
+      <path class="finestrella" d="M18 39 H30"/>
+    </svg>
+  </button>
+  <button type="button" class="comando solo-guardando" id="cmd-schermo" aria-label="Schermo intero" data-nome="Schermo intero">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <!-- l'ingranditore della camera oscura: colonna, testa, obiettivo, piano -->
+      <path class="colonna" d="M36 40 V5"/>
+      <rect class="testa" x="10" y="8" width="22" height="9" rx="1.5"/>
+      <path class="braccio" d="M32 12 H36"/>
+      <path class="soffietto" d="M14 17 L17 24 H25 L28 17"/>
+      <rect class="obiettivo" x="18.5" y="24" width="5" height="4" rx=".6"/>
+      <path class="luce" d="M18 30 L11 38 M24 30 L31 38"/>
+      <rect class="piano" x="5" y="38" width="38" height="4" rx="1"/>
     </svg>
   </button>
   <button type="button" class="comando" id="cmd-testo" aria-label="Testo più grande" aria-pressed="false" data-nome="Testo più grande">
@@ -341,12 +472,27 @@ body.quieto { cursor: none; }
     <p class="cartolina-nome" id="cartolina-nome"></p>
   </div>
   <div class="attesa" id="attesa" aria-hidden="true" hidden></div>
-  <button type="button" class="comando freccia indietro" id="cmd-precedente" aria-label="Foto precedente" data-nome="Foto precedente">
+  <div class="cartellino-info" id="cartellino-info" aria-hidden="true" hidden>
+    <p class="info-nome" id="info-nome"></p>
+    <dl>
+      <dt>Formato</dt><dd id="info-formato"></dd>
+      <dt>Misure</dt><dd id="info-misure"></dd>
+      <dt>Peso</dt><dd id="info-peso"></dd>
+      <dt>Data</dt><dd id="info-data"></dd>
+    </dl>
+  </div>
+  <button type="button" class="comando freccia indietro" id="cmd-precedente" aria-label="Foto precedente" data-nome="Foto precedente" data-tasto="←">
     <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="manina"><use href="#manina"/></svg>
   </button>
-  <button type="button" class="comando freccia avanti" id="cmd-successiva" aria-label="Foto successiva" data-nome="Foto successiva">
+  <button type="button" class="comando freccia avanti" id="cmd-successiva" aria-label="Foto successiva" data-nome="Foto successiva" data-tasto="→">
     <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="manina"><use href="#manina"/></svg>
   </button>
+  <div class="filo-foto" id="filo-foto" hidden>
+    <p class="contatore" id="contatore" aria-hidden="true"></p>
+    <div class="scorrimento" id="scorrimento" role="listbox" aria-label="Le immagini della cartella" tabindex="-1">
+      <div class="binario" id="binario"></div>
+    </div>
+  </div>
 </section>
 <p class="solo-lettori" id="annuncio" aria-live="polite"></p>
 <input type="file" id="scegli-file" accept="image/*,.heic,.heif,.bmp" multiple hidden>
@@ -362,7 +508,7 @@ body.quieto { cursor: none; }
 
 <dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
   <h2 id="scheda-titolo">Menabò</h2>
-  <p class="versione">Versione 0.2.0</p>
+  <p class="versione">Versione 0.3.0</p>
   <p>Le tue immagini restano sul tuo computer. Menabò non invia nulla a nessuno, e dopo la prima apertura funziona anche senza internet.</p>
   <h3>Caratteri</h3>
   <ul class="crediti">
@@ -405,10 +551,17 @@ document.getElementById('cmd-testo').addEventListener('click', (e) => {
 // Il nome di ogni comando compare al passaggio del mouse e quando ci si arriva con la tastiera.
 const etichetta = document.getElementById('etichetta');
 let comandoMostrato = null;
+const CON_NOME = '.comando, .miniatura';
 
 function mostraEtichetta(comando) {
   comandoMostrato = comando;
   etichetta.textContent = comando.dataset.nome;
+  if (comando.dataset.tasto) {
+    const tasto = document.createElement('span');
+    tasto.className = 'tasto';
+    tasto.textContent = comando.dataset.tasto;
+    etichetta.append(tasto);
+  }
   etichetta.hidden = false;
   const r = comando.getBoundingClientRect();
   const e = etichetta.getBoundingClientRect();
@@ -432,20 +585,20 @@ function aggiornaEtichetta(comando) {
 
 // Un solo ascoltatore per tutti i comandi, anche quelli che compaiono dopo
 document.addEventListener('pointerover', (e) => {
-  const comando = e.target.closest?.('.comando');
+  const comando = e.target.closest?.(CON_NOME);
   if (comando && comando !== comandoMostrato) mostraEtichetta(comando);
 });
 document.addEventListener('pointerout', (e) => {
-  const comando = e.target.closest?.('.comando');
+  const comando = e.target.closest?.(CON_NOME);
   if (comando && !comando.contains(e.relatedTarget)) nascondiEtichetta();
 });
 document.addEventListener('focusin', (e) => {
-  const comando = e.target.closest?.('.comando');
+  const comando = e.target.closest?.(CON_NOME);
   if (comando && comando.matches(':focus-visible')) mostraEtichetta(comando);
 });
 document.addEventListener('focusout', (e) => {
   // Si nasconde solo il nome del comando che perde il fuoco, non quello sotto il mouse
-  if (e.target.closest?.('.comando') === comandoMostrato) nascondiEtichetta();
+  if (e.target.closest?.(CON_NOME) === comandoMostrato) nascondiEtichetta();
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') nascondiEtichetta(); });
 
@@ -564,7 +717,7 @@ const stato = { voci: [], indice: -1, cartella: '', turno: 0 };
 
 // Le foto vicine si preparano in anticipo, così le frecce rispondono subito.
 // Si tengono al massimo tre foto pronte: quella mostrata e le due accanto.
-const pronte = new Map(); // indice -> Promise<{ url, larghezza, altezza } | { problema }>
+const pronte = new Map(); // indice -> Promise<{ url, larghezza, altezza, peso, data } | { problema }>
 
 function prepara(indice) {
   if (pronte.has(indice)) return pronte.get(indice);
@@ -582,7 +735,7 @@ function prepara(indice) {
       URL.revokeObjectURL(url);
       return { problema: 'rovinato' };
     }
-    return { url, larghezza: img.naturalWidth, altezza: img.naturalHeight };
+    return { url, larghezza: img.naturalWidth, altezza: img.naturalHeight, peso: file.size, data: file.lastModified };
   })();
   pronte.set(indice, lavoro);
   return lavoro;
@@ -610,6 +763,7 @@ async function mostra(indice) {
   document.title = `${voce.nome} · Menabò`;
   cmdPrecedente.hidden = indice === 0;
   cmdSuccessiva.hidden = indice === stato.voci.length - 1;
+  selezionaSulFilo(indice);
 
   // L'attesa compare solo se la foto ci mette un po'
   const timer = setTimeout(() => { if (turno === stato.turno) attesa.hidden = false; }, 150);
@@ -621,18 +775,20 @@ async function mostra(indice) {
   if (esito.problema) {
     foto.hidden = true;
     foto.removeAttribute('src');
+    delete foto.dataset.nome;
     cartolinaTitolo.textContent = FRASI_PROBLEMA[esito.problema];
     cartolinaNome.textContent = voce.nome;
     cartolina.hidden = false;
+    nascondiCartellino();
+    nuovaFotoNellaLente(0, 0);
   } else {
     cartolina.hidden = true;
-    foto.dataset.larghezza = esito.larghezza;
-    foto.dataset.altezza = esito.altezza;
-    adatta();
+    nuovaFotoNellaLente(esito.larghezza, esito.altezza);
     foto.src = esito.url;
     foto.alt = voce.nome;
     foto.dataset.nome = voce.nome;
     foto.hidden = false;
+    riempiCartellino(voce, esito);
   }
   annuncio.textContent = `${voce.nome}, ${indice + 1} di ${stato.voci.length}`;
 
@@ -641,23 +797,13 @@ async function mostra(indice) {
   for (const i of vicine) prepara(i);
 }
 
-// La foto occupa tutto lo spazio della finestra, anche quando è piccola
-const MARGINE = 16;
-function adatta() {
-  const w = Number(foto.dataset.larghezza), h = Number(foto.dataset.altezza);
-  if (!w || !h) return;
-  const scala = Math.min((window.innerWidth - 2 * MARGINE) / w, (window.innerHeight - 2 * MARGINE) / h);
-  foto.style.width = Math.round(w * scala) + 'px';
-  foto.style.height = Math.round(h * scala) + 'px';
-}
-window.addEventListener('resize', adatta);
-
 function apriVisore(voci, nomeCartella) {
   lasciaAndare(new Set());
   stato.voci = voci;
   stato.cartella = nomeCartella;
   document.body.classList.add('guardando');
   visore.hidden = false;
+  preparaFilo(voci);
   mostra(0);
   svegliaComandi();
 }
@@ -669,6 +815,8 @@ function chiudiVisore() {
   stato.indice = -1;
   foto.removeAttribute('src');
   visore.hidden = true;
+  svuotaFilo();
+  nascondiCartellino();
   document.body.classList.remove('guardando', 'quieto');
   document.title = 'Menabò';
 }
@@ -686,6 +834,10 @@ document.addEventListener('keydown', (e) => {
     ArrowLeft: vaiPrecedente,
     Home: () => mostra(0),
     End: () => mostra(stato.voci.length - 1),
+    '+': () => ingrandisciDi(1.25),
+    '=': () => ingrandisciDi(1.25),
+    '-': () => ingrandisciDi(1 / 1.25),
+    '0': adattaAllaFinestra,
   };
   const azione = azioni[e.key];
   if (!azione) return;
@@ -699,11 +851,454 @@ function svegliaComandi() {
   document.body.classList.remove('quieto');
   clearTimeout(timerQuieto);
   if (!visore.hidden) {
-    timerQuieto = setTimeout(() => document.body.classList.add('quieto'), 2500);
+    timerQuieto = setTimeout(() => {
+      document.body.classList.add('quieto');
+      nascondiCartellino();
+      ritiraFilo();
+    }, 2500);
   }
 }
 document.addEventListener('pointermove', svegliaComandi);
 document.addEventListener('keydown', (e) => { if (e.key === 'Tab') svegliaComandi(); });
+
+// ---- 62-lente.js
+// Ingrandire e spostare la foto. Di solito è adattata alla finestra;
+// con il contafili, la rotella o i tasti + e - si guarda da vicino.
+const cmdLente = document.getElementById('cmd-lente');
+const MARGINE = 16;
+const vista = { w: 0, h: 0, scala: 1, x: 0, y: 0, adattata: true };
+
+function scalaAdatta() {
+  return Math.min((window.innerWidth - 2 * MARGINE) / vista.w, (window.innerHeight - 2 * MARGINE) / vista.h);
+}
+const scalaMinima = () => Math.min(scalaAdatta(), 1);
+const scalaMassima = () => Math.max(scalaAdatta(), 8);
+const eAdattata = () => Math.abs(vista.scala - scalaAdatta()) < 1e-3;
+
+function applica() {
+  if (!vista.w) return;
+  foto.style.width = vista.w * vista.scala + 'px';
+  foto.style.height = vista.h * vista.scala + 'px';
+  foto.style.transform = `translate(${vista.x}px, ${vista.y}px)`;
+  const piuGrandeDellaFinestra = vista.w * vista.scala > window.innerWidth || vista.h * vista.scala > window.innerHeight;
+  foto.classList.toggle('ingrandita', piuGrandeDellaFinestra);
+  const adattata = eAdattata();
+  vista.adattata = adattata;
+  const nome = adattata ? 'Misura vera' : 'Adatta alla finestra';
+  cmdLente.dataset.nome = nome;
+  cmdLente.dataset.tasto = adattata ? '+' : '0';
+  cmdLente.setAttribute('aria-label', nome);
+  cmdLente.setAttribute('aria-pressed', String(!adattata));
+  aggiornaEtichetta(cmdLente);
+  foto.dataset.scala = vista.scala.toFixed(4);
+}
+
+// Su ogni lato: se la foto è più piccola della finestra sta al centro,
+// altrimenti non lascia mai vuoti tra il bordo della foto e quello della finestra.
+function limita() {
+  const lw = vista.w * vista.scala, lh = vista.h * vista.scala;
+  vista.x = lw <= window.innerWidth ? (window.innerWidth - lw) / 2 : Math.min(0, Math.max(window.innerWidth - lw, vista.x));
+  vista.y = lh <= window.innerHeight ? (window.innerHeight - lh) / 2 : Math.min(0, Math.max(window.innerHeight - lh, vista.y));
+}
+
+function nuovaFotoNellaLente(w, h) {
+  vista.w = w; vista.h = h;
+  if (w) adattaAllaFinestra();
+  else cmdLente.hidden = true;
+}
+
+function adattaAllaFinestra() {
+  if (!vista.w) return;
+  cmdLente.hidden = false;
+  vista.scala = scalaAdatta();
+  limita();
+  applica();
+}
+
+// Cambia la scala tenendo fermo il punto (cx, cy) della finestra
+function ingrandisciA(scala, cx = window.innerWidth / 2, cy = window.innerHeight / 2) {
+  if (!vista.w) return;
+  const nuova = Math.min(scalaMassima(), Math.max(scalaMinima(), scala));
+  vista.x = cx - (cx - vista.x) * (nuova / vista.scala);
+  vista.y = cy - (cy - vista.y) * (nuova / vista.scala);
+  vista.scala = nuova;
+  limita();
+  applica();
+}
+const ingrandisciDi = (fattore, cx, cy) => ingrandisciA(vista.scala * fattore, cx, cy);
+
+// Il contafili: dalla foto adattata alla misura vera, e ritorno
+cmdLente.addEventListener('click', () => {
+  if (eAdattata()) ingrandisciA(Math.abs(scalaAdatta() - 1) < 1e-3 ? 2 : 1);
+  else adattaAllaFinestra();
+});
+
+// Doppio clic sulla foto: guardare da vicino quel punto, o tornare a vedere tutto
+foto.addEventListener('dblclick', (e) => {
+  if (eAdattata()) ingrandisciA(scalaAdatta() < 0.95 ? 1 : scalaAdatta() * 2.5, e.clientX, e.clientY);
+  else adattaAllaFinestra();
+});
+
+// La rotella (e il pizzico sul trackpad) ingrandisce intorno al puntatore
+visore.addEventListener('wheel', (e) => {
+  if (!vista.w || e.target.closest('.filo-foto')) return;
+  e.preventDefault();
+  const passo = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+  ingrandisciDi(Math.exp(-passo * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX, e.clientY);
+}, { passive: false });
+
+// Trascinare una foto ingrandita per spostarla
+let presa = null;
+foto.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || !foto.classList.contains('ingrandita')) return;
+  e.preventDefault();
+  presa = { id: e.pointerId, px: e.clientX, py: e.clientY, x: vista.x, y: vista.y };
+  foto.setPointerCapture(e.pointerId);
+  foto.classList.add('trascino');
+});
+foto.addEventListener('pointermove', (e) => {
+  if (!presa || e.pointerId !== presa.id) return;
+  vista.x = presa.x + (e.clientX - presa.px);
+  vista.y = presa.y + (e.clientY - presa.py);
+  limita();
+  applica();
+});
+const lascia = () => { presa = null; foto.classList.remove('trascino'); };
+foto.addEventListener('pointerup', lascia);
+foto.addEventListener('pointercancel', lascia);
+
+// Se la finestra cambia misura, una foto adattata resta adattata; una ingrandita resta dov'era
+window.addEventListener('resize', () => {
+  if (!vista.w) return;
+  if (vista.adattata) adattaAllaFinestra();
+  else { limita(); applica(); }
+});
+
+// ---- 64-filo.js
+// Il filo: le miniature appese con le mollette, come stampe ad asciugare.
+// Compare quando il mouse si avvicina al bordo in basso e si ritira quando si allontana.
+// Anche con mille immagini restano nella pagina solo le miniature visibili,
+// e le miniature si preparano in un lavoratore a parte, poche alla volta.
+const filo = document.getElementById('filo-foto');
+const scorrimento = document.getElementById('scorrimento');
+const binario = document.getElementById('binario');
+const contatore = document.getElementById('contatore');
+
+const filoStato = {
+  n: 0,
+  passo: 96,            // larghezza di una miniatura, in pixel
+  appese: new Map(),    // indice -> elemento nella pagina
+  piccole: new Map(),   // indice -> Blob della miniatura, oppure 'heic' o 'errore'
+  inLavoro: new Set(),
+  generazione: 0,
+  selezionata: -1,
+};
+const MAX_PICCOLE = 2000;
+const IN_PARALLELO = 2;
+const ALTEZZA_PICCOLA = 160; // pixel: nitida anche sugli schermi ad alta densità
+
+// Il lavoratore che rimpicciolisce le immagini, scritto qui e avviato da un Blob
+function codiceLavoratore() {
+  self.onmessage = async (e) => {
+    const { id, generazione, file, altezza } = e.data;
+    try {
+      const bitmap = await createImageBitmap(file, { resizeHeight: altezza, resizeQuality: 'medium' });
+      const tela = new OffscreenCanvas(bitmap.width, bitmap.height);
+      tela.getContext('2d').drawImage(bitmap, 0, 0);
+      bitmap.close();
+      const blob = await tela.convertToBlob({ type: 'image/webp', quality: 0.8 });
+      self.postMessage({ id, generazione, blob });
+    } catch {
+      self.postMessage({ id, generazione, errore: true });
+    }
+  };
+}
+let lavoratore = null;
+function prendiLavoratore() {
+  if (lavoratore !== null) return lavoratore;
+  try {
+    if (!('OffscreenCanvas' in window) || !('createImageBitmap' in window)) throw new Error('non disponibile');
+    const url = URL.createObjectURL(new Blob([`(${codiceLavoratore})()`], { type: 'text/javascript' }));
+    lavoratore = new Worker(url);
+    lavoratore.onmessage = (e) => {
+      const { id, generazione, blob } = e.data;
+      if (generazione !== filoStato.generazione) return;
+      filoStato.inLavoro.delete(id);
+      conserva(id, blob || 'errore');
+      aggiornaAppesa(id);
+      pompa();
+    };
+  } catch {
+    lavoratore = false; // senza lavoratore niente miniature: il filo mostra carte vuote
+  }
+  return lavoratore;
+}
+
+function conserva(indice, valore) {
+  filoStato.piccole.set(indice, valore);
+  if (filoStato.piccole.size > MAX_PICCOLE) {
+    const piuVecchia = filoStato.piccole.keys().next().value;
+    filoStato.piccole.delete(piuVecchia);
+  }
+}
+
+function misuraPasso() {
+  filoStato.passo = parseFloat(getComputedStyle(document.documentElement).fontSize) * 6;
+}
+
+function preparaFilo(voci) {
+  svuotaFilo();
+  filoStato.n = voci.length;
+  misuraPasso();
+  binario.style.width = filoStato.n * filoStato.passo + 'px';
+  filo.hidden = false;
+  filo.classList.add('ritirato');
+  scorrimento.scrollLeft = 0;
+  disegnaFilo();
+}
+
+function svuotaFilo() {
+  filoStato.generazione++;
+  for (const el of filoStato.appese.values()) staccaAppesa(el);
+  filoStato.appese.clear();
+  filoStato.piccole.clear();
+  filoStato.inLavoro.clear();
+  filoStato.selezionata = -1;
+  filoStato.n = 0;
+  filo.hidden = true;
+}
+
+function intervalloVisibile() {
+  const primo = Math.max(0, Math.floor(scorrimento.scrollLeft / filoStato.passo) - 4);
+  const ultimo = Math.min(filoStato.n - 1, Math.ceil((scorrimento.scrollLeft + scorrimento.clientWidth) / filoStato.passo) + 4);
+  return [primo, ultimo];
+}
+
+function appendi(indice) {
+  const voce = stato.voci[indice];
+  const el = document.createElement('button');
+  el.type = 'button';
+  el.className = 'miniatura';
+  el.setAttribute('role', 'option');
+  el.dataset.indice = indice;
+  el.dataset.nome = voce.nome;
+  el.setAttribute('aria-label', voce.nome);
+  el.setAttribute('aria-selected', String(indice === filoStato.selezionata));
+  el.tabIndex = indice === filoStato.selezionata ? 0 : -1;
+  el.style.left = indice * filoStato.passo + 'px';
+  // Ogni stampa è un po' storta, sempre allo stesso modo
+  el.style.setProperty('--storto', (((indice * 37) % 7) - 3) * 0.7 + 'deg');
+  const carta = document.createElement('span');
+  carta.className = 'carta';
+  el.append(carta);
+  el.addEventListener('click', () => mostra(indice));
+  filoStato.appese.set(indice, el);
+  riempiCarta(indice, el);
+  binario.append(el);
+}
+
+function staccaAppesa(el) {
+  const img = el.querySelector('img');
+  if (img) URL.revokeObjectURL(img.src);
+  el.remove();
+}
+
+function riempiCarta(indice, el) {
+  const carta = el.firstChild;
+  const valore = filoStato.piccole.get(indice);
+  const vecchia = carta.querySelector('img');
+  if (vecchia) URL.revokeObjectURL(vecchia.src);
+  carta.textContent = '';
+  if (valore instanceof Blob) {
+    const img = document.createElement('img');
+    img.alt = '';
+    img.src = URL.createObjectURL(valore);
+    carta.append(img);
+  } else {
+    const vuota = document.createElement('span');
+    vuota.className = 'vuota';
+    if (valore === 'heic') vuota.textContent = 'HEIC';
+    else if (valore === 'errore') vuota.textContent = '?';
+    carta.append(vuota);
+  }
+}
+
+function aggiornaAppesa(indice) {
+  const el = filoStato.appese.get(indice);
+  if (el) riempiCarta(indice, el);
+}
+
+function disegnaFilo() {
+  if (!filoStato.n) return;
+  const [primo, ultimo] = intervalloVisibile();
+  for (const [indice, el] of filoStato.appese) {
+    if (indice < primo || indice > ultimo) { staccaAppesa(el); filoStato.appese.delete(indice); }
+  }
+  for (let i = primo; i <= ultimo; i++) if (!filoStato.appese.has(i)) appendi(i);
+  pompa();
+}
+
+// Prepara le miniature mancanti, partendo da quelle al centro del filo
+function pompa() {
+  const lav = prendiLavoratore();
+  if (!filoStato.n) return;
+  const [primo, ultimo] = intervalloVisibile();
+  const centro = (scorrimento.scrollLeft + scorrimento.clientWidth / 2) / filoStato.passo;
+  const mancanti = [];
+  for (let i = primo; i <= ultimo; i++) {
+    if (!filoStato.piccole.has(i) && !filoStato.inLavoro.has(i)) mancanti.push(i);
+  }
+  mancanti.sort((a, b) => Math.abs(a - centro) - Math.abs(b - centro));
+  for (const indice of mancanti) {
+    if (filoStato.inLavoro.size >= IN_PARALLELO) break;
+    const voce = stato.voci[indice];
+    if (formatoDi(voce.nome) === 'HEIC') { conserva(indice, 'heic'); aggiornaAppesa(indice); continue; }
+    if (!lav) { conserva(indice, 'errore'); aggiornaAppesa(indice); continue; }
+    filoStato.inLavoro.add(indice);
+    const generazione = filoStato.generazione;
+    voce.prendi().then(
+      (file) => {
+        if (generazione !== filoStato.generazione) return;
+        lav.postMessage({ id: indice, generazione, file, altezza: ALTEZZA_PICCOLA });
+      },
+      () => {
+        if (generazione !== filoStato.generazione) return;
+        filoStato.inLavoro.delete(indice);
+        conserva(indice, 'errore');
+        aggiornaAppesa(indice);
+        pompa();
+      },
+    );
+  }
+}
+
+let disegnoInAttesa = false;
+scorrimento.addEventListener('scroll', () => {
+  if (disegnoInAttesa) return;
+  disegnoInAttesa = true;
+  requestAnimationFrame(() => { disegnoInAttesa = false; disegnaFilo(); });
+});
+
+// La rotella sul filo lo fa scorrere di lato
+scorrimento.addEventListener('wheel', (e) => {
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+    e.preventDefault();
+    scorrimento.scrollLeft += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+  }
+}, { passive: false });
+
+function selezionaSulFilo(indice) {
+  if (!filoStato.n) return;
+  const vecchia = filoStato.appese.get(filoStato.selezionata);
+  if (vecchia) { vecchia.setAttribute('aria-selected', 'false'); vecchia.tabIndex = -1; }
+  filoStato.selezionata = indice;
+  contatore.textContent = `${indice + 1} di ${filoStato.n}`;
+  // Se la miniatura non si vede, il filo scorre fino a lei
+  const sinistra = indice * filoStato.passo;
+  if (sinistra < scorrimento.scrollLeft || sinistra + filoStato.passo > scorrimento.scrollLeft + scorrimento.clientWidth) {
+    scorrimento.scrollLeft = sinistra - scorrimento.clientWidth / 2 + filoStato.passo / 2;
+  }
+  disegnaFilo();
+  const nuova = filoStato.appese.get(indice);
+  if (nuova) {
+    nuova.setAttribute('aria-selected', 'true');
+    nuova.tabIndex = 0;
+    if (filo.contains(document.activeElement)) nuova.focus({ preventScroll: true });
+  }
+}
+
+// Mostrare e ritirare il filo
+let timerFilo = 0;
+function mostraFilo() {
+  clearTimeout(timerFilo);
+  if (filo.classList.contains('ritirato')) {
+    filo.classList.remove('ritirato');
+    disegnaFilo();
+  }
+}
+function ritiraFilo() {
+  clearTimeout(timerFilo);
+  filo.classList.add('ritirato');
+}
+document.addEventListener('pointermove', (e) => {
+  if (filo.hidden) return;
+  const vicino = e.clientY > window.innerHeight - filo.offsetHeight;
+  if (vicino) mostraFilo();
+  else if (!filo.classList.contains('ritirato')) {
+    clearTimeout(timerFilo);
+    timerFilo = setTimeout(ritiraFilo, 400);
+  }
+});
+filo.addEventListener('focusin', () => disegnaFilo());
+
+// Con il testo più grande cambia la misura delle miniature
+function rimisuraFilo() {
+  if (!filoStato.n) return;
+  const centro = scorrimento.scrollLeft / filoStato.passo;
+  misuraPasso();
+  binario.style.width = filoStato.n * filoStato.passo + 'px';
+  for (const [indice, el] of filoStato.appese) el.style.left = indice * filoStato.passo + 'px';
+  scorrimento.scrollLeft = centro * filoStato.passo;
+  disegnaFilo();
+}
+window.addEventListener('resize', rimisuraFilo);
+new MutationObserver(rimisuraFilo).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+
+// ---- 66-cartellino.js
+// Il cartellino: nome, formato, misure, peso e data della foto.
+// Compare discreto quando il mouse passa sulla foto, e sparisce quando se ne va.
+const cartellino = document.getElementById('cartellino-info');
+const numero = new Intl.NumberFormat('it', { maximumFractionDigits: 1 });
+const giorno = new Intl.DateTimeFormat('it', { dateStyle: 'long', timeStyle: 'short' });
+
+function pesoInParole(byte) {
+  if (byte < 1024 * 1024) return `${Math.max(1, Math.round(byte / 1024))} KB`;
+  return `${numero.format(byte / (1024 * 1024))} MB`;
+}
+
+function riempiCartellino(voce, esito) {
+  document.getElementById('info-nome').textContent = voce.nome;
+  document.getElementById('info-formato').textContent = formatoDi(voce.nome);
+  document.getElementById('info-misure').textContent = `${esito.larghezza} × ${esito.altezza} pixel`;
+  document.getElementById('info-peso').textContent = pesoInParole(esito.peso);
+  document.getElementById('info-data').textContent = esito.data ? giorno.format(new Date(esito.data)) : '';
+}
+
+function nascondiCartellino() {
+  cartellino.hidden = true;
+}
+
+foto.addEventListener('pointermove', () => {
+  if (foto.classList.contains('trascino')) { nascondiCartellino(); return; }
+  if (!foto.hidden && foto.dataset.nome) cartellino.hidden = false;
+});
+foto.addEventListener('pointerleave', nascondiCartellino);
+foto.addEventListener('pointerdown', nascondiCartellino);
+
+// ---- 68-schermo.js
+// Schermo intero: solo la foto, su fondo scuro neutro. Esc per uscire.
+const cmdSchermo = document.getElementById('cmd-schermo');
+
+if (!document.fullscreenEnabled) cmdSchermo.remove();
+
+function aggiornaSchermo() {
+  const intero = !!document.fullscreenElement;
+  const nome = intero ? 'Esci dallo schermo intero' : 'Schermo intero';
+  cmdSchermo.dataset.nome = nome;
+  cmdSchermo.setAttribute('aria-label', nome);
+  cmdSchermo.setAttribute('aria-pressed', String(intero));
+  if (intero) cmdSchermo.dataset.tasto = 'Esc';
+  else delete cmdSchermo.dataset.tasto;
+  aggiornaEtichetta(cmdSchermo);
+}
+
+cmdSchermo.addEventListener('click', async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch { /* il browser non lo permette ora: niente da fare */ }
+});
+document.addEventListener('fullscreenchange', aggiornaSchermo);
 
 // ---- 90-avvio.js
 // Dopo la prima apertura l'app funziona anche senza internet.

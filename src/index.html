@@ -29,6 +29,28 @@
       <path class="maniglia" d="M18 32 Q24 36.5 30 32"/>
     </svg>
   </button>
+  <button type="button" class="comando solo-guardando" id="cmd-lente" aria-label="Misura vera" data-nome="Misura vera" data-tasto="+">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <!-- il contafili dei tipografi: la lente sopra, le gambe pieghevoli, la base con la finestrella -->
+      <circle class="lente" cx="24" cy="14" r="9"/>
+      <path class="riflesso" d="M19 11 Q21 8 24.5 7.8"/>
+      <path class="gambe" d="M16 20 L11 36 M32 20 L37 36"/>
+      <rect class="base" x="8" y="36" width="32" height="6" rx="1"/>
+      <path class="finestrella" d="M18 39 H30"/>
+    </svg>
+  </button>
+  <button type="button" class="comando solo-guardando" id="cmd-schermo" aria-label="Schermo intero" data-nome="Schermo intero">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <!-- l'ingranditore della camera oscura: colonna, testa, obiettivo, piano -->
+      <path class="colonna" d="M36 40 V5"/>
+      <rect class="testa" x="10" y="8" width="22" height="9" rx="1.5"/>
+      <path class="braccio" d="M32 12 H36"/>
+      <path class="soffietto" d="M14 17 L17 24 H25 L28 17"/>
+      <rect class="obiettivo" x="18.5" y="24" width="5" height="4" rx=".6"/>
+      <path class="luce" d="M18 30 L11 38 M24 30 L31 38"/>
+      <rect class="piano" x="5" y="38" width="38" height="4" rx="1"/>
+    </svg>
+  </button>
   <button type="button" class="comando" id="cmd-testo" aria-label="Testo più grande" aria-pressed="false" data-nome="Testo più grande">
     <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
       <!-- due caratteri di piombo, uno grande e uno piccolo -->
@@ -106,12 +128,27 @@
     <p class="cartolina-nome" id="cartolina-nome"></p>
   </div>
   <div class="attesa" id="attesa" aria-hidden="true" hidden></div>
-  <button type="button" class="comando freccia indietro" id="cmd-precedente" aria-label="Foto precedente" data-nome="Foto precedente">
+  <div class="cartellino-info" id="cartellino-info" aria-hidden="true" hidden>
+    <p class="info-nome" id="info-nome"></p>
+    <dl>
+      <dt>Formato</dt><dd id="info-formato"></dd>
+      <dt>Misure</dt><dd id="info-misure"></dd>
+      <dt>Peso</dt><dd id="info-peso"></dd>
+      <dt>Data</dt><dd id="info-data"></dd>
+    </dl>
+  </div>
+  <button type="button" class="comando freccia indietro" id="cmd-precedente" aria-label="Foto precedente" data-nome="Foto precedente" data-tasto="←">
     <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="manina"><use href="#manina"/></svg>
   </button>
-  <button type="button" class="comando freccia avanti" id="cmd-successiva" aria-label="Foto successiva" data-nome="Foto successiva">
+  <button type="button" class="comando freccia avanti" id="cmd-successiva" aria-label="Foto successiva" data-nome="Foto successiva" data-tasto="→">
     <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="manina"><use href="#manina"/></svg>
   </button>
+  <div class="filo-foto" id="filo-foto" hidden>
+    <p class="contatore" id="contatore" aria-hidden="true"></p>
+    <div class="scorrimento" id="scorrimento" role="listbox" aria-label="Le immagini della cartella" tabindex="-1">
+      <div class="binario" id="binario"></div>
+    </div>
+  </div>
 </section>
 <p class="solo-lettori" id="annuncio" aria-live="polite"></p>
 <input type="file" id="scegli-file" accept="image/*,.heic,.heif,.bmp" multiple hidden>
