@@ -83,6 +83,16 @@ visore.addEventListener('wheel', (e) => {
   ingrandisciDi(Math.exp(-passo * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX, e.clientY);
 }, { passive: false });
 
+// Safari non manda il pizzico del trackpad come rotella, ma come "gesto"
+let scalaAlGesto = 1;
+visore.addEventListener('gesturestart', (e) => { e.preventDefault(); scalaAlGesto = vista.scala; });
+visore.addEventListener('gesturechange', (e) => {
+  e.preventDefault();
+  if (!vista.w) return;
+  ingrandisciA(scalaAlGesto * e.scale, e.clientX, e.clientY);
+});
+visore.addEventListener('gestureend', (e) => e.preventDefault());
+
 // Trascinare una foto ingrandita per spostarla
 let presa = null;
 foto.addEventListener('pointerdown', (e) => {

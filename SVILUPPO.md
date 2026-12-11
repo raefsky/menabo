@@ -65,6 +65,16 @@ Prepara nello spazio privato del browser una cartella di mille immagini, più un
 
 Le miniature si preparano in un lavoratore a parte (`createImageBitmap` e `OffscreenCanvas`), poche alla volta e partendo da quelle al centro del filo. Si conservano come piccoli file WebP in memoria finché la cartella resta aperta.
 
+Per la tappa 5, il modo ridotto di Safari e Firefox:
+
+```bash
+node strumenti/prova-ridotta.mjs
+```
+
+In Chromium toglie le funzioni che Safari e Firefox non hanno (la scelta della cartella vera e propria e, a richiesta, lavoratore, tela fuori schermo e schermo intero) e controlla che l'app se la cavi: scelta della cartella dalla finestra del sistema, sottocartelle e file nascosti ignorati, miniature, pizzico del trackpad, carte vuote, comandi che spariscono dove la funzione manca. Safari vero si prova a mano.
+
+Passando una cartella dal disco, Playwright consegna vuoti i file con gli accenti nel nome: per questo questa prova usa nomi senza accenti. Gli accenti sono provati in `prova-prima-foto.mjs`, dove la cartella sta nello spazio privato del browser.
+
 Per aprire l'app a mano sul proprio computer:
 
 ```bash

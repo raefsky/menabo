@@ -25,9 +25,15 @@ function codiceLavoratore() {
   self.onmessage = async (e) => {
     const { id, generazione, file, altezza } = e.data;
     try {
-      const bitmap = await createImageBitmap(file, { resizeHeight: altezza, resizeQuality: 'medium' });
-      const tela = new OffscreenCanvas(bitmap.width, bitmap.height);
-      tela.getContext('2d').drawImage(bitmap, 0, 0);
+      // Alcuni browser rifiutano o ignorano resizeHeight: allora si legge intera e si rimpicciolisce qui
+      let bitmap;
+      try { bitmap = await createImageBitmap(file, { resizeHeight: altezza, resizeQuality: 'medium' }); }
+      catch { bitmap = await createImageBitmap(file); }
+      const scala = Math.min(1, altezza / bitmap.height);
+      const w = Math.max(1, Math.round(bitmap.width * scala));
+      const h = Math.max(1, Math.round(bitmap.height * scala));
+      const tela = new OffscreenCanvas(w, h);
+      tela.getContext('2d').drawImage(bitmap, 0, 0, w, h);
       bitmap.close();
       const blob = await tela.convertToBlob({ type: 'image/webp', quality: 0.8 });
       self.postMessage({ id, generazione, blob });

@@ -158,6 +158,8 @@ body {
   text-shadow: 0 0 1.6rem rgba(210, 58, 44, .25);
 }
 .invito { margin: 0 auto; font-size: 1.1rem; color: var(--avorio-spento); }
+.nota-carica { margin: 1rem auto 0; max-width: 26rem; font-size: .9rem; color: var(--avorio-spento); }
+.nota-carica[hidden] { display: none; }
 
 /* La scheda delle informazioni */
 .scheda {
@@ -453,6 +455,7 @@ body:not(.guardando) .solo-guardando { display: none; }
     <p class="occhiello">Camera oscura</p>
     <h1>Menabò</h1>
     <p class="invito" id="invito">Il banco è pronto.<br>Apri una cartella per cominciare.</p>
+    <p class="nota-carica" id="nota-carica" hidden>Il browser potrebbe chiamare il pulsante «Carica», ma le immagini restano sul tuo computer.</p>
     <button type="button" class="comando grande" id="cmd-apri-grande" aria-label="Apri una cartella" data-nome="Apri una cartella">
       <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
         <!-- il cassetto dello schedario, con la maniglia e il portacartellino -->
@@ -495,7 +498,7 @@ body:not(.guardando) .solo-guardando { display: none; }
   </div>
 </section>
 <p class="solo-lettori" id="annuncio" aria-live="polite"></p>
-<input type="file" id="scegli-file" accept="image/*,.heic,.heif,.bmp" multiple hidden>
+<input type="file" id="scegli-file" webkitdirectory multiple hidden>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <!-- la manina dei tipografi, che indica la direzione -->
@@ -508,7 +511,7 @@ body:not(.guardando) .solo-guardando { display: none; }
 
 <dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
   <h2 id="scheda-titolo">Menabò</h2>
-  <p class="versione">Versione 0.3.1</p>
+  <p class="versione">Versione 0.4.0</p>
   <p>Le tue immagini restano sul tuo computer. Menabò non invia nulla a nessuno, e dopo la prima apertura funziona anche senza internet.</p>
   <h3>Caratteri</h3>
   <ul class="crediti">
@@ -636,14 +639,17 @@ function eImmagine(nome) {
 const confrontaNomi = new Intl.Collator('it', { numeric: true, sensitivity: 'base' }).compare;
 
 // ---- 50-cartella.js
-// Aprire una cartella: su Chrome ed Edge si sceglie la cartella intera,
-// altrove si scelgono i file dalla finestra del sistema.
+// Aprire una cartella. Su Chrome ed Edge con la scelta della cartella vera e propria;
+// su Safari e Firefox con la scelta di una cartella per "caricarla": i file non vanno
+// da nessuna parte, ma il browser chiama il pulsante «Carica», e il banco lo spiega.
 const sceltaFile = document.getElementById('scegli-file');
 const invito = document.getElementById('invito');
+const modoRidotto = !('showDirectoryPicker' in window);
+document.getElementById('nota-carica').hidden = !modoRidotto;
 
 async function apriCartella() {
   nascondiEtichetta();
-  if (!('showDirectoryPicker' in window)) {
+  if (modoRidotto) {
     sceltaFile.value = '';
     sceltaFile.click();
     return;
@@ -672,10 +678,17 @@ async function apriCartella() {
 }
 
 sceltaFile.addEventListener('change', () => {
-  const voci = [...sceltaFile.files]
-    .filter((file) => eImmagine(file.name))
+  const tutti = [...sceltaFile.files];
+  if (!tutti.length) return; // finestra chiusa senza scegliere
+  // Con una cartella, ogni file ha il suo percorso: "Cartella/foto.jpg", "Cartella/sotto/foto.jpg".
+  // Come su Chrome ed Edge, si tengono solo i file che stanno direttamente nella cartella (decisione D13, provvisoria).
+  const percorso = (file) => (file.webkitRelativePath || '').split('/');
+  const nomeCartella = percorso(tutti[0]).length > 1 ? percorso(tutti[0])[0] : '';
+  const voci = tutti
+    .filter((file) => percorso(file).length <= 2 && eImmagine(file.name))
     .map((file) => ({ nome: file.name, prendi: async () => file }));
-  if (sceltaFile.files.length) caricaVoci(voci, '');
+  sceltaFile.value = '';
+  caricaVoci(voci, nomeCartella);
 });
 
 function caricaVoci(voci, nomeCartella) {
@@ -947,6 +960,16 @@ visore.addEventListener('wheel', (e) => {
   ingrandisciDi(Math.exp(-passo * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX, e.clientY);
 }, { passive: false });
 
+// Safari non manda il pizzico del trackpad come rotella, ma come "gesto"
+let scalaAlGesto = 1;
+visore.addEventListener('gesturestart', (e) => { e.preventDefault(); scalaAlGesto = vista.scala; });
+visore.addEventListener('gesturechange', (e) => {
+  e.preventDefault();
+  if (!vista.w) return;
+  ingrandisciA(scalaAlGesto * e.scale, e.clientX, e.clientY);
+});
+visore.addEventListener('gestureend', (e) => e.preventDefault());
+
 // Trascinare una foto ingrandita per spostarla
 let presa = null;
 foto.addEventListener('pointerdown', (e) => {
@@ -1002,9 +1025,15 @@ function codiceLavoratore() {
   self.onmessage = async (e) => {
     const { id, generazione, file, altezza } = e.data;
     try {
-      const bitmap = await createImageBitmap(file, { resizeHeight: altezza, resizeQuality: 'medium' });
-      const tela = new OffscreenCanvas(bitmap.width, bitmap.height);
-      tela.getContext('2d').drawImage(bitmap, 0, 0);
+      // Alcuni browser rifiutano o ignorano resizeHeight: allora si legge intera e si rimpicciolisce qui
+      let bitmap;
+      try { bitmap = await createImageBitmap(file, { resizeHeight: altezza, resizeQuality: 'medium' }); }
+      catch { bitmap = await createImageBitmap(file); }
+      const scala = Math.min(1, altezza / bitmap.height);
+      const w = Math.max(1, Math.round(bitmap.width * scala));
+      const h = Math.max(1, Math.round(bitmap.height * scala));
+      const tela = new OffscreenCanvas(w, h);
+      tela.getContext('2d').drawImage(bitmap, 0, 0, w, h);
       bitmap.close();
       const blob = await tela.convertToBlob({ type: 'image/webp', quality: 0.8 });
       self.postMessage({ id, generazione, blob });
