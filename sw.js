@@ -1,7 +1,7 @@
-// Menabò, versione 0.6.0 (312a774408c5)
+// Menabò, versione 0.6.1 (6a346b8c2abf)
 // Tiene una copia dell'app nel browser, così funziona anche senza internet.
 // Non tocca mai le immagini: le immagini non passano di qui.
-const CASSETTO = 'menabo-312a774408c5';
+const CASSETTO = 'menabo-6a346b8c2abf';
 const FILE_APP = [
   "./",
   "index.html",
@@ -43,7 +43,9 @@ self.addEventListener('fetch', (evento) => {
   if (richiesta.method !== 'GET') return;
   const url = new URL(richiesta.url);
   if (url.origin !== self.location.origin) return;
-  if (richiesta.mode === 'navigate') {
+  // Solo la pagina dell'app viene dalla copia; le altre pagine (per esempio i prototipi) dalla rete
+  const paginaApp = /\/(index\.html)?$/.test(url.pathname) && new URL('./', self.location).pathname === url.pathname.replace(/index\.html$/, '');
+  if (richiesta.mode === 'navigate' && paginaApp) {
     evento.respondWith(
       caches.match('./index.html', { ignoreSearch: true }).then((copia) => copia || fetch(richiesta))
     );
