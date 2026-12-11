@@ -15,7 +15,7 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **App web installabile**, pubblicata su GitHub Pages. Si apre da un indirizzo e si può installare sul computer come un'app. Funziona anche senza internet.
 - **Le immagini non lasciano mai il computer.** Nessun server, nessun account, nessun invio di dati.
 - **Browser:** Chrome ed Edge sono i principali, perché permettono di aprire cartelle intere e di salvare accanto all'originale. Safari funziona in modo ridotto. Sistemi: Mac e Windows.
-- **Formati:** JPG, PNG, WebP, GIF, BMP in lettura e scrittura. HEIC solo in lettura e solo dove il browser lo sa aprire da solo, cioè su Safari; altrove una scheda lo dice in parole semplici (decisione D2, presa l'11 dicembre 2026). Niente TIFF e niente RAW.
+- **Formati:** JPG, PNG, WebP e BMP in lettura e scrittura. GIF solo in lettura: le copie di una GIF escono in PNG (decisione D10, presa l'11 dicembre 2026). HEIC solo in lettura e solo dove il browser lo sa aprire da solo, cioè su Safari; altrove una scheda lo dice in parole semplici (decisione D2, presa l'11 dicembre 2026). Niente TIFF e niente RAW.
 - **Mondo grafico:** la camera oscura di una redazione di rotocalchi anni '50 (vedi sezione 5).
 - **Nome:** Menabò.
 - **Specchiare** (decisione D16, presa l'11 dicembre 2026): un solo attrezzo, "Specchia", che scambia destra e sinistra; per capovolgere dall'alto in basso si specchia e si ruota due volte.
@@ -145,7 +145,7 @@ Questa sezione è per chi sviluppa.
 - **Memoria delle cartelle e delle buste.** In IndexedDB, che può conservare i riferimenti alle cartelle. Al ritorno il browser chiede di nuovo il permesso con un clic.
 - **Modo ridotto (Safari e Firefox).** Si sceglie una cartella dalla finestra del sistema (`<input webkitdirectory>`); si tengono solo i file che stanno direttamente lì, come su Chrome ed Edge. Il browser chiama il pulsante «Carica»: il banco spiega che le immagini restano sul computer. Il pizzico del trackpad di Safari arriva come gesto e ingrandisce. Senza lavoratore o tela fuori schermo, il filo mostra carte vuote. Senza schermo intero, il comando non c'è. Più avanti: il salvataggio diventa uno scaricamento con il nome proposto, e il messaggio dice che il file è nella cartella degli scaricamenti; niente cartelle recenti; buste solo per la sessione.
 - **Lettura delle immagini.** JPG, PNG, WebP, GIF e BMP li legge il browser. L'orientamento scritto dalle fotocamere viene rispettato. HEIC si prova ad aprire come le altre: Safari ci riesce da solo, Chrome ed Edge no, e allora compare la scheda (decisione D2). Nessuna libreria aggiunta.
-- **Scrittura delle immagini.** JPG, PNG e WebP con `canvas.toBlob` (su Safari la scrittura WebP va verificata). BMP con un piccolo codificatore scritto apposta. GIF con un codificatore che riduce i colori a 256 (vedi decisione D10).
+- **Scrittura delle immagini.** JPG, PNG e WebP con `canvas.toBlob` (su Safari la scrittura WebP va verificata). BMP con un piccolo codificatore scritto apposta. Niente scrittura GIF: una GIF sistemata si salva in PNG (decisione D10).
 - **Miniature.** Create in un worker, una alla volta, solo per quelle visibili sul filo, e tenute in memoria finché la cartella resta aperta. Una cartella con mille immagini deve restare fluida.
 - **Organizzazione.** Sorgenti in `src/`, divisi per argomento. Un piccolo script in Node monta la versione pubblicata. Nessuna dipendenza da installare per montare.
 - **Prove.** Playwright con Chromium. Le prove aprono una cartella di immagini generate apposta, una per formato e una per ogni caso difficile (nome con accenti e spazi, file rovinato, file che non è un'immagine, immagine enorme, GIF animata, foto con orientamento da fotocamera). Per il salvataggio si usa lo spazio privato del browser (OPFS) al posto delle finestre di sistema, e si simulano gli errori: permesso negato, nome già esistente, scrittura interrotta, cartella sparita.
@@ -185,7 +185,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D9. Bordi dopo il raddrizzamento.** Decisa l'11 dicembre 2026: opzione A. L'immagine si taglia da sola per togliere gli angoli vuoti, e un avviso dice la misura nuova. Ora è tra le scelte fatte.
 
-**D10. Salvare in GIF.** Il GIF ha al massimo 256 colori. Proposta: si può salvare in GIF solo un'immagine ferma, con un avviso che i colori possono cambiare. Le GIF animate si guardano ma non si modificano. *Raccomando* questa soluzione per la prima versione.
+**D10. Salvare in GIF.** Decisa l'11 dicembre 2026: Menabò apre e mostra le GIF, ferme e animate, ma non salva in GIF. Se si sistema una GIF, la copia esce in PNG, che tiene tutti i colori e la trasparenza. Le GIF animate si guardano ma non si modificano.
 
 **D11. Conferme.** Proposta: si chiede conferma prima di chiudere una foto con modifiche non salvate, prima di togliere una copia appena salvata (D5) e prima di svuotare o eliminare una busta. Salvare una copia non chiede conferma, perché non distrugge nulla, ma mostra sempre il messaggio finale. *Raccomando* questo elenco: poche conferme, solo dove si può perdere qualcosa.
 
