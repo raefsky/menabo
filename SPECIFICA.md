@@ -24,6 +24,7 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **Qualità di JPG e WebP** (decisione D7, presa l'11 dicembre 2026): tre scelte, «Leggera», «Buona» e «Massima», con «Buona» già scelta. Accanto, il peso previsto del file.
 - **Annullare un salvataggio** (decisione D5, presa l'11 dicembre 2026): subito dopo il salvataggio il messaggio offre «Annulla», che toglie la copia appena creata, dopo una conferma. Vale solo per le copie fatte in quella sessione: un file che Menabò non ha creato non si cancella mai.
 - **Metadati nella copia** (decisione D3, presa l'11 dicembre 2026): la copia non porta nessun metadato, né data di scatto, né fotocamera, né posizione, né altro. La massima riservatezza possibile. L'originale non cambia. L'app lo dice una volta, in parole semplici.
+- **Conferme** (decisione D11, presa l'11 dicembre 2026): solo dove si può perdere qualcosa. Prima di lasciare una foto con modifiche non salvate, prima di ricaricare o chiudere la pagina con modifiche non salvate, prima di togliere una copia appena salvata. Salvare non chiede conferma, ma alla fine c'è sempre un messaggio con nome e cartella.
 - **Caratteri** (decisione D8, presa l'11 dicembre 2026): Bodoni Moda per i titoli, Oswald per i comandi, Libre Franklin per le frasi. Tutti con licenza SIL Open Font License 1.1 e inclusi nell'app.
 
 ## 3. Principi
@@ -187,7 +188,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D10. Salvare in GIF.** Decisa l'11 dicembre 2026: Menabò apre e mostra le GIF, ferme e animate, ma non salva in GIF. Se si sistema una GIF, la copia esce in PNG, che tiene tutti i colori e la trasparenza. Le GIF animate si guardano ma non si modificano.
 
-**D11. Conferme.** Proposta: si chiede conferma prima di chiudere una foto con modifiche non salvate, prima di togliere una copia appena salvata (D5) e prima di svuotare o eliminare una busta. Salvare una copia non chiede conferma, perché non distrugge nulla, ma mostra sempre il messaggio finale. *Raccomando* questo elenco: poche conferme, solo dove si può perdere qualcosa.
+**D11. Conferme.** Decisa l'11 dicembre 2026: si chiede conferma prima di lasciare una foto con modifiche non salvate, prima di ricaricare o chiudere la pagina con modifiche non salvate, e prima di togliere una copia appena salvata (D5). Salvare una copia non chiede conferma, perché non distrugge nulla, ma mostra sempre il messaggio finale con nome e cartella. Le conferme per le buste si decideranno con la loro tappa.
 
 **D12. Ordine delle immagini.** Proposta: per nome, con i numeri in ordine naturale. Un comando sul filo permette di ordinarle per data. *Raccomando* di aggiungere l'ordine per data solo se serve.
 
@@ -199,7 +200,7 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D16. Capovolgere.** Decisa l'11 dicembre 2026: un solo attrezzo, "Specchia", che scambia destra e sinistra. Il capovolgimento dall'alto in basso si ottiene specchiando e ruotando due volte. Ora è tra le scelte fatte.
 
-Nota sulla D11: dalla tappa 6, tornare a guardare con modifiche non salvate chiede conferma, come propone la D11. La conferma dice che l'originale resta com'era. Il resto della D11 resta da decidere. Proposta in più, nata provando la tappa 7: se ci sono modifiche non salvate, prima di ricaricare o chiudere la pagina il browser chiede se andare via davvero.
+Nota sulla D11: la conferma prima di lasciare una foto c'è dalla tappa 6; quella prima di ricaricare o chiudere la pagina è nata provando la tappa 7.
 
 ## 9. Piano a tappe
 
