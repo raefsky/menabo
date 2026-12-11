@@ -191,6 +191,10 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D15. Arrivati in fondo.** Opzione A: all'ultima foto la freccia destra non fa nulla, e la manina destra si ritira. Opzione B: si ricomincia dalla prima. *Raccomando A*: si capisce sempre dove si è. Nella tappa 2 l'app fa così in via provvisoria.
 
+**D16. Capovolgere.** Nella sezione 4.2 "capovolgere" può voler dire due cose. Opzione A: un solo attrezzo, "Specchia", che scambia destra e sinistra; il capovolgimento dall'alto in basso si ottiene specchiando e ruotando due volte. Opzione B: due attrezzi, "Specchia" e "Capovolgi". *Raccomando A*: un attrezzo in meno, e per disegni e grafica serve quasi sempre lo specchio. Nella tappa 6 l'app fa così in via provvisoria.
+
+Nota sulla D11: dalla tappa 6, tornare a guardare con modifiche non salvate chiede conferma, come propone la D11. La conferma dice che l'originale resta com'era. Il resto della D11 resta da decidere.
+
 ## 9. Piano a tappe
 
 Ogni tappa è piccola, ha un suo ramo e una sua pull request. A fine tappa si dice cosa è stato verificato e cosa no, e si aspetta il via libera.

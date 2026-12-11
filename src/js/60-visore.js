@@ -77,6 +77,7 @@ async function mostra(indice) {
     cartolina.hidden = false;
     nascondiCartellino();
     nuovaFotoNellaLente(0, 0);
+    cmdSistema.hidden = true;
   } else {
     cartolina.hidden = true;
     nuovaFotoNellaLente(esito.larghezza, esito.altezza);
@@ -85,6 +86,7 @@ async function mostra(indice) {
     foto.dataset.nome = voce.nome;
     foto.hidden = false;
     riempiCartellino(voce, esito);
+    cmdSistema.hidden = false;
   }
   annuncio.textContent = `${voce.nome}, ${indice + 1} di ${stato.voci.length}`;
 
@@ -123,7 +125,7 @@ cmdPrecedente.addEventListener('click', vaiPrecedente);
 cmdSuccessiva.addEventListener('click', vaiSuccessiva);
 
 document.addEventListener('keydown', (e) => {
-  if (visore.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (visore.hidden || document.body.classList.contains('sistemando') || e.altKey || e.ctrlKey || e.metaKey) return;
   if (document.querySelector('dialog[open]')) return;
   const azioni = {
     ArrowRight: vaiSuccessiva,
@@ -146,7 +148,7 @@ let timerQuieto = 0;
 function svegliaComandi() {
   document.body.classList.remove('quieto');
   clearTimeout(timerQuieto);
-  if (!visore.hidden) {
+  if (!visore.hidden && !document.body.classList.contains('sistemando')) {
     timerQuieto = setTimeout(() => {
       document.body.classList.add('quieto');
       nascondiCartellino();

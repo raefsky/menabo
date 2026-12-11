@@ -75,6 +75,14 @@ In Chromium toglie le funzioni che Safari e Firefox non hanno (la scelta della c
 
 Passando una cartella dal disco, Playwright consegna vuoti i file con gli accenti nel nome: per questo questa prova usa nomi senza accenti. Gli accenti sono provati in `prova-prima-foto.mjs`, dove la cartella sta nello spazio privato del browser.
 
+Per la tappa 6, ruotare e specchiare:
+
+```bash
+node strumenti/prova-ruotare.mjs
+```
+
+L'immagine di prova ha quattro quadrati di colore diverso. La prova tiene un suo modello degli angoli, indipendente dal codice dell'app, e a ogni passo lo confronta con i colori agli angoli del "dopo": quaranta passi a caso tra ruotare, specchiare, annullare e ripetere. Controlla anche scorciatoie, conferma prima di perdere le modifiche, frecce bloccate mentre si sistema, e che il file originale resti identico byte per byte.
+
 Per aprire l'app a mano sul proprio computer:
 
 ```bash

@@ -144,7 +144,7 @@ await pagina.evaluate(() => document.fonts.ready);
 controlla(await pagina.locator('h1').textContent() === 'Menabò', 'senza rete l\'app si apre lo stesso');
 controlla(await pagina.evaluate(() => [...document.fonts].some((f) => f.family.includes('Bodoni Moda') && f.status === 'loaded')), 'senza rete i caratteri ci sono');
 await pagina.click('#cmd-info');
-await pagina.click('.chiudi');
+await pagina.click('#scheda-info .chiudi');
 controlla(await scheda.isHidden(), 'senza rete i comandi funzionano');
 await contesto.setOffline(false);
 

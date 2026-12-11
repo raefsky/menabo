@@ -39,6 +39,16 @@
       <path class="finestrella" d="M18 39 H30"/>
     </svg>
   </button>
+  <button type="button" class="comando solo-guardando" id="cmd-sistema" aria-label="Sistema questa foto" data-nome="Sistema questa foto">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <!-- la squadra e la matita del ritoccatore -->
+      <path class="squadra" d="M7 41 V9 L39 41 Z"/>
+      <path class="squadra-vuoto" d="M13 35 V23 L25 35 Z"/>
+      <path class="matita" d="M30 8 L41 19 L24 36 L18 37 L19 31 Z"/>
+      <path class="punta" d="M18 37 L19 31 L24 36 Z"/>
+      <path class="ghiera" d="M26 12 L37 23"/>
+    </svg>
+  </button>
   <button type="button" class="comando solo-guardando" id="cmd-schermo" aria-label="Schermo intero" data-nome="Schermo intero">
     <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
       <!-- l'ingranditore della camera oscura: colonna, testa, obiettivo, piano -->
@@ -151,6 +161,81 @@
     </div>
   </div>
 </section>
+<section class="banco-lavoro" id="banco-lavoro" aria-label="Sistemare la foto" hidden>
+  <figure class="pannello">
+    <figcaption>Prima</figcaption>
+    <div class="cornice"><img id="prima" alt=""></div>
+  </figure>
+  <figure class="pannello">
+    <figcaption>Dopo</figcaption>
+    <div class="cornice"><canvas id="dopo" role="img" aria-label="La foto come diventa"></canvas></div>
+  </figure>
+  <div class="attrezzi" role="toolbar" aria-label="Attrezzi">
+    <button type="button" class="comando attrezzo" id="cmd-ruota-sinistra" aria-label="Ruota a sinistra" data-nome="Ruota a sinistra">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- una squadra che gira, con la freccia del verso -->
+        <path class="squadra" transform="translate(48 0) scale(-1 1)" d="M12 38 V16 L34 38 Z"/>
+        <path class="squadra-vuoto" transform="translate(48 0) scale(-1 1)" d="M16.5 33.5 V26 L24 33.5 Z"/>
+        <path class="verso" transform="translate(48 0) scale(-1 1)" d="M22 9 A16 16 0 0 1 40 22"/>
+        <path class="punta-verso" transform="translate(48 0) scale(-1 1)" d="M36 21 L40 22.5 L42 18.5"/>
+      </svg>
+    </button>
+    <button type="button" class="comando attrezzo" id="cmd-ruota-destra" aria-label="Ruota a destra" data-nome="Ruota a destra">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- una squadra che gira, con la freccia del verso -->
+        <path class="squadra" d="M12 38 V16 L34 38 Z"/>
+        <path class="squadra-vuoto" d="M16.5 33.5 V26 L24 33.5 Z"/>
+        <path class="verso" d="M22 9 A16 16 0 0 1 40 22"/>
+        <path class="punta-verso" d="M36 21 L40 22.5 L42 18.5"/>
+      </svg>
+    </button>
+    <button type="button" class="comando attrezzo" id="cmd-specchia" aria-label="Specchia" data-nome="Specchia">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- due squadre una di fronte all'altra, con l'asse dello specchio -->
+        <path class="squadra" d="M21 38 V12 L5 38 Z"/>
+        <path class="squadra-ombra" d="M27 38 V12 L43 38 Z"/>
+        <path class="asse" d="M24 6 V42"/>
+      </svg>
+    </button>
+    <span class="separa" aria-hidden="true"></span>
+    <button type="button" class="comando attrezzo" id="cmd-annulla" aria-label="Annulla" data-nome="Annulla" data-tasto="⌘Z">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- la gomma, con la freccia che torna indietro -->
+        <path class="gomma" d="M10 30 L24 16 L34 26 L20 40 H14 Z"/>
+        <path class="fascetta" d="M17 23 L27 33"/>
+        <path class="verso" d="M30 9 A9 9 0 0 1 42 17"/>
+        <path class="punta-verso" d="M30 5 L29.5 9.5 L34 10"/>
+      </svg>
+    </button>
+    <button type="button" class="comando attrezzo" id="cmd-ripeti" aria-label="Ripeti" data-nome="Ripeti" data-tasto="⇧⌘Z">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- la gomma, con la freccia che va avanti -->
+        <path class="gomma" d="M10 30 L24 16 L34 26 L20 40 H14 Z"/>
+        <path class="fascetta" d="M17 23 L27 33"/>
+        <path class="verso" d="M42 17 A9 9 0 0 0 30 9"/>
+        <path class="punta-verso" d="M42 13 L42 17.5 L37.5 18"/>
+      </svg>
+    </button>
+    <span class="separa" aria-hidden="true"></span>
+    <button type="button" class="comando attrezzo" id="cmd-guarda" aria-label="Torna a guardare" data-nome="Torna a guardare" data-tasto="Esc">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- l'occhio di chi guarda: torna a guardare -->
+        <path class="occhio-contorno" d="M4 24 Q24 6 44 24 Q24 42 4 24 Z"/>
+        <circle class="iride" cx="24" cy="24" r="7"/>
+        <circle class="pupilla" cx="24" cy="24" r="2.5"/>
+      </svg>
+    </button>
+  </div>
+</section>
+
+<dialog class="scheda conferma" id="conferma-lascia" aria-labelledby="conferma-titolo">
+  <h2 id="conferma-titolo">Lasci le modifiche?</h2>
+  <p>Le modifiche a questa foto non sono salvate. Se torni a guardare, le perdi. La foto originale resta com'era.</p>
+  <form method="dialog" class="scelte">
+    <button class="chiudi principale" value="resta" autofocus>Continua a sistemare</button>
+    <button class="chiudi" value="lascia">Torna a guardare senza salvare</button>
+  </form>
+</dialog>
 <p class="solo-lettori" id="annuncio" aria-live="polite"></p>
 <input type="file" id="scegli-file" webkitdirectory multiple hidden>
 
