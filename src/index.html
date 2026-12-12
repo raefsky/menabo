@@ -129,15 +129,25 @@
   </section>
 </main>
 
+<aside class="portatimbri" id="portatimbri" aria-label="I timbri">
+  <h2 class="titolo-timbri">Timbri</h2>
+  <ul class="timbri" id="timbri"></ul>
+  <button type="button" class="nuovo-timbro" id="cmd-nuovo-timbro">Nuovo timbro</button>
+  <button type="button" class="sistema-timbri" id="cmd-sistema-timbri" hidden>Sistema i timbri</button>
+  <p class="nota-timbri" id="nota-timbri"></p>
+</aside>
+
 <section class="visore" id="visore" aria-label="Camera oscura" tabindex="-1" hidden>
   <div class="testa-oscura">
     <button type="button" class="nastro" id="cmd-tavolo">← torna al tavolo</button>
     <p class="contatore" id="contatore" aria-hidden="true"></p>
+    <p class="segni-foto" id="segni-foto" aria-hidden="true"></p>
   </div>
   <img class="foto" id="foto" alt="">
   <div class="cartolina" id="cartolina" hidden>
     <p class="cartolina-titolo" id="cartolina-titolo"></p>
     <p class="cartolina-nome" id="cartolina-nome"></p>
+    <button type="button" class="chiudi" id="cmd-togli-segno" hidden></button>
   </div>
   <div class="attesa" id="attesa" aria-hidden="true" hidden></div>
   <div class="cartellino-info" id="cartellino-info" aria-hidden="true" hidden>
@@ -268,6 +278,9 @@
       <input type="text" id="salva-nome" autocomplete="off" spellcheck="false" maxlength="120">
       <span id="salva-estensione">.jpg</span>
     </div>
+    <fieldset class="scelta-parole" id="salva-destino" hidden>
+      <legend>Destino</legend>
+    </fieldset>
     <fieldset class="scelta-parole" id="salva-formato">
       <legend>Formato</legend>
       <label><input type="radio" name="formato" value="jpg"><span>JPG</span></label>
@@ -291,6 +304,45 @@
       <button type="button" class="chiudi" id="cmd-altra-cartella" hidden>Scegli un'altra cartella</button>
       <button class="chiudi" value="lascia">Lascia stare</button>
     </div>
+  </form>
+</dialog>
+
+<dialog class="scheda timbro-scheda" id="scheda-timbro" aria-labelledby="timbro-titolo">
+  <h2 id="timbro-titolo">Nuovo timbro</h2>
+  <form method="dialog" id="modulo-timbro">
+    <label class="etichetta-campo" for="timbro-nome">Nome</label>
+    <div class="campo-nome"><input type="text" id="timbro-nome" autocomplete="off" maxlength="24" placeholder="per esempio Blog"></div>
+    <div id="scelta-cartella-timbro">
+      <p class="etichetta-campo">Cartella delle copie</p>
+      <p class="cartella-timbro"><span id="timbro-cartella"></span></p>
+      <button type="button" class="chiudi" id="cmd-timbro-cartella">Scegli la cartella</button>
+    </div>
+    <p class="nota" id="timbro-nota-ridotto" hidden>Su questo browser le copie vanno nella cartella dei Download, e i segni valgono finché la pagina resta aperta.</p>
+    <p class="errore" id="timbro-errore" role="alert" hidden></p>
+    <div class="scelte">
+      <button class="chiudi principale" value="fatto">Fatto</button>
+      <button class="chiudi" value="lascia">Lascia stare</button>
+      <button type="button" class="chiudi togli" id="cmd-togli-timbro" hidden>Togli il timbro</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="scheda conferma" id="conferma-togli-timbro" aria-labelledby="togli-timbro-titolo">
+  <h2 id="togli-timbro-titolo">Togli il timbro?</h2>
+  <p id="togli-timbro-testo"></p>
+  <form method="dialog" class="scelte">
+    <button class="chiudi principale" value="tieni" autofocus>Tieni il timbro</button>
+    <button class="chiudi" value="togli">Togli il timbro</button>
+  </form>
+</dialog>
+
+<dialog class="scheda" id="scheda-timbri" aria-labelledby="timbri-titolo">
+  <h2 id="timbri-titolo">I timbri</h2>
+  <ul class="elenco-timbri" id="elenco-timbri"></ul>
+  <p class="nota">Un clic su un timbro, tenendo premuto ⌥ (Alt), lo cambia. Un doppio clic mostra le sue foto.</p>
+  <form method="dialog" class="scelte">
+    <button type="button" class="chiudi" id="cmd-timbri-nuovo">Nuovo timbro</button>
+    <button class="chiudi" value="chiudi">Chiudi</button>
   </form>
 </dialog>
 

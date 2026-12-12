@@ -4,9 +4,9 @@
 const sceltaFile = document.getElementById('scegli-file');
 const invito = document.getElementById('invito');
 const modoRidotto = !('showDirectoryPicker' in window);
-// La cartella aperta, per salvare le copie accanto alle foto. Nel modo ridotto non c'è:
-// le copie vanno nei Download.
-let cartellaAperta = null;
+// Ogni foto ricorda la sua cartella, per salvare le copie accanto a lei, e una chiave
+// con cui i timbri la ritrovano. Nel modo ridotto la cartella non c'è: le copie vanno nei Download,
+// e i timbri valgono finché la pagina resta aperta.
 document.getElementById('nota-carica').hidden = !modoRidotto;
 
 async function apriCartella() {
@@ -26,17 +26,17 @@ async function apriCartella() {
   }
   let voci;
   try {
+    const idCartella = await registraCartella(cartella);
     voci = [];
     for await (const elemento of cartella.values()) {
       if (elemento.kind === 'file' && eImmagine(elemento.name)) {
-        voci.push({ nome: elemento.name, prendi: () => elemento.getFile() });
+        voci.push({ nome: elemento.name, cartella, chiave: `${idCartella}/${elemento.name}`, prendi: () => elemento.getFile() });
       }
     }
   } catch {
     mostraInvito('Non riesco a leggere questa cartella. Forse è stata spostata, o non ho il permesso di aprirla.');
     return;
   }
-  cartellaAperta = cartella;
   caricaVoci(voci, cartella.name);
 }
 
@@ -49,9 +49,8 @@ sceltaFile.addEventListener('change', () => {
   const nomeCartella = percorso(tutti[0]).length > 1 ? percorso(tutti[0])[0] : '';
   const voci = tutti
     .filter((file) => percorso(file).length <= 2 && eImmagine(file.name))
-    .map((file) => ({ nome: file.name, prendi: async () => file }));
+    .map((file) => ({ nome: file.name, cartella: null, chiave: `r/${nomeCartella}/${file.name}`, prendi: async () => file }));
   sceltaFile.value = '';
-  cartellaAperta = null;
   caricaVoci(voci, nomeCartella);
 });
 
@@ -65,6 +64,7 @@ function caricaVoci(voci, nomeCartella) {
     return;
   }
   mostraProvino(voci, nomeCartella);
+  ricordaVistaCartella(voci, nomeCartella);
 }
 
 function mostraInvito(frase) {

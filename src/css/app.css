@@ -520,3 +520,111 @@ body.sistemando .visore, body.sistemando #cmd-apri, body.sistemando #cmd-lente, 
 .biglietto p { margin: 0; }
 .biglietto-scelte { display: flex; gap: .6rem; justify-content: flex-end; margin-top: .4rem; }
 .biglietto-scelte [hidden] { display: none; }
+
+/* ===== I timbri: il portatimbri, le impronte, le schede ===== */
+/* Sul tavolo il portatimbri sta a destra del provino; in camera oscura scende in basso, piccolo */
+.tavolo { padding-right: 16.5rem; }
+.portatimbri {
+  position: fixed; z-index: 3; right: 1.6rem; top: 7.2rem; width: 13rem;
+  max-height: calc(100vh - 8.5rem); overflow-y: auto;
+  padding: .9rem .9rem 1rem;
+  background: linear-gradient(#a37a52, #8c6239); color: #fbf1ea;
+  border-radius: 3px;
+  box-shadow: 0 1rem 1.6rem -.8rem rgba(59, 42, 26, .7), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.titolo-timbri { margin: 0 0 .6rem; font-family: var(--comandi); font-weight: 400; font-size: .85rem; letter-spacing: .22em; text-transform: uppercase; color: #f3e2cf; }
+.timbri { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.timbro {
+  display: flex; align-items: center; gap: .6rem; width: 100%;
+  padding: .3rem .4rem; border: 0; border-radius: 3px; cursor: pointer;
+  background: rgba(40, 24, 12, .18); color: inherit; text-align: left;
+}
+.timbro:hover { background: rgba(40, 24, 12, .3); }
+.timbro:focus-visible { outline: 2px dashed #fbf1ea; outline-offset: 2px; }
+.timbro svg { flex: none; width: 2.2rem; height: 2.5rem; overflow: visible; }
+.pomo-timbro { fill: #5e3b22; }
+.collo-timbro { fill: #4b2e1b; }
+.zoccolo-timbro { fill: #2f221d; }
+.gomma-inchiostro { fill: var(--inchiostro); }
+.timbro .nome {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--comandi); font-size: 1rem; letter-spacing: .12em; text-transform: uppercase;
+  padding: .1rem .35rem; border: 3px double transparent;
+}
+/* La foto scelta ha questo timbro: il nome si vede stampato */
+.timbro[aria-pressed="true"] .nome { color: var(--inchiostro); background: #f7efe2; border-color: var(--inchiostro); rotate: -2deg; }
+.timbro .tasto { font-family: var(--comandi); font-size: .7rem; color: #f3e2cf; opacity: .8; }
+.timbro.preme svg { animation: premi-timbro .3s ease-out; }
+@keyframes premi-timbro { 40% { transform: translateY(.45rem) scaleY(.92); } }
+.nuovo-timbro, .sistema-timbri {
+  display: block; width: 100%; margin-top: .6rem; padding: .45rem .5rem;
+  background: none; color: #fbf1ea; cursor: pointer;
+  font-family: var(--titoli); font-style: italic; font-size: 1rem;
+  border: 1.5px dashed rgba(251, 241, 234, .6); border-radius: 3px;
+}
+.sistema-timbri { border-style: solid; border-color: transparent; text-decoration: underline; text-underline-offset: .2em; margin-top: .2rem; }
+.sistema-timbri[hidden] { display: none; }
+.nuovo-timbro:hover, .nuovo-timbro:focus-visible, .sistema-timbri:hover, .sistema-timbri:focus-visible { background: rgba(40, 24, 12, .25); outline: none; }
+.nota-timbri { margin: .7rem 0 0; font-size: .85rem; line-height: 1.35; color: #fbf1ea; }
+.nota-timbri:empty { display: none; }
+
+body.guardando .portatimbri {
+  top: auto; right: auto; left: 50%; bottom: 1rem; translate: -50% 0;
+  width: auto; max-width: calc(100vw - 4rem); max-height: none;
+  display: flex; align-items: center; gap: .5rem; padding: .4rem .6rem;
+  background: rgba(20, 17, 17, .82); box-shadow: 0 0 0 1px #3a2a25;
+  transition: opacity .4s;
+}
+body.guardando .titolo-timbri, body.guardando .sistema-timbri, body.guardando .nota-timbri { display: none; }
+body.guardando .timbri { display: flex; gap: .4rem; }
+body.guardando .timbro { background: none; color: var(--avorio); padding: .2rem .35rem; }
+body.guardando .timbro svg { width: 1.5rem; height: 1.7rem; }
+body.guardando .timbro .nome { font-size: .85rem; }
+body.guardando .nuovo-timbro { width: auto; margin: 0; padding: .25rem .6rem; font-size: .9rem; border-color: rgba(239, 230, 210, .4); color: var(--avorio-spento); }
+body.quieto .portatimbri:not(:hover):not(:focus-within) { opacity: 0; pointer-events: none; }
+/* Mentre si sistema, il portatimbri si fa da parte (dopo le regole della camera oscura, che altrimenti vincerebbero) */
+body.sistemando .portatimbri { display: none; }
+
+/* L'impronta del timbro, sul provino e in camera oscura */
+.impronta {
+  display: inline-block;
+  padding: .05rem .4rem 0; border: 3px double var(--inchiostro); border-radius: 2px;
+  font-family: var(--comandi); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; line-height: 1.3;
+  color: var(--inchiostro); background: rgba(247, 239, 226, .82);
+  white-space: nowrap;
+}
+.impronta.nuova { animation: impronta .32s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes impronta { from { scale: 1.5; opacity: 0; } to { scale: 1; opacity: 1; } }
+.miniatura .segni {
+  position: absolute; right: .3rem; top: .3rem; z-index: 3;
+  display: flex; flex-direction: column; align-items: flex-end; gap: .2rem;
+  pointer-events: none;
+}
+.segni-foto { margin: 0; display: flex; gap: .4rem; }
+.segni-foto .impronta { font-size: .8rem; }
+.cartolina #cmd-togli-segno { margin-top: .9rem; }
+.cartolina #cmd-togli-segno[hidden] { display: none; }
+
+/* Il provino di un timbro: come tornare alla cartella, e i permessi da dare */
+.nota-matita .torna-cartella { margin-left: .6rem; font-size: .95rem; vertical-align: .1rem; }
+.nota-matita .permesso { display: block; margin-top: .5rem; font-style: normal; font-family: var(--testi); font-size: .95rem; color: var(--grafite); }
+.nota-matita .permesso .chiudi { margin: 0 0 0 .5rem; padding: .25rem .8rem; }
+
+.timbro-scheda { width: min(28rem, 92vw); }
+.timbro-scheda form { margin-top: 1rem; }
+#scelta-cartella-timbro { margin-top: 1.2rem; }
+#scelta-cartella-timbro[hidden] { display: none; }
+.cartella-timbro { margin: 0 0 .3rem; }
+.timbro-scheda .chiudi.togli { margin-left: auto; border-color: transparent; color: var(--lapis); text-decoration: underline; text-underline-offset: .2em; }
+.timbro-scheda .chiudi.togli[hidden] { display: none; }
+.elenco-timbri { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .6rem; }
+.elenco-timbri li { display: flex; align-items: center; gap: .6rem; }
+.elenco-timbri li > span { flex: 1; min-width: 0; }
+.elenco-timbri .nome { display: block; font-family: var(--comandi); text-transform: uppercase; letter-spacing: .12em; color: var(--inchiostro); }
+.elenco-timbri .dove { display: block; font-size: .85rem; color: var(--grafite-chiara); }
+.elenco-timbri .chiudi { margin: 0; padding: .25rem .8rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .timbro.preme svg, .impronta.nuova { animation: none; }
+  body.guardando .portatimbri { transition: none; }
+}

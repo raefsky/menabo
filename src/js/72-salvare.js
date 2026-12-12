@@ -38,6 +38,9 @@ let ultimaCopia = null; // { cartella, nome, dove, peso, data }
 // Dove salvare se la cartella della foto non va: la sceglie chi salva, e vale finché resta aperta la stessa cartella
 let altraCartella = null;
 let cartellaDiPrima = null;
+// I destini possibili per la foto: uno per ogni suo timbro, e la sottocartella «Menabò» (decisione D17)
+let destini = [];
+const salvaDestino = document.getElementById('salva-destino');
 lavoro.salvata = null; // il passo della storia che è già in una copia
 
 const daSalvare = () => eModificata() && attuale() !== lavoro.salvata;
@@ -207,10 +210,34 @@ async function aggiornaScheda() {
   }
 }
 
+// Dove va la copia: { radice: la cartella (o null per i Download), sotto: la sottocartella, o null }
+function destinoScelto() {
+  if (altraCartella) return { radice: altraCartella, sotto: null };
+  const scelta = salvaDestino.querySelector('input:checked');
+  return destini[scelta ? Number(scelta.value) : 0] || { radice: null, sotto: null };
+}
+const doveInParole = (d) => (d.sotto ? `nella cartella «${d.sotto}», dentro ${d.radice.name}` : `nella cartella ${d.radice.name}`);
+
 function diciDove() {
-  if (altraCartella) salvaDove.textContent = `Nasce nella cartella ${altraCartella.name}.`;
-  else if (cartellaAperta) salvaDove.textContent = `Nasce nella cartella «${CARTELLA_COPIE}», dentro ${cartellaAperta.name}.`;
-  else salvaDove.textContent = 'Il browser la mette nella cartella dei Download.';
+  const d = destinoScelto();
+  salvaDove.textContent = d.radice ? `Nasce ${doveInParole(d)}.` : 'Il browser la mette nella cartella dei Download.';
+}
+
+function preparaDestini(voce) {
+  const daTimbri = timbriDellaFoto(voce).map((t) => ({ radice: t.cartella, sotto: null, nome: t.nome }));
+  destini = [...daTimbri, { radice: voce.cartella || null, sotto: voce.cartella ? CARTELLA_COPIE : null, nome: 'Menabò' }];
+  salvaDestino.querySelectorAll('label').forEach((l) => l.remove());
+  destini.forEach((d, i) => {
+    const l = document.createElement('label');
+    const r = document.createElement('input');
+    r.type = 'radio'; r.name = 'destino'; r.value = i; r.checked = i === 0;
+    const parola = document.createElement('span');
+    parola.textContent = d.nome;
+    l.append(r, parola);
+    salvaDestino.append(l);
+  });
+  // Senza timbri c'è un solo destino: non c'è niente da scegliere
+  salvaDestino.hidden = destini.length < 2;
 }
 
 function mostraErrore(frase, conAltraCartella) {
@@ -221,8 +248,10 @@ function mostraErrore(frase, conAltraCartella) {
 
 function apriSchedaSalva() {
   if (bancoLavoro.hidden || !foto.complete || schedaSalva.open) return;
-  if (cartellaDiPrima !== cartellaAperta) { altraCartella = null; cartellaDiPrima = cartellaAperta; }
+  const voce = stato.voci[stato.indice];
+  if (cartellaDiPrima !== voce.cartella) { altraCartella = null; cartellaDiPrima = voce.cartella; }
   nascondiBiglietto();
+  preparaDestini(voce);
   const formato = formatoDiPartenza(lavoro.nome);
   schedaSalva.querySelector(`input[name="formato"][value="${formato}"]`).checked = true;
   salvaNome.value = `${nomeSenzaEstensione(lavoro.nome)} menabò`;
@@ -235,7 +264,9 @@ function apriSchedaSalva() {
   aggiornaScheda();
 }
 
-schedaSalva.addEventListener('change', (e) => { if (e.target.type === 'radio') aggiornaScheda(); });
+schedaSalva.addEventListener('change', (e) => {
+  if (e.target.name === 'destino') { diciDove(); mostraErrore('', false); } else if (e.target.type === 'radio') aggiornaScheda();
+});
 schedaSalva.addEventListener('close', () => { if (!bancoLavoro.hidden) cmdSalva.focus({ focusVisible: false }); });
 // «Salva la copia», e anche Invio nel nome: si salva, e la scheda resta aperta finché non è fatto
 document.getElementById('modulo-salva').addEventListener('submit', (e) => {
@@ -291,15 +322,15 @@ async function permessoDiScrivere(cartella) {
 
 // Scrive il file. Se qualcosa va storto, toglie quello che ha appena creato:
 // non resta nessun file a metà, e nemmeno la cartella «Menabò» se era nuova e vuota.
-async function scriviCopia(base, estensione, blob) {
-  const radice = altraCartella || cartellaAperta;
+async function scriviCopia(base, estensione, blob, destino) {
+  const radice = destino.radice;
   let consentito;
   try { consentito = await permessoDiScrivere(radice); } catch { consentito = false; }
   if (!consentito) throw new ProblemaSalvando('permesso');
 
   let cartella = radice, cartellaNuova = false;
   try {
-    if (!altraCartella) {
+    if (destino.sotto) {
       try {
         cartella = await radice.getDirectoryHandle(CARTELLA_COPIE);
       } catch (errore) {
@@ -369,12 +400,13 @@ async function salvaCopia() {
   mostraErrore('', false);
   const passo = attuale();
   // Il permesso si chiede subito, finché il clic è fresco
-  const permesso = altraCartella || cartellaAperta ? permessoDiScrivere(altraCartella || cartellaAperta).catch(() => false) : null;
+  const destino = destinoScelto();
+  const permesso = destino.radice ? permessoDiScrivere(destino.radice).catch(() => false) : null;
   try {
     let blob;
     try { blob = await preparaCopia(formato, sceltaDi('qualita')); } catch { throw new ProblemaSalvando('codifica'); }
     if (permesso && !(await permesso)) throw new ProblemaSalvando('permesso');
-    if (!cartellaAperta && !altraCartella) {
+    if (!destino.radice) {
       const nome = `${base}.${uscita.estensione}`;
       scarica(nome, blob);
       ultimaCopia = null;
@@ -383,8 +415,8 @@ async function salvaCopia() {
       mostraBiglietto(`Fatto. La copia ${nome} è nella cartella dei Download.`, false);
       return;
     }
-    const copia = await scriviCopia(base, uscita.estensione, blob);
-    copia.dove = altraCartella ? `nella cartella ${altraCartella.name}` : `nella cartella «${CARTELLA_COPIE}», dentro ${cartellaAperta.name}`;
+    const copia = await scriviCopia(base, uscita.estensione, blob, destino);
+    copia.dove = doveInParole(destino);
     copia.passo = passo;
     ultimaCopia = copia;
     lavoro.salvata = passo;
@@ -392,7 +424,7 @@ async function salvaCopia() {
     mostraBiglietto(`Fatto. La copia ${copia.nome} è ${copia.dove}.`, true);
   } catch (errore) {
     const tipo = errore instanceof ProblemaSalvando ? errore.tipo : 'interrotta';
-    const nomeCartella = (altraCartella || cartellaAperta || {}).name || '';
+    const nomeCartella = (destino.radice || {}).name || '';
     const puoiScegliere = 'showDirectoryPicker' in window && tipo !== 'nomi' && tipo !== 'codifica';
     mostraErrore(FRASI_ERRORE[tipo](nomeCartella), puoiScegliere);
   } finally {

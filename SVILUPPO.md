@@ -99,6 +99,14 @@ node strumenti/prova-salvare.mjs
 
 Salva copie in tutti i formati (JPG con le tre qualità, PNG, WebP, BMP) e le riapre per controllare misure e colori. Controlla che il peso previsto sia quello vero, che nelle copie non resti nessun metadato (la foto di prova ha un blocco EXIF e un commento), i nomi con il numero, i caratteri vietati, le GIF che escono in PNG, l'annullamento del salvataggio e la domanda prima di chiudere la pagina. Poi prova gli errori uno per uno, guastando apposta il browser: permesso negato, disco pieno, scrittura interrotta a metà, formato che il browser non sa scrivere, cartella sparita. In ogni caso l'originale resta identico, non resta nessun file a metà e la scheda dice cosa è successo. Infine il modo ridotto, dove la copia si scarica.
 
+Tappa 10, i timbri:
+
+```
+node strumenti/prova-timbri.mjs
+```
+
+Crea, cambia e toglie i timbri; timbra con il clic e con i tasti da 1 a 9, sul provino e in camera oscura; ricarica la pagina e controlla che timbri e segni siano ancora lì. Salva una foto timbrata e controlla che la copia nasca nella cartella del timbro. Apre un timbro con foto da due cartelle, poi ne cancella una fuori da Menabò e controlla la scheda che lo dice; simula il permesso dimenticato dopo la chiusura del browser. Infine il modo ridotto, dove il timbro non ha cartella e i segni valgono finché la pagina resta aperta. Nessuna foto deve cambiare, byte per byte.
+
 Per aprire l'app a mano sul proprio computer:
 
 ```bash
