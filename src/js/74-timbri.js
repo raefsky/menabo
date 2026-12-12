@@ -21,17 +21,17 @@ const INCHIOSTRI = ['#b2392b', '#5b3f8c', '#2c4f86', '#2f6b3f', '#8a5a1e', '#7a2
 const inchiostroDi = (t) => INCHIOSTRI[t.inchiostro % INCHIOSTRI.length];
 
 // ---------- L'archivio nel browser ----------
-// Tre scaffali: i timbri, le cartelle conosciute, e i segni (una scheda per ogni foto timbrata).
+// Quattro scaffali: i timbri, i progetti, le cartelle conosciute, e i segni
+// (una scheda per ogni foto che ha un timbro o sta in un progetto).
 // Se il browser non lo permette, tutto vale finché la pagina resta aperta.
 const archivio = (() => {
   const apertura = new Promise((ok) => {
     try {
-      const r = indexedDB.open('menabo', 1);
+      const r = indexedDB.open('menabo', 2);
       r.onupgradeneeded = () => {
         const d = r.result;
-        d.createObjectStore('timbri', { keyPath: 'id', autoIncrement: true });
-        d.createObjectStore('cartelle', { keyPath: 'id', autoIncrement: true });
-        d.createObjectStore('segni', { keyPath: 'chiave' });
+        const scaffali = { timbri: { keyPath: 'id', autoIncrement: true }, cartelle: { keyPath: 'id', autoIncrement: true }, segni: { keyPath: 'chiave' }, progetti: { keyPath: 'id', autoIncrement: true } };
+        for (const [nome, forma] of Object.entries(scaffali)) if (!d.objectStoreNames.contains(nome)) d.createObjectStore(nome, forma);
       };
       r.onsuccess = () => ok(r.result);
       r.onerror = () => ok(null);
@@ -58,27 +58,41 @@ const archivio = (() => {
 
 const timbri = [];                 // { id, nome, cartella, inchiostro }
 const cartelleNote = new Map();    // id -> { id, handle, nome }
-const fotoSegnate = new Map();     // chiave della foto -> { chiave, cartellaId, nome, timbri: [id], voce? }
+const fotoSegnate = new Map();     // chiave della foto -> { chiave, cartellaId, nome, timbri: [id], progetti: [id], voce? }
+const progetti = [];               // { id, nome } (vedi 76-progetti.js)
 let soloInMemoria = 0;             // per gli id quando l'archivio non c'è
 
 const archivioPronto = (async () => {
   for (const t of await archivio.tutti('timbri')) timbri.push(t);
   timbri.sort((a, b) => a.id - b.id);
   for (const c of await archivio.tutti('cartelle')) cartelleNote.set(c.id, c);
-  for (const s of await archivio.tutti('segni')) fotoSegnate.set(s.chiave, s);
+  for (const s of await archivio.tutti('segni')) { s.progetti = s.progetti || []; fotoSegnate.set(s.chiave, s); }
+  for (const p of await archivio.tutti('progetti')) progetti.push(p);
+  progetti.sort((a, b) => a.id - b.id);
   disegnaPortatimbri();
+  disegnaMuro();
+  disegnaRecenti();
 })();
 
 // La stessa cartella, riaperta, ha sempre lo stesso numero: così i segni la ritrovano
 async function registraCartella(handle) {
   await archivioPronto;
+  // Ogni apertura la mette in cima alle cartelle recenti
   for (const c of cartelleNote.values()) {
-    try { if (await c.handle.isSameEntry(handle)) return c.id; } catch { /* cartella non più raggiungibile */ }
+    let stessa = false;
+    try { stessa = await c.handle.isSameEntry(handle); } catch { /* cartella non più raggiungibile */ }
+    if (!stessa) continue;
+    c.aperta = Date.now();
+    c.nome = handle.name;
+    archivio.metti('cartelle', c);
+    disegnaRecenti();
+    return c.id;
   }
-  const nuova = { handle, nome: handle.name };
+  const nuova = { handle, nome: handle.name, aperta: Date.now() };
   const id = await archivio.metti('cartelle', nuova);
   nuova.id = id !== undefined ? id : `m${++soloInMemoria}`;
   cartelleNote.set(nuova.id, nuova);
+  disegnaRecenti();
   return nuova.id;
 }
 
@@ -86,8 +100,25 @@ const daRicordare = (scheda) => typeof scheda.cartellaId === 'number';
 function salvaScheda(scheda) {
   if (!daRicordare(scheda)) return;
   const { voce, ...resto } = scheda; // la voce vive solo in memoria
-  if (resto.timbri.length) archivio.metti('segni', resto);
+  if (resto.timbri.length || resto.progetti.length) archivio.metti('segni', resto);
   else archivio.togli('segni', resto.chiave);
+}
+const schedaVuota = (s) => !s.timbri.length && !s.progetti.length;
+
+// La scheda di una foto: si crea la prima volta che riceve un timbro o entra in un progetto
+function schedaDi(voce) {
+  let scheda = fotoSegnate.get(voce.chiave);
+  if (!scheda) {
+    const id = voce.chiave.slice(0, voce.chiave.indexOf('/'));
+    scheda = { chiave: voce.chiave, cartellaId: /^\d+$/.test(id) ? Number(id) : id, nome: voce.nome, timbri: [], progetti: [] };
+    fotoSegnate.set(voce.chiave, scheda);
+  }
+  scheda.voce = voce;
+  return scheda;
+}
+// Una scheda vuota del modo ridotto non serve più, a meno che la foto sia sul provino di una raccolta
+function lasciaSeVuota(scheda) {
+  if (schedaVuota(scheda) && !daRicordare(scheda) && !['timbro', 'progetto'].includes(tavoloMostra.tipo)) fotoSegnate.delete(scheda.chiave);
 }
 
 function timbriDellaFoto(voce) {
@@ -118,7 +149,8 @@ function impronta(t, nuova = false) {
 function disegnaSegni(el, voce, nuovo = null) {
   el.querySelector('.segni')?.remove();
   const ts = timbriDellaFoto(voce);
-  el.setAttribute('aria-label', ts.length ? `${voce.nome}, timbri: ${ts.map((t) => t.nome).join(', ')}` : voce.nome);
+  const nelProgetto = disegnaPuntina(el, voce);
+  el.setAttribute('aria-label', (ts.length ? `${voce.nome}, timbri: ${ts.map((t) => t.nome).join(', ')}` : voce.nome) + nelProgetto);
   if (!ts.length) return;
   const box = document.createElement('span');
   box.className = 'segni';
@@ -132,6 +164,12 @@ function disegnaSegniFoto(nuovo = null) {
   const voce = stato.voci[stato.indice];
   if (visore.hidden || !voce) return;
   for (const t of timbriDellaFoto(voce)) segniFoto.append(impronta(t, t.id === nuovo));
+  if (nelProgettoAperto(voce)) {
+    const p = document.createElement('span');
+    p.className = 'in-progetto';
+    p.textContent = `nel progetto ${progettoAperto.nome}`;
+    segniFoto.append(p);
+  }
 }
 
 // ---------- Il portatimbri ----------
@@ -182,19 +220,12 @@ function dici(frase) {
 function timbra(t, indice = indiceScelto()) {
   const voce = indice >= 0 ? stato.voci[indice] : null;
   if (!voce) { dici('Scegli prima una foto sul provino.'); return false; }
-  let scheda = fotoSegnate.get(voce.chiave);
-  if (!scheda) {
-    const barra = voce.chiave.indexOf('/');
-    const id = voce.chiave.slice(0, barra);
-    scheda = { chiave: voce.chiave, cartellaId: /^\d+$/.test(id) ? Number(id) : id, nome: voce.nome, timbri: [] };
-    fotoSegnate.set(voce.chiave, scheda);
-  }
-  scheda.voce = voce;
+  const scheda = schedaDi(voce);
   const c = scheda.timbri.indexOf(t.id);
   const aggiunto = c < 0;
   if (aggiunto) scheda.timbri.push(t.id); else scheda.timbri.splice(c, 1);
   salvaScheda(scheda);
-  if (!scheda.timbri.length && !daRicordare(scheda) && tavoloMostra.tipo !== 'timbro') fotoSegnate.delete(voce.chiave);
+  lasciaSeVuota(scheda);
   const el = trovaFotogramma(indice);
   if (el) disegnaSegni(el, voce, aggiunto ? t.id : null);
   aggiornaPortatimbri();
@@ -334,7 +365,7 @@ confermaTogliTimbro.addEventListener('close', async () => {
     const c = s.timbri.indexOf(t.id);
     if (c >= 0) { s.timbri.splice(c, 1); salvaScheda(s); }
   }
-  if (tavoloMostra.tipo === 'timbro' && tavoloMostra.timbro === t) tornaAllaCartella();
+  if (tavoloMostra.tipo === 'timbro' && tavoloMostra.oggetto === t) tornaAllaCartella();
   disegnaPortatimbri();
   ridisegnaSegniVisibili();
   dici(`Il timbro ${t.nome} è stato tolto. Le foto sono dove erano.`);
@@ -378,7 +409,9 @@ document.getElementById('cmd-sistema-timbri').addEventListener('click', apriElen
 document.getElementById('cmd-timbri-nuovo').addEventListener('click', () => apriSchedaTimbro());
 
 // ---------- Aprire un timbro: il provino delle sue foto, da tutte le cartelle ----------
-let tavoloMostra = { tipo: 'vuota' }; // 'cartella' { voci, nome } oppure 'timbro' { timbro, ritorno }
+// Cosa c'è sul tavolo: niente, una cartella { voci, nome }, oppure una raccolta:
+// le foto di un timbro o di un progetto { tipo: 'timbro' | 'progetto', oggetto, ritorno }
+let tavoloMostra = { tipo: 'vuota' };
 
 function ricordaVistaCartella(voci, nome) {
   tavoloMostra = { tipo: 'cartella', voci, nome };
@@ -400,10 +433,17 @@ function voceDaScheda(s) {
   return s.voce;
 }
 
-async function apriTimbro(t) {
-  const schede = [...fotoSegnate.values()].filter((s) => s.timbri.includes(t.id));
+const RACCOLTE = {
+  timbro: { elenco: 'timbri', parola: 'Il timbro', titolo: 'Timbro', vuota: (o) => `Il timbro ${o.nome} non ha ancora foto.`, colore: (o) => inchiostroDi(o) },
+  progetto: { elenco: 'progetti', parola: 'Il progetto', titolo: 'Progetto', vuota: (o) => `Il progetto ${o.nome} non ha ancora foto.`, colore: () => '' },
+};
+
+// Il provino di un timbro o di un progetto: le sue foto, da tutte le cartelle
+async function apriRaccolta(tipo, o) {
+  const r = RACCOLTE[tipo];
+  const schede = [...fotoSegnate.values()].filter((s) => s[r.elenco].includes(o.id));
   const voci = schede.map(voceDaScheda).filter(Boolean);
-  if (!voci.length) { dici(`Il timbro ${t.nome} non ha ancora foto.`); return; }
+  if (!voci.length) { dici(r.vuota(o)); return false; }
   const nomeCartella = (v) => (v.cartella ? v.cartella.name : '');
   voci.sort((a, b) => confrontaNomi(nomeCartella(a), nomeCartella(b)) || confrontaNomi(a.nome, b.nome));
   // Le cartelle di cui il browser ha dimenticato il permesso
@@ -417,27 +457,30 @@ async function apriTimbro(t) {
     try { p = await v.cartella.queryPermission({ mode: 'read' }); } catch { /* si prova lo stesso */ }
     if (p !== 'granted') senzaPermesso.push(v.cartella);
   }
-  const ritorno = tavoloMostra.tipo === 'cartella' ? tavoloMostra : tavoloMostra.tipo === 'timbro' ? tavoloMostra.ritorno : null;
-  const scelta = tavoloMostra.tipo === 'timbro' && tavoloMostra.timbro === t ? stato.voci[prov.selezionata] : null;
-  mostraProvino(voci, `Timbro ${t.nome}`);
-  tavoloMostra = { tipo: 'timbro', timbro: t, ritorno };
-  scriviNotaTimbro(t, voci, senzaPermesso, ritorno);
+  const ritorno = tavoloMostra.tipo === 'cartella' ? tavoloMostra : tavoloMostra.ritorno || null;
+  const scelta = tavoloMostra.tipo === tipo && tavoloMostra.oggetto === o ? stato.voci[prov.selezionata] : null;
+  mostraProvino(voci, `${r.titolo} ${o.nome}`);
+  tavoloMostra = { tipo, oggetto: o, ritorno };
+  scriviNotaRaccolta(tipo, o, voci, senzaPermesso, ritorno);
   const i = scelta ? voci.indexOf(scelta) : -1;
   if (i > 0) selezionaSulProvino(i, { fuoco: true });
   aggiornaPortatimbri();
   notaTimbri.textContent = '';
-  annuncio.textContent = `Il timbro ${t.nome}: ${voci.length === 1 ? 'una foto' : voci.length + ' foto'} sul provino.`;
+  annuncio.textContent = `${r.parola} ${o.nome}: ${voci.length === 1 ? 'una foto' : voci.length + ' foto'} sul provino.`;
+  return true;
 }
+const apriTimbro = (t) => apriRaccolta('timbro', t);
 
-function scriviNotaTimbro(t, voci, senzaPermesso, ritorno) {
+function scriviNotaRaccolta(tipo, o, voci, senzaPermesso, ritorno) {
+  const r = RACCOLTE[tipo];
   notaProvino.textContent = '';
   const cartelle = new Set(voci.map((v) => (v.cartella ? v.cartella.name : '')));
   const b = document.createElement('b');
-  b.textContent = t.nome;
-  b.style.color = inchiostroDi(t);
+  b.textContent = o.nome;
+  b.style.color = r.colore(o);
   const quante = voci.length === 1 ? 'una foto' : `${voci.length} foto`;
   const da = cartelle.size > 1 ? ` da ${cartelle.size} cartelle` : '';
-  notaProvino.append('Il timbro ', b, `, ${quante}${da}. Doppio clic su una foto per guardarla in camera oscura.`);
+  notaProvino.append(`${r.parola} `, b, `, ${quante}${da}. Doppio clic su una foto per guardarla in camera oscura.`);
   if (ritorno) {
     const torna = document.createElement('button');
     torna.type = 'button';
@@ -457,7 +500,7 @@ function scriviNotaTimbro(t, voci, senzaPermesso, ritorno) {
     chiedi.addEventListener('click', async () => {
       let p = 'denied';
       try { p = await c.requestPermission({ mode: 'read' }); } catch { /* resta senza */ }
-      if (p === 'granted') apriTimbro(t);
+      if (p === 'granted') apriRaccolta(tipo, o);
       else dici(`Senza permesso non posso mostrare le foto di ${c.name}.`);
     });
     riga.append(`Per vedere le foto di ${c.name} serve il permesso. `, chiedi);
@@ -466,7 +509,7 @@ function scriviNotaTimbro(t, voci, senzaPermesso, ritorno) {
 }
 
 function tornaAllaCartella() {
-  const r = tavoloMostra.tipo === 'timbro' ? tavoloMostra.ritorno : null;
+  const r = tavoloMostra.ritorno;
   if (r && r.voci.length) {
     mostraProvino(r.voci, r.nome);
     tavoloMostra = r;
@@ -477,15 +520,17 @@ function tornaAllaCartella() {
   aggiornaPortatimbri();
 }
 
-// In camera oscura, una foto del timbro che non c'è più: da qui si toglie il timbro
+// In camera oscura, una foto della raccolta che non c'è più: da qui la si toglie dal timbro o dal progetto
 function aggiornaCartolinaTimbro(problema) {
   const voce = stato.voci[stato.indice];
-  const mostra = tavoloMostra.tipo === 'timbro' && problema === 'sparito' && voce && timbriDellaFoto(voce).includes(tavoloMostra.timbro);
+  const t = tavoloMostra.tipo;
+  const scheda = voce && fotoSegnate.get(voce.chiave);
+  const mostra = (t === 'timbro' || t === 'progetto') && problema === 'sparito' && scheda && scheda[RACCOLTE[t].elenco].includes(tavoloMostra.oggetto.id);
   cmdTogliSegno.hidden = !mostra;
-  if (mostra) cmdTogliSegno.textContent = `Togli il timbro ${tavoloMostra.timbro.nome}`;
+  if (mostra) cmdTogliSegno.textContent = t === 'timbro' ? `Togli il timbro ${tavoloMostra.oggetto.nome}` : `Togli dal progetto ${tavoloMostra.oggetto.nome}`;
 }
 cmdTogliSegno.addEventListener('click', () => {
-  if (tavoloMostra.tipo !== 'timbro') return;
-  timbra(tavoloMostra.timbro, stato.indice);
+  if (tavoloMostra.tipo === 'timbro') timbra(tavoloMostra.oggetto, stato.indice);
+  else if (tavoloMostra.tipo === 'progetto') mettiNelProgetto(tavoloMostra.oggetto, stato.indice);
   cmdTogliSegno.hidden = true;
 });

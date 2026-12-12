@@ -256,7 +256,7 @@ controlla(JSON.stringify(segni) === JSON.stringify({ 'x faro.png': ['Blog'], 'y 
 // ---------- 7. Una foto sparita fuori da Menabò ----------
 await pagina.evaluate(async () => (await (await navigator.storage.getDirectory()).getDirectoryHandle('Altre')).removeEntry('x faro.png'));
 await pagina.dblclick('#timbri .timbro:has(.nome:text-is("Blog"))');
-await pagina.waitForFunction(() => /Il timbro/.test(document.getElementById('nota-provino').textContent) && document.querySelector('.miniatura[data-nome="x faro.png"] .vuota'));
+await pagina.waitForFunction(() => /Il timbro/.test(document.getElementById('nota-provino').textContent) && document.querySelector('.miniatura[data-nome="x faro.png"] .vuota')?.textContent);
 controlla(await pagina.textContent('.miniatura[data-nome="x faro.png"] .vuota') === 'Non c\'è più', 'sul provino del timbro, la foto sparita dice «Non c\'è più»');
 await pagina.keyboard.press('Enter');
 await pagina.waitForFunction(() => !document.getElementById('cartolina').hidden);

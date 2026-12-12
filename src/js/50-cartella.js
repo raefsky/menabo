@@ -24,6 +24,11 @@ async function apriCartella() {
     mostraInvito('Non riesco ad aprire questa cartella. Prova a sceglierne un\'altra.');
     return;
   }
+  await leggiCartella(cartella);
+}
+
+// Legge le immagini di una cartella e le mette sul provino. Serve anche per le cartelle recenti.
+async function leggiCartella(cartella) {
   let voci;
   try {
     const idCartella = await registraCartella(cartella);
@@ -34,7 +39,8 @@ async function apriCartella() {
       }
     }
   } catch {
-    mostraInvito('Non riesco a leggere questa cartella. Forse è stata spostata, o non ho il permesso di aprirla.');
+    svuotaTavolo();
+    mostraInvito(`Non riesco a leggere la cartella ${cartella.name}. Forse è stata spostata, o non ho il permesso di aprirla.`);
     return;
   }
   caricaVoci(voci, cartella.name);

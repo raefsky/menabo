@@ -93,6 +93,12 @@
     </svg>
   </header>
 
+  <section class="muro" id="muro" aria-label="I progetti">
+    <ul class="fogli" id="fogli"></ul>
+    <button type="button" class="foglio-nuovo" id="cmd-nuovo-progetto">Nuovo progetto</button>
+    <p class="nota-muro" id="nota-muro"></p>
+  </section>
+
   <section class="invito-zona" id="invito-zona">
     <svg class="foglio-vuoto" viewBox="0 0 260 200" aria-hidden="true" focusable="false">
       <!-- un foglio di menabò ancora vuoto, con gli spazi disegnati a matita -->
@@ -119,6 +125,10 @@
       </svg>
       <span class="dicitura" aria-hidden="true">Apri una cartella</span>
     </button>
+    <div class="recenti" id="recenti" hidden>
+      <p class="titolo-recenti" id="titolo-recenti">Cartelle recenti</p>
+      <ul class="elenco-recenti" id="elenco-recenti" aria-labelledby="titolo-recenti"></ul>
+    </div>
   </section>
 
   <section class="provino-zona" id="provino-zona" aria-label="Il provino della cartella" hidden>
@@ -343,6 +353,30 @@
   <form method="dialog" class="scelte">
     <button type="button" class="chiudi" id="cmd-timbri-nuovo">Nuovo timbro</button>
     <button class="chiudi" value="chiudi">Chiudi</button>
+  </form>
+</dialog>
+
+<dialog class="scheda timbro-scheda" id="scheda-progetto" aria-labelledby="progetto-titolo">
+  <h2 id="progetto-titolo">Nuovo progetto</h2>
+  <form method="dialog" id="modulo-progetto">
+    <label class="etichetta-campo" for="progetto-nome">Nome</label>
+    <div class="campo-nome"><input type="text" id="progetto-nome" autocomplete="off" maxlength="40" placeholder="per esempio Episodio 12"></div>
+    <p class="nota">Nel progetto metti le foto che ti servono, anche da cartelle diverse. I file restano dove sono.</p>
+    <p class="errore" id="progetto-errore" role="alert" hidden></p>
+    <div class="scelte">
+      <button class="chiudi principale" value="fatto">Fatto</button>
+      <button class="chiudi" value="lascia">Lascia stare</button>
+      <button type="button" class="chiudi togli" id="cmd-togli-progetto" hidden>Togli il progetto</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="scheda conferma" id="conferma-togli-progetto" aria-labelledby="togli-progetto-titolo">
+  <h2 id="togli-progetto-titolo">Togli il progetto?</h2>
+  <p id="togli-progetto-testo"></p>
+  <form method="dialog" class="scelte">
+    <button class="chiudi principale" value="tieni" autofocus>Tieni il progetto</button>
+    <button class="chiudi" value="togli">Togli il progetto</button>
   </form>
 </dialog>
 
