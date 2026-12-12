@@ -172,6 +172,7 @@ function fotogramma(indice) {
   cerchio.innerHTML = `<path d="${cerchioAMano(indice + 7)}"/>`;
   el.append(carta, numero, cerchio);
   riempiCarta(indice, el);
+  disegnaSegni(el, voce);
   return el;
 }
 
@@ -211,6 +212,8 @@ function riempiCarta(indice, el) {
     vuota.className = 'vuota';
     if (valore === 'heic') vuota.textContent = 'HEIC';
     else if (valore === 'errore') vuota.textContent = '?';
+    else if (valore === 'sparito') vuota.textContent = 'Non c\'è più';
+    else if (valore === 'permesso') vuota.textContent = 'Serve il permesso';
     carta.append(vuota);
   }
 }
@@ -252,10 +255,10 @@ function pompa() {
         if (generazione !== prov.generazione) return;
         lav.postMessage({ id: indice, generazione, file, altezza: ALTEZZA_PICCOLA });
       },
-      () => {
+      (errore) => {
         if (generazione !== prov.generazione) return;
         prov.inLavoro.delete(indice);
-        conserva(indice, 'errore');
+        conserva(indice, errore && errore.message === 'permesso' ? 'permesso' : errore && errore.name === 'NotFoundError' ? 'sparito' : 'errore');
         aggiornaAppesa(indice);
         pompa();
       },
@@ -289,6 +292,7 @@ function selezionaSulProvino(indice, { fuoco = false, mostra = true } = {}) {
     nuova.tabIndex = 0;
     if (fuoco) nuova.focus({ preventScroll: true });
   }
+  aggiornaPortatimbri();
 }
 
 binario.addEventListener('click', (e) => {

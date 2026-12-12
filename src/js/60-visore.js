@@ -23,7 +23,7 @@ function prepara(indice) {
   const voce = stato.voci[indice];
   const lavoro = (async () => {
     let file;
-    try { file = await voce.prendi(); } catch { return { problema: 'sparito' }; }
+    try { file = await voce.prendi(); } catch (errore) { return { problema: errore && errore.message === 'permesso' ? 'permesso' : 'sparito' }; }
     const url = URL.createObjectURL(file);
     const img = new Image();
     img.src = url;
@@ -52,6 +52,7 @@ const FRASI_PROBLEMA = {
   rovinato: 'Questa immagine non si apre. Forse il file è rovinato.',
   sparito: 'Questo file non c\'è più. Forse è stato spostato o cancellato.',
   heic: 'Questo browser non sa aprire le foto HEIC. Su Safari si aprono.',
+  permesso: 'Per vedere questa foto serve il permesso sulla sua cartella. Torna al tavolo per darlo.',
 };
 
 async function mostra(indice) {
@@ -64,6 +65,8 @@ async function mostra(indice) {
   cmdSuccessiva.hidden = indice === stato.voci.length - 1;
   selezionaSulProvino(indice, { mostra: false });
   contatore.textContent = `${indice + 1} di ${stato.voci.length}`;
+  aggiornaPortatimbri();
+  aggiornaCartolinaTimbro(null);
 
   // L'attesa compare solo se la foto ci mette un po'
   const timer = setTimeout(() => { if (turno === stato.turno) attesa.hidden = false; }, 150);
@@ -79,6 +82,7 @@ async function mostra(indice) {
     cartolinaTitolo.textContent = FRASI_PROBLEMA[esito.problema];
     cartolinaNome.textContent = voce.nome;
     cartolina.hidden = false;
+    aggiornaCartolinaTimbro(esito.problema);
     nascondiCartellino();
     nuovaFotoNellaLente(0, 0);
     cmdSistema.hidden = true;
@@ -123,6 +127,8 @@ function svuotaTavolo() {
   cmdOscura.hidden = true;
   document.getElementById('invito-zona').hidden = false;
   document.title = 'Menabò';
+  tavoloMostra = { tipo: 'vuota' };
+  aggiornaPortatimbri();
 }
 
 // Dal tavolo alla camera oscura, con la foto scelta
@@ -136,6 +142,7 @@ function entraInCameraOscura(indice = prov.selezionata) {
   mostra(indice);
   visore.focus({ preventScroll: true });
   svegliaComandi();
+  aggiornaPortatimbri();
 }
 
 // Dalla camera oscura al tavolo: il provino mostra la foto che si stava guardando
@@ -155,6 +162,7 @@ function esciDallaCameraOscura({ fuoco = true } = {}) {
   coloreBarra.content = '#f1eadb';
   document.title = stato.cartella ? `${stato.cartella} · Menabò` : 'Menabò';
   if (stato.voci.length) selezionaSulProvino(stato.indice, { fuoco });
+  aggiornaPortatimbri();
 }
 
 cmdOscura.addEventListener('click', () => entraInCameraOscura());
