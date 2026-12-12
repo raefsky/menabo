@@ -633,7 +633,7 @@ body.sistemando .portatimbri { display: none; }
 .muro {
   flex: none; position: relative;
   display: flex; align-items: flex-start; gap: 1.1rem;
-  padding: 1rem .2rem .4rem;
+  padding: 1rem .2rem 1.3rem;
   overflow-x: auto; overflow-y: visible;
 }
 .fogli { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.1rem; }
@@ -703,3 +703,85 @@ body.trascina-foto .foglio { outline: 1.5px dashed var(--lapis); outline-offset:
 @media (prefers-reduced-motion: reduce) {
   .foglio, .foglio.riceve { transition: none; animation: none; }
 }
+
+/* ===== I posti: il foglio del progetto, allargato sul tavolo (D26, D27) ===== */
+.fogli > li { position: relative; }
+.disponi {
+  position: absolute; z-index: 2; right: -.4rem; bottom: -.9rem;
+  padding: .2rem .7rem .15rem; border: 0; cursor: pointer;
+  background: var(--lapis); color: var(--carta-bianca);
+  font-family: var(--comandi); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase;
+  rotate: 2deg; box-shadow: 0 .25rem .4rem -.15rem rgba(59, 42, 26, .5);
+}
+.disponi:hover, .disponi:focus-visible { background: #9c2c20; outline: none; }
+.disponi[aria-expanded="true"] { background: var(--grafite); }
+
+.disponi-zona { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.disponi-zona[hidden] { display: none; }
+.disponi-testa { display: flex; align-items: center; gap: 1.4rem; margin-top: 1.2rem; }
+.disponi-titolo { margin: 0; font-family: var(--titoli); font-style: italic; font-weight: 400; font-size: 1.6rem; }
+.disponi-zona .nota-matita { margin: .5rem 0 .4rem; min-height: 1.4em; }
+.disponi-banco { flex: 1; min-height: 0; display: flex; gap: 1.6rem; padding-bottom: 1.4rem; }
+
+/* Il foglio grande, con i posti a matita */
+.pagina-menabo {
+  flex: 1; min-width: 0; overflow-y: auto;
+  padding: 1.6rem 1.8rem 2rem;
+  background: var(--carta-bianca);
+  box-shadow: 0 1rem 1.6rem -.8rem rgba(59, 42, 26, .45);
+  rotate: -.4deg;
+}
+.posti { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.5rem; }
+.posto-testa { display: flex; align-items: baseline; gap: .8rem; margin-bottom: .45rem; }
+.nome-posto {
+  padding: 0; border: 0; background: none; cursor: pointer; color: var(--grafite);
+  font-family: var(--titoli); font-style: italic; font-size: 1.2rem;
+  text-decoration: underline dotted rgba(59, 56, 51, .35); text-underline-offset: .25em;
+}
+.nome-posto:hover, .nome-posto:focus-visible { text-decoration-color: var(--lapis); outline: none; }
+.conta-posto { font-family: var(--comandi); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--grafite-chiara); }
+.conta-posto.pieno { color: #2f6b3f; }
+.caselle { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .7rem; }
+.casella {
+  position: relative; width: 9.5rem; height: 6.6rem;
+  display: grid; place-items: center;
+  border: 1.4px dashed #9a9488; border-radius: 2px;
+  color: #b8b2a6; font-family: var(--comandi); font-size: .8rem; letter-spacing: .12em;
+}
+.casella.piena { border: 0; background: var(--pellicola); }
+.casella.sopra, .lato-foglio.sopra { outline: 3px solid var(--lapis); outline-offset: 2px; }
+.posto-nuovo {
+  margin-top: 1.6rem; padding: .7rem 1.4rem; cursor: pointer;
+  background: transparent; border: 1.5px dashed var(--grafite-chiara); color: var(--grafite-chiara);
+  font-family: var(--titoli); font-style: italic; font-size: 1rem;
+}
+.posto-nuovo:hover, .posto-nuovo:focus-visible { background: rgba(59, 56, 51, .05); outline: none; }
+
+/* Una foto che si può trascinare: nel posto o a lato */
+.provina {
+  position: relative; width: 100%; height: 100%; padding: 0; border: 0;
+  display: grid; place-items: center; overflow: hidden;
+  background: var(--pellicola); cursor: grab;
+}
+.provina img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.provina .vuota { color: var(--avorio-spento); font-family: var(--comandi); font-size: .75rem; letter-spacing: .1em; text-align: center; padding: .3rem; }
+.provina:focus-visible { outline: 3px solid var(--lapis); outline-offset: 2px; }
+.provina.trascinata { opacity: .35; }
+
+/* A lato: le foto che aspettano un posto */
+.lato-foglio { flex: none; width: 11rem; display: flex; flex-direction: column; min-height: 0; }
+.titolo-attesa { margin: 0 0 .6rem; font-family: var(--comandi); font-weight: 400; font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--lapis); }
+.in-attesa {
+  list-style: none; margin: 0; padding: .3rem; flex: 1; min-height: 4rem; overflow-y: auto;
+  display: flex; flex-direction: column; gap: .6rem;
+}
+.in-attesa > li { width: 100%; height: 6.6rem; flex: none; rotate: var(--storto, 0deg); box-shadow: 0 .35rem .5rem -.2rem rgba(59, 42, 26, .4); }
+.nota-attesa { margin: .5rem 0 0; font-family: var(--titoli); font-style: italic; font-size: .95rem; color: var(--grafite-chiara); }
+.nota-attesa:empty { display: none; }
+.campo-numero { margin-top: .1rem; }
+.campo-numero input {
+  width: 5rem; padding: .3rem .2rem; border: 0; border-bottom: 1.5px solid var(--grafite);
+  font: 1.15rem var(--titoli); font-style: italic; color: var(--grafite); background: transparent;
+}
+.campo-numero input:focus-visible { outline: none; border-bottom-color: var(--lapis); box-shadow: 0 1.5px 0 var(--lapis); }
+#scheda-posto .etichetta-campo + .campo-numero, #scheda-posto label[for="posto-caselle"] { margin-top: 1.1rem; }

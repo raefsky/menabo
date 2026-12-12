@@ -49,6 +49,16 @@ function disegnaMuro() {
     b.querySelector('.nome-foglio').textContent = p.nome;
     b.querySelector('.conta-foglio').textContent = quante;
     li.append(b);
+    if (aperto) {
+      const d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'disponi';
+      d.dataset.id = p.id;
+      d.textContent = 'Disponi';
+      d.setAttribute('aria-label', `Disponi le foto del progetto ${p.nome} nei posti`);
+      d.setAttribute('aria-expanded', String(disponendo === p));
+      li.append(d);
+    }
     elencoFogli.append(li);
   });
   if (!progetti.length) notaMuro.textContent = 'Un foglio per ogni progetto: un episodio, un articolo, un capitolo.';
@@ -60,6 +70,7 @@ function apriSulTavolo(p) {
   try {
     if (p) localStorage.setItem(CHIAVE_APERTO, String(p.id)); else localStorage.removeItem(CHIAVE_APERTO);
   } catch { /* vale finché la pagina resta aperta */ }
+  if (disponendo && disponendo !== p) { if (p) apriDisponi(p); else chiudiDisponi({ fuoco: false }); }
   disegnaMuro();
   ridisegnaSegniVisibili();
 }
@@ -88,6 +99,7 @@ elencoFogli.addEventListener('dblclick', async (e) => {
   ultimoClicFoglio = null;
   if (!stessoId(p.id, b.dataset.id)) return;
   if (progettoAperto !== p) apriSulTavolo(p);
+  if (disponendo) chiudiDisponi({ fuoco: false });
   if (await apriRaccolta('progetto', p)) notaMuro.textContent = ''; // la nota del provino dice già tutto
   else diciMuro(`Il progetto ${p.nome} non ha ancora foto.`);
 });
@@ -101,7 +113,8 @@ function mettiNelProgetto(p, indice = indiceScelto(), soloAggiungi = false) {
   const scheda = schedaDi(voce);
   const c = scheda.progetti.indexOf(p.id);
   if (c >= 0 && soloAggiungi) { diciMuro(`${voce.nome} è già nel progetto ${p.nome}.`); return false; }
-  if (c < 0) scheda.progetti.push(p.id); else scheda.progetti.splice(c, 1);
+  if (c < 0) scheda.progetti.push(p.id); else { scheda.progetti.splice(c, 1); liberaDaiPosti(p, voce.chiave); }
+  if (disponendo === p) disegnaDisponi();
   salvaScheda(scheda);
   lasciaSeVuota(scheda);
   const el = trovaFotogramma(indice);
@@ -116,7 +129,7 @@ function mettiNelProgetto(p, indice = indiceScelto(), soloAggiungi = false) {
 
 document.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || e.key.toLowerCase() !== 'p') return;
-  if (document.querySelector('dialog[open]') || document.body.classList.contains('sistemando')) return;
+  if (document.querySelector('dialog[open]') || document.body.classList.contains('sistemando') || disponendo) return;
   if (e.target.closest && e.target.closest('input, textarea')) return;
   if (indiceScelto() < 0 && !progettoAperto) return;
   e.preventDefault();
@@ -205,6 +218,7 @@ document.getElementById('modulo-progetto').addEventListener('submit', async (e) 
   }
   schedaProgetto.close();
   if (progettoInScheda) {
+    if (disponendo === p) disegnaDisponi();
     disegnaMuro();
     ridisegnaSegniVisibili();
     diciMuro(`Il progetto si chiama ${nome}.`);
@@ -229,6 +243,7 @@ confermaTogliProgetto.addEventListener('close', async () => {
   if (confermaTogliProgetto.returnValue !== 'togli' || !progettoInScheda) return;
   const p = progettoInScheda;
   schedaProgetto.close();
+  if (disponendo === p) chiudiDisponi({ fuoco: false });
   progetti.splice(progetti.indexOf(p), 1);
   await archivio.togli('progetti', p.id);
   for (const s of [...fotoSegnate.values()]) {

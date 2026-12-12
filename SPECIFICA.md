@@ -233,6 +233,10 @@ Nota sulla D11: la conferma prima di lasciare una foto c'è dalla tappa 6; quell
 
 **D25. Mettere una foto in un progetto.** Decisa il 12 dicembre 2026: in alto sul tavolo c'è il muro, una fila di fogli appesi, uno per progetto, con il nome; in fondo un foglio bianco, «Nuovo progetto». Un clic su un foglio lo stacca dal muro e lo appoggia sul tavolo: è il progetto aperto, uno solo alla volta. Una foto si mette nel progetto trascinando il fotogramma sul foglio, oppure con il tasto P sulla foto scelta, anche in camera oscura; il tasto P di nuovo la toglie. Una foto del progetto aperto ha una puntina nell'angolo del fotogramma. Un doppio clic sul foglio mostra sul provino tutte le sue foto.
 
+**D26. Quante foto in un posto.** Decisa il 12 dicembre 2026 (opzione B): quando si crea un posto si sceglie quante foto contiene, per esempio una per «Copertina» e sei per «Galleria». Ogni foto ha la sua casella; le caselle vuote restano disegnate a matita, così si vede quante ne mancano.
+
+**D27. Dove si dispongono le foto.** Decisa il 12 dicembre 2026: sul foglio del progetto aperto c'è «Disponi». Un clic e il foglio si allarga sul tavolo, al posto del provino. Al centro il foglio con i posti a matita, ciascuno con il nome e le sue caselle; a lato una colonna con le foto del progetto che aspettano un posto. In fondo al foglio un riquadro tratteggiato, «Nuovo posto»: si scrivono il nome e quante foto contiene. Una foto si trascina dalla colonna in una casella, da una casella all'altra, o di nuovo nella colonna. «Torna al provino» richiude il foglio.
+
 **D18. Le squadrette e le forme.** Proposta: il taglio come in 4.4, in una tappa dopo i timbri. *Raccomando* di cominciare dalle squadrette e dalle forme dei timbri, e di aggiungere le proposte di taglio subito dopo.
 
 **D19. Un aspetto più gradevole e più suo.** Decisa l'11 dicembre 2026, guardando il prototipo: due stanze, ognuna con la sua luce. Il tavolo, chiaro come la carta, con segni a matita e disegni a mano, dove si scelgono le foto, si appendono i progetti e si timbra. La camera oscura, buia, dove si guarda e si sistema una foto, con gli attrezzi come oggetti.

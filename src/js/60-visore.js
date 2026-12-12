@@ -105,6 +105,7 @@ async function mostra(indice) {
 
 // Aprendo una cartella si vede il provino sul tavolo (decisione D20)
 function mostraProvino(voci, nomeCartella) {
+  if (disponendo) chiudiDisponi({ fuoco: false });
   esciDallaCameraOscura({ fuoco: false });
   lasciaAndare(new Set());
   stato.voci = voci;
@@ -120,6 +121,7 @@ function mostraProvino(voci, nomeCartella) {
 
 // Il tavolo torna vuoto, pronto per un'altra cartella
 function svuotaTavolo() {
+  if (disponendo) chiudiDisponi({ fuoco: false });
   esciDallaCameraOscura({ fuoco: false });
   stato.voci = [];
   stato.indice = -1;
