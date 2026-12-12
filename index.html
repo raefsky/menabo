@@ -647,7 +647,7 @@ body.sistemando .portatimbri { display: none; }
 .muro {
   flex: none; position: relative;
   display: flex; align-items: flex-start; gap: 1.1rem;
-  padding: 1rem .2rem .4rem;
+  padding: 1rem .2rem 1.3rem;
   overflow-x: auto; overflow-y: visible;
 }
 .fogli { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.1rem; }
@@ -717,6 +717,88 @@ body.trascina-foto .foglio { outline: 1.5px dashed var(--lapis); outline-offset:
 @media (prefers-reduced-motion: reduce) {
   .foglio, .foglio.riceve { transition: none; animation: none; }
 }
+
+/* ===== I posti: il foglio del progetto, allargato sul tavolo (D26, D27) ===== */
+.fogli > li { position: relative; }
+.disponi {
+  position: absolute; z-index: 2; right: -.4rem; bottom: -.9rem;
+  padding: .2rem .7rem .15rem; border: 0; cursor: pointer;
+  background: var(--lapis); color: var(--carta-bianca);
+  font-family: var(--comandi); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase;
+  rotate: 2deg; box-shadow: 0 .25rem .4rem -.15rem rgba(59, 42, 26, .5);
+}
+.disponi:hover, .disponi:focus-visible { background: #9c2c20; outline: none; }
+.disponi[aria-expanded="true"] { background: var(--grafite); }
+
+.disponi-zona { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.disponi-zona[hidden] { display: none; }
+.disponi-testa { display: flex; align-items: center; gap: 1.4rem; margin-top: 1.2rem; }
+.disponi-titolo { margin: 0; font-family: var(--titoli); font-style: italic; font-weight: 400; font-size: 1.6rem; }
+.disponi-zona .nota-matita { margin: .5rem 0 .4rem; min-height: 1.4em; }
+.disponi-banco { flex: 1; min-height: 0; display: flex; gap: 1.6rem; padding-bottom: 1.4rem; }
+
+/* Il foglio grande, con i posti a matita */
+.pagina-menabo {
+  flex: 1; min-width: 0; overflow-y: auto;
+  padding: 1.6rem 1.8rem 2rem;
+  background: var(--carta-bianca);
+  box-shadow: 0 1rem 1.6rem -.8rem rgba(59, 42, 26, .45);
+  rotate: -.4deg;
+}
+.posti { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.5rem; }
+.posto-testa { display: flex; align-items: baseline; gap: .8rem; margin-bottom: .45rem; }
+.nome-posto {
+  padding: 0; border: 0; background: none; cursor: pointer; color: var(--grafite);
+  font-family: var(--titoli); font-style: italic; font-size: 1.2rem;
+  text-decoration: underline dotted rgba(59, 56, 51, .35); text-underline-offset: .25em;
+}
+.nome-posto:hover, .nome-posto:focus-visible { text-decoration-color: var(--lapis); outline: none; }
+.conta-posto { font-family: var(--comandi); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--grafite-chiara); }
+.conta-posto.pieno { color: #2f6b3f; }
+.caselle { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .7rem; }
+.casella {
+  position: relative; width: 9.5rem; height: 6.6rem;
+  display: grid; place-items: center;
+  border: 1.4px dashed #9a9488; border-radius: 2px;
+  color: #b8b2a6; font-family: var(--comandi); font-size: .8rem; letter-spacing: .12em;
+}
+.casella.piena { border: 0; background: var(--pellicola); }
+.casella.sopra, .lato-foglio.sopra { outline: 3px solid var(--lapis); outline-offset: 2px; }
+.posto-nuovo {
+  margin-top: 1.6rem; padding: .7rem 1.4rem; cursor: pointer;
+  background: transparent; border: 1.5px dashed var(--grafite-chiara); color: var(--grafite-chiara);
+  font-family: var(--titoli); font-style: italic; font-size: 1rem;
+}
+.posto-nuovo:hover, .posto-nuovo:focus-visible { background: rgba(59, 56, 51, .05); outline: none; }
+
+/* Una foto che si può trascinare: nel posto o a lato */
+.provina {
+  position: relative; width: 100%; height: 100%; padding: 0; border: 0;
+  display: grid; place-items: center; overflow: hidden;
+  background: var(--pellicola); cursor: grab;
+}
+.provina img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; pointer-events: none; }
+.provina .vuota { color: var(--avorio-spento); font-family: var(--comandi); font-size: .75rem; letter-spacing: .1em; text-align: center; padding: .3rem; }
+.provina:focus-visible { outline: 3px solid var(--lapis); outline-offset: 2px; }
+.provina.trascinata { opacity: .35; }
+
+/* A lato: le foto che aspettano un posto */
+.lato-foglio { flex: none; width: 11rem; display: flex; flex-direction: column; min-height: 0; }
+.titolo-attesa { margin: 0 0 .6rem; font-family: var(--comandi); font-weight: 400; font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--lapis); }
+.in-attesa {
+  list-style: none; margin: 0; padding: .3rem; flex: 1; min-height: 4rem; overflow-y: auto;
+  display: flex; flex-direction: column; gap: .6rem;
+}
+.in-attesa > li { width: 100%; height: 6.6rem; flex: none; rotate: var(--storto, 0deg); box-shadow: 0 .35rem .5rem -.2rem rgba(59, 42, 26, .4); }
+.nota-attesa { margin: .5rem 0 0; font-family: var(--titoli); font-style: italic; font-size: .95rem; color: var(--grafite-chiara); }
+.nota-attesa:empty { display: none; }
+.campo-numero { margin-top: .1rem; }
+.campo-numero input {
+  width: 5rem; padding: .3rem .2rem; border: 0; border-bottom: 1.5px solid var(--grafite);
+  font: 1.15rem var(--titoli); font-style: italic; color: var(--grafite); background: transparent;
+}
+.campo-numero input:focus-visible { outline: none; border-bottom-color: var(--lapis); box-shadow: 0 1.5px 0 var(--lapis); }
+#scheda-posto .etichetta-campo + .campo-numero, #scheda-posto label[for="posto-caselle"] { margin-top: 1.1rem; }
 </style>
 </head>
 <body>
@@ -839,6 +921,25 @@ body.trascina-foto .foglio { outline: 1.5px dashed var(--lapis); outline-offset:
     <p class="nota-matita" id="nota-provino"></p>
     <div class="scorrimento" id="scorrimento">
       <div class="provino" id="binario" role="listbox" aria-label="Le immagini della cartella" tabindex="-1"></div>
+    </div>
+  </section>
+
+  <section class="disponi-zona" id="disponi-zona" aria-labelledby="disponi-titolo" hidden>
+    <div class="disponi-testa">
+      <h2 class="disponi-titolo" id="disponi-titolo"></h2>
+      <button type="button" class="nastro" id="cmd-chiudi-disponi">← torna al provino</button>
+    </div>
+    <p class="nota-matita" id="nota-disponi"></p>
+    <div class="disponi-banco">
+      <div class="pagina-menabo" id="pagina-menabo">
+        <ul class="posti" id="posti"></ul>
+        <button type="button" class="posto-nuovo" id="cmd-nuovo-posto">Nuovo posto</button>
+      </div>
+      <aside class="lato-foglio" id="lato-foglio" aria-labelledby="titolo-attesa">
+        <h3 class="titolo-attesa" id="titolo-attesa">Aspettano un posto</h3>
+        <ul class="in-attesa" id="in-attesa"></ul>
+        <p class="nota-attesa" id="nota-attesa"></p>
+      </aside>
     </div>
   </section>
 </main>
@@ -1075,6 +1176,23 @@ body.trascina-foto .foglio { outline: 1.5px dashed var(--lapis); outline-offset:
   </form>
 </dialog>
 
+<dialog class="scheda timbro-scheda" id="scheda-posto" aria-labelledby="posto-titolo">
+  <h2 id="posto-titolo">Nuovo posto</h2>
+  <form method="dialog" id="modulo-posto" novalidate>
+    <label class="etichetta-campo" for="posto-nome">Nome</label>
+    <div class="campo-nome"><input type="text" id="posto-nome" autocomplete="off" maxlength="30" placeholder="per esempio Copertina"></div>
+    <label class="etichetta-campo" for="posto-caselle">Quante foto</label>
+    <div class="campo-numero"><input type="number" id="posto-caselle" min="1" max="24" step="1" value="1" inputmode="numeric"></div>
+    <p class="nota" id="posto-nota">Una casella per ogni foto. Le caselle vuote restano disegnate a matita.</p>
+    <p class="errore" id="posto-errore" role="alert" hidden></p>
+    <div class="scelte">
+      <button class="chiudi principale" value="fatto">Fatto</button>
+      <button class="chiudi" value="lascia">Lascia stare</button>
+      <button type="button" class="chiudi togli" id="cmd-togli-posto" hidden>Togli il posto</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog class="scheda conferma" id="conferma-togli-progetto" aria-labelledby="togli-progetto-titolo">
   <h2 id="togli-progetto-titolo">Togli il progetto?</h2>
   <p id="togli-progetto-testo"></p>
@@ -1115,7 +1233,7 @@ body.trascina-foto .foglio { outline: 1.5px dashed var(--lapis); outline-offset:
 
 <dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
   <h2 id="scheda-titolo">Menabò</h2>
-  <p class="versione">Versione 0.10.0</p>
+  <p class="versione">Versione 0.11.0</p>
   <p>Le tue immagini restano sul tuo computer. Menabò non invia nulla a nessuno, e dopo la prima apertura funziona anche senza internet.</p>
   <h3>Caratteri</h3>
   <ul class="crediti">
@@ -1437,6 +1555,7 @@ async function mostra(indice) {
 
 // Aprendo una cartella si vede il provino sul tavolo (decisione D20)
 function mostraProvino(voci, nomeCartella) {
+  if (disponendo) chiudiDisponi({ fuoco: false });
   esciDallaCameraOscura({ fuoco: false });
   lasciaAndare(new Set());
   stato.voci = voci;
@@ -1452,6 +1571,7 @@ function mostraProvino(voci, nomeCartella) {
 
 // Il tavolo torna vuoto, pronto per un'altra cartella
 function svuotaTavolo() {
+  if (disponendo) chiudiDisponi({ fuoco: false });
   esciDallaCameraOscura({ fuoco: false });
   stato.voci = [];
   stato.indice = -1;
@@ -2909,6 +3029,7 @@ function timbriDellaFoto(voce) {
 
 // ---------- Quale foto è scelta ----------
 function indiceScelto() {
+  if (disponendo) return -1; // sul foglio grande il provino non si vede
   if (!visore.hidden) return stato.indice;
   if (prov.n && prov.selezionata >= 0) return prov.selezionata;
   return -1;
@@ -3367,6 +3488,16 @@ function disegnaMuro() {
     b.querySelector('.nome-foglio').textContent = p.nome;
     b.querySelector('.conta-foglio').textContent = quante;
     li.append(b);
+    if (aperto) {
+      const d = document.createElement('button');
+      d.type = 'button';
+      d.className = 'disponi';
+      d.dataset.id = p.id;
+      d.textContent = 'Disponi';
+      d.setAttribute('aria-label', `Disponi le foto del progetto ${p.nome} nei posti`);
+      d.setAttribute('aria-expanded', String(disponendo === p));
+      li.append(d);
+    }
     elencoFogli.append(li);
   });
   if (!progetti.length) notaMuro.textContent = 'Un foglio per ogni progetto: un episodio, un articolo, un capitolo.';
@@ -3378,6 +3509,7 @@ function apriSulTavolo(p) {
   try {
     if (p) localStorage.setItem(CHIAVE_APERTO, String(p.id)); else localStorage.removeItem(CHIAVE_APERTO);
   } catch { /* vale finché la pagina resta aperta */ }
+  if (disponendo && disponendo !== p) { if (p) apriDisponi(p); else chiudiDisponi({ fuoco: false }); }
   disegnaMuro();
   ridisegnaSegniVisibili();
 }
@@ -3406,6 +3538,7 @@ elencoFogli.addEventListener('dblclick', async (e) => {
   ultimoClicFoglio = null;
   if (!stessoId(p.id, b.dataset.id)) return;
   if (progettoAperto !== p) apriSulTavolo(p);
+  if (disponendo) chiudiDisponi({ fuoco: false });
   if (await apriRaccolta('progetto', p)) notaMuro.textContent = ''; // la nota del provino dice già tutto
   else diciMuro(`Il progetto ${p.nome} non ha ancora foto.`);
 });
@@ -3419,7 +3552,8 @@ function mettiNelProgetto(p, indice = indiceScelto(), soloAggiungi = false) {
   const scheda = schedaDi(voce);
   const c = scheda.progetti.indexOf(p.id);
   if (c >= 0 && soloAggiungi) { diciMuro(`${voce.nome} è già nel progetto ${p.nome}.`); return false; }
-  if (c < 0) scheda.progetti.push(p.id); else scheda.progetti.splice(c, 1);
+  if (c < 0) scheda.progetti.push(p.id); else { scheda.progetti.splice(c, 1); liberaDaiPosti(p, voce.chiave); }
+  if (disponendo === p) disegnaDisponi();
   salvaScheda(scheda);
   lasciaSeVuota(scheda);
   const el = trovaFotogramma(indice);
@@ -3434,7 +3568,7 @@ function mettiNelProgetto(p, indice = indiceScelto(), soloAggiungi = false) {
 
 document.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || e.key.toLowerCase() !== 'p') return;
-  if (document.querySelector('dialog[open]') || document.body.classList.contains('sistemando')) return;
+  if (document.querySelector('dialog[open]') || document.body.classList.contains('sistemando') || disponendo) return;
   if (e.target.closest && e.target.closest('input, textarea')) return;
   if (indiceScelto() < 0 && !progettoAperto) return;
   e.preventDefault();
@@ -3523,6 +3657,7 @@ document.getElementById('modulo-progetto').addEventListener('submit', async (e) 
   }
   schedaProgetto.close();
   if (progettoInScheda) {
+    if (disponendo === p) disegnaDisponi();
     disegnaMuro();
     ridisegnaSegniVisibili();
     diciMuro(`Il progetto si chiama ${nome}.`);
@@ -3547,6 +3682,7 @@ confermaTogliProgetto.addEventListener('close', async () => {
   if (confermaTogliProgetto.returnValue !== 'togli' || !progettoInScheda) return;
   const p = progettoInScheda;
   schedaProgetto.close();
+  if (disponendo === p) chiudiDisponi({ fuoco: false });
   progetti.splice(progetti.indexOf(p), 1);
   await archivio.togli('progetti', p.id);
   for (const s of [...fotoSegnate.values()]) {
@@ -3596,6 +3732,378 @@ async function riapriCartella(c) {
   }
   await leggiCartella(c.handle);
 }
+
+// ---- 78-posti.js
+// I posti (decisioni D24, D26, D27). Sul foglio di un progetto si disegnano a matita dei posti con un nome,
+// «Copertina», «Galleria», ciascuno con le sue caselle. Con «Disponi» il foglio si allarga sul tavolo:
+// le foto del progetto aspettano a lato e si trascinano nelle caselle.
+// I posti stanno nel progetto, nel browser di questo computer; i file non si toccano mai.
+const disponiZona = document.getElementById('disponi-zona');
+const elencoPosti = document.getElementById('posti');
+const inAttesa = document.getElementById('in-attesa');
+const notaAttesa = document.getElementById('nota-attesa');
+const notaDisponi = document.getElementById('nota-disponi');
+const schedaPosto = document.getElementById('scheda-posto');
+const postoNome = document.getElementById('posto-nome');
+const postoCaselle = document.getElementById('posto-caselle');
+const postoErrore = document.getElementById('posto-errore');
+const cmdTogliPosto = document.getElementById('cmd-togli-posto');
+
+const MAX_CASELLE = 24;
+const TIPO_POSTO = 'text/x-menabo-posto';
+
+let disponendo = null;           // il progetto sul foglio grande, o null
+let primaDiDisporre = null;      // cosa c'era sul tavolo: si rimette com'era
+const piccoleDeiPosti = new Map(); // chiave della foto -> URL della miniatura, oppure 'sparito', 'permesso', 'errore'
+
+// Un posto: { id, nome, foto: [chiave o null, una per casella] }
+const postiDi = (p) => (p.posti ||= []);
+const casellePiene = (posto) => posto.foto.filter(Boolean).length;
+const nelProgetto = (p, chiave) => { const s = fotoSegnate.get(chiave); return !!(s && s.progetti.includes(p.id)); };
+
+function dicaDisponi(frase) {
+  notaDisponi.textContent = frase;
+  annuncio.textContent = frase;
+}
+
+// Le foto del progetto, nell'ordine del provino di un progetto
+function vociDelProgetto(p) {
+  const voci = [...fotoSegnate.values()].filter((s) => s.progetti.includes(p.id)).map(voceDaScheda).filter(Boolean);
+  const nomeCartella = (v) => (v.cartella ? v.cartella.name : '');
+  return voci.sort((a, b) => confrontaNomi(nomeCartella(a), nomeCartella(b)) || confrontaNomi(a.nome, b.nome));
+}
+
+// Una foto che esce dal progetto esce anche dal suo posto
+function liberaDaiPosti(p, chiave) {
+  let tolta = false;
+  for (const posto of postiDi(p)) {
+    posto.foto = posto.foto.map((c) => { if (c === chiave) { tolta = true; return null; } return c; });
+  }
+  if (tolta) archivio.metti('progetti', p);
+  return tolta;
+}
+
+// ---------- Aprire e chiudere il foglio grande ----------
+function apriDisponi(p) {
+  if (!p) return;
+  if (!disponendo) {
+    primaDiDisporre = {
+      provino: !document.getElementById('provino-zona').hidden,
+      invito: !document.getElementById('invito-zona').hidden,
+      oscura: !cmdOscura.hidden,
+    };
+  }
+  disponendo = p;
+  document.getElementById('provino-zona').hidden = true;
+  document.getElementById('invito-zona').hidden = true;
+  cmdOscura.hidden = true;
+  disponiZona.hidden = false;
+  document.body.classList.add('disponendo');
+  document.getElementById('cmd-chiudi-disponi').textContent = primaDiDisporre.provino ? '← torna al provino' : '← torna al tavolo';
+  disegnaDisponi();
+  disegnaMuro();
+  notaDisponi.textContent = '';
+  if (progetti.length) notaMuro.textContent = '';
+  annuncio.textContent = `Il foglio del progetto ${p.nome} è aperto sul tavolo.`;
+  (elencoPosti.querySelector('.nome-posto') || document.getElementById('cmd-nuovo-posto')).focus({ preventScroll: true });
+}
+
+function chiudiDisponi({ fuoco = true } = {}) {
+  if (!disponendo) return;
+  const p = disponendo;
+  disponendo = null;
+  disponiZona.hidden = true;
+  document.body.classList.remove('disponendo');
+  const prima = primaDiDisporre || {};
+  document.getElementById('provino-zona').hidden = !prima.provino;
+  document.getElementById('invito-zona').hidden = !prima.invito;
+  cmdOscura.hidden = !prima.oscura;
+  primaDiDisporre = null;
+  disegnaMuro();
+  if (prima.provino) {
+    rimisuraProvino();
+    ridisegnaSegniVisibili();
+    if (fuoco) trovaFotogramma(prov.selezionata)?.focus({ preventScroll: true });
+  } else if (fuoco) {
+    elencoFogli.querySelector(`.foglio[data-id="${p.id}"]`)?.focus({ preventScroll: true });
+  }
+}
+
+document.getElementById('cmd-chiudi-disponi').addEventListener('click', () => chiudiDisponi());
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !disponendo || document.querySelector('dialog[open]')) return;
+  e.preventDefault();
+  chiudiDisponi();
+});
+
+// Il bottone «Disponi», sul foglio aperto del muro
+elencoFogli.addEventListener('click', (e) => {
+  const b = e.target.closest('.disponi');
+  if (!b) return;
+  e.stopPropagation();
+  const p = progetti.find((x) => stessoId(x.id, b.dataset.id));
+  if (disponendo === p) chiudiDisponi(); else apriDisponi(p);
+}, true);
+
+// ---------- Disegnare il foglio grande ----------
+function disegnaDisponi() {
+  const p = disponendo;
+  if (!p) return;
+  document.getElementById('disponi-titolo').textContent = p.nome;
+  const voci = vociDelProgetto(p);
+  const perChiave = new Map(voci.map((v) => [v.chiave, v]));
+  const sistemate = new Set();
+  elencoPosti.textContent = '';
+  for (const posto of postiDi(p)) {
+    const li = document.createElement('li');
+    li.className = 'posto';
+    li.dataset.posto = posto.id;
+    const testa = document.createElement('div');
+    testa.className = 'posto-testa';
+    const nome = document.createElement('button');
+    nome.type = 'button';
+    nome.className = 'nome-posto';
+    nome.textContent = posto.nome;
+    nome.setAttribute('aria-label', `Il posto ${posto.nome}: cambia il nome o le caselle`);
+    nome.addEventListener('click', () => apriSchedaPosto(posto));
+    const conta = document.createElement('span');
+    conta.className = 'conta-posto';
+    const caselle = document.createElement('ul');
+    caselle.className = 'caselle';
+    caselle.setAttribute('aria-label', `Le caselle del posto ${posto.nome}`);
+    let piene = 0;
+    posto.foto.forEach((chiave, n) => {
+      const c = document.createElement('li');
+      c.className = 'casella';
+      c.dataset.posto = posto.id;
+      c.dataset.casella = n;
+      const voce = chiave && nelProgetto(p, chiave) ? perChiave.get(chiave) : null;
+      if (voce) {
+        piene++;
+        sistemate.add(chiave);
+        c.classList.add('piena');
+        c.append(provina(voce, `${voce.nome}, nel posto ${posto.nome}, casella ${n + 1}`));
+      } else {
+        c.textContent = posto.foto.length > 1 ? String(n + 1) : '';
+        c.setAttribute('aria-label', `Casella ${n + 1} del posto ${posto.nome}, vuota`);
+      }
+      caselle.append(c);
+    });
+    conta.textContent = piene === posto.foto.length ? (piene === 1 ? 'pieno' : `tutte e ${piene}`) : `${piene} di ${posto.foto.length}`;
+    conta.classList.toggle('pieno', piene === posto.foto.length);
+    testa.append(nome, conta);
+    li.append(testa, caselle);
+    elencoPosti.append(li);
+  }
+  inAttesa.textContent = '';
+  const aspettano = voci.filter((v) => !sistemate.has(v.chiave));
+  aspettano.forEach((v, n) => {
+    const li = document.createElement('li');
+    li.style.setProperty('--storto', `${((n * 5 + v.nome.length) % 5) - 2}deg`);
+    li.append(provina(v, `${v.nome}, aspetta un posto`));
+    inAttesa.append(li);
+  });
+  if (!voci.length) notaAttesa.textContent = 'Il progetto non ha ancora foto. Torna al provino e premi P su una foto.';
+  else if (!aspettano.length) notaAttesa.textContent = 'Tutte le foto hanno un posto.';
+  else if (!postiDi(p).length) notaAttesa.textContent = 'Disegna un posto sul foglio, poi trascina le foto nelle sue caselle.';
+  else notaAttesa.textContent = '';
+}
+
+// Una piccola foto da trascinare
+function provina(voce, etichetta) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'provina';
+  b.draggable = true;
+  b.dataset.chiave = voce.chiave;
+  b.setAttribute('aria-label', etichetta);
+  b.title = voce.nome;
+  mettiPiccola(b, voce);
+  return b;
+}
+
+function mettiPiccola(b, voce) {
+  const valore = piccoleDeiPosti.get(voce.chiave);
+  b.textContent = '';
+  if (valore && valore.startsWith('blob:')) {
+    const img = document.createElement('img');
+    img.alt = '';
+    img.src = valore;
+    b.append(img);
+    return;
+  }
+  const vuota = document.createElement('span');
+  vuota.className = 'vuota';
+  vuota.textContent = valore === 'sparito' ? 'Non c\'è più' : valore === 'permesso' ? 'Serve il permesso' : valore === 'errore' ? voce.nome : '';
+  b.append(vuota);
+  if (!valore) preparaPiccola(voce);
+}
+
+const piccoleInLavoro = new Set();
+async function preparaPiccola(voce) {
+  if (piccoleInLavoro.has(voce.chiave)) return;
+  piccoleInLavoro.add(voce.chiave);
+  let valore;
+  try {
+    const file = await voce.prendi();
+    let bitmap;
+    try { bitmap = await createImageBitmap(file, { resizeHeight: ALTEZZA_PICCOLA, resizeQuality: 'medium' }); }
+    catch { bitmap = await createImageBitmap(file); }
+    const scala = Math.min(1, ALTEZZA_PICCOLA / bitmap.height);
+    const tela = document.createElement('canvas');
+    tela.width = Math.max(1, Math.round(bitmap.width * scala));
+    tela.height = Math.max(1, Math.round(bitmap.height * scala));
+    tela.getContext('2d').drawImage(bitmap, 0, 0, tela.width, tela.height);
+    bitmap.close();
+    const blob = await new Promise((ok) => tela.toBlob(ok, 'image/webp', 0.8));
+    valore = blob ? URL.createObjectURL(blob) : 'errore';
+  } catch (errore) {
+    valore = errore && errore.message === 'permesso' ? 'permesso' : errore && errore.name === 'NotFoundError' ? 'sparito' : 'errore';
+  }
+  piccoleInLavoro.delete(voce.chiave);
+  piccoleDeiPosti.set(voce.chiave, valore);
+  for (const b of disponiZona.querySelectorAll('.provina')) if (b.dataset.chiave === voce.chiave) mettiPiccola(b, voce);
+}
+
+// ---------- Trascinare le foto ----------
+let inViaggio = null; // { chiave, posto, casella } da dove parte la foto; posto null se aspettava a lato
+
+disponiZona.addEventListener('dragstart', (e) => {
+  const b = e.target.closest && e.target.closest('.provina');
+  if (!b) return;
+  const casella = b.closest('.casella');
+  inViaggio = { chiave: b.dataset.chiave, posto: casella ? casella.dataset.posto : null, casella: casella ? Number(casella.dataset.casella) : -1 };
+  e.dataTransfer.setData(TIPO_POSTO, b.dataset.chiave);
+  e.dataTransfer.effectAllowed = 'move';
+  b.classList.add('trascinata');
+});
+disponiZona.addEventListener('dragend', () => {
+  inViaggio = null;
+  for (const el of disponiZona.querySelectorAll('.trascinata, .sopra')) el.classList.remove('trascinata', 'sopra');
+});
+
+const bersaglio = (e) => (e.target.closest && (e.target.closest('.casella') || e.target.closest('.lato-foglio'))) || null;
+disponiZona.addEventListener('dragover', (e) => {
+  const b = bersaglio(e);
+  if (!b || !e.dataTransfer.types.includes(TIPO_POSTO)) return;
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+  for (const el of disponiZona.querySelectorAll('.sopra')) if (el !== b) el.classList.remove('sopra');
+  b.classList.add('sopra');
+});
+disponiZona.addEventListener('dragleave', (e) => {
+  const b = bersaglio(e);
+  if (b && !b.contains(e.relatedTarget)) b.classList.remove('sopra');
+});
+disponiZona.addEventListener('drop', (e) => {
+  const b = bersaglio(e);
+  if (!b || !inViaggio) return;
+  e.preventDefault();
+  const viaggio = inViaggio;
+  inViaggio = null;
+  if (b.classList.contains('casella')) portaNellaCasella(viaggio, b.dataset.posto, Number(b.dataset.casella));
+  else riportaALato(viaggio);
+});
+
+const postoPerId = (p, id) => postiDi(p).find((x) => String(x.id) === String(id));
+
+// La foto va nella casella; se la casella era occupata, chi c'era prende il posto da cui arriva la nuova
+function portaNellaCasella(viaggio, idPosto, n) {
+  const p = disponendo;
+  const posto = postoPerId(p, idPosto);
+  if (!posto || n < 0 || n >= posto.foto.length) return;
+  const voce = vociDelProgetto(p).find((v) => v.chiave === viaggio.chiave);
+  if (!voce) return;
+  const prima = posto.foto[n] && nelProgetto(p, posto.foto[n]) ? posto.foto[n] : null;
+  if (prima === viaggio.chiave) return;
+  const da = viaggio.posto !== null ? postoPerId(p, viaggio.posto) : null;
+  if (da) da.foto[viaggio.casella] = prima; // scambio: chi c'era va dove era la nuova
+  else liberaDaiPosti(p, viaggio.chiave);
+  posto.foto[n] = viaggio.chiave;
+  archivio.metti('progetti', p);
+  disegnaDisponi();
+  const nomePrima = prima ? (vociDelProgetto(p).find((v) => v.chiave === prima) || {}).nome : '';
+  dicaDisponi(`${voce.nome} è al posto ${posto.nome}.${prima ? ` ${nomePrima} ${da ? 'si è spostata al suo posto' : 'torna ad aspettare a lato'}.` : ''}`);
+  elencoPosti.querySelector(`.casella[data-posto="${posto.id}"][data-casella="${n}"] .provina`)?.focus({ preventScroll: true });
+}
+
+function riportaALato(viaggio) {
+  if (viaggio.posto === null) return;
+  const p = disponendo;
+  const voce = vociDelProgetto(p).find((v) => v.chiave === viaggio.chiave);
+  liberaDaiPosti(p, viaggio.chiave);
+  disegnaDisponi();
+  if (voce) dicaDisponi(`${voce.nome} aspetta di nuovo a lato.`);
+}
+
+// ---------- La scheda di un posto: crearlo, cambiarlo, toglierlo ----------
+let postoInScheda = null;
+function apriSchedaPosto(posto = null) {
+  postoInScheda = posto;
+  document.getElementById('posto-titolo').textContent = posto ? `Il posto ${posto.nome}` : 'Nuovo posto';
+  postoNome.value = posto ? posto.nome : '';
+  postoCaselle.value = posto ? posto.foto.length : 1;
+  postoErrore.hidden = true;
+  cmdTogliPosto.hidden = !posto;
+  document.getElementById('posto-nota').textContent = posto
+    ? 'Una casella per ogni foto. Se le caselle diminuiscono, le foto in più tornano ad aspettare a lato.'
+    : 'Una casella per ogni foto. Le caselle vuote restano disegnate a matita.';
+  schedaPosto.showModal();
+  postoNome.focus();
+}
+
+document.getElementById('cmd-nuovo-posto').addEventListener('click', () => apriSchedaPosto());
+
+document.getElementById('modulo-posto').addEventListener('submit', (e) => {
+  if (e.submitter && e.submitter.value === 'lascia') return;
+  e.preventDefault();
+  const p = disponendo;
+  if (!p) { schedaPosto.close(); return; }
+  const nome = postoNome.value.replace(/\s+/g, ' ').trim();
+  const quante = Number(postoCaselle.value);
+  const errore = (frase, campo = postoNome) => { postoErrore.textContent = frase; postoErrore.hidden = false; campo.focus(); };
+  if (!nome) { errore('Scrivi un nome per il posto.'); return; }
+  if (postiDi(p).some((x) => x !== postoInScheda && x.nome.toLocaleLowerCase('it') === nome.toLocaleLowerCase('it'))) {
+    errore('Su questo foglio c\'è già un posto con questo nome.');
+    return;
+  }
+  if (!Number.isInteger(quante) || quante < 1 || quante > MAX_CASELLE) {
+    errore(`Scrivi quante foto, da 1 a ${MAX_CASELLE}.`, postoCaselle);
+    return;
+  }
+  let posto = postoInScheda;
+  let frase;
+  if (posto) {
+    const tornano = posto.foto.slice(quante).filter((c) => c && nelProgetto(p, c)).length;
+    posto.nome = nome;
+    posto.foto = Array.from({ length: quante }, (_, i) => posto.foto[i] || null);
+    frase = `Il posto ${nome} ha ${quante === 1 ? 'una casella' : `${quante} caselle`}.`;
+    if (tornano) frase += tornano === 1 ? ' Una foto torna ad aspettare a lato.' : ` ${tornano} foto tornano ad aspettare a lato.`;
+  } else {
+    const ultimo = postiDi(p).reduce((m, x) => Math.max(m, x.id), 0);
+    posto = { id: ultimo + 1, nome, foto: Array(quante).fill(null) };
+    postiDi(p).push(posto);
+    frase = `Sul foglio c'è il posto ${nome}. Trascina una foto in una casella.`;
+  }
+  archivio.metti('progetti', p);
+  schedaPosto.close();
+  disegnaDisponi();
+  dicaDisponi(frase);
+  elencoPosti.querySelector(`.posto[data-posto="${posto.id}"] .nome-posto`)?.focus({ preventScroll: true });
+});
+
+cmdTogliPosto.addEventListener('click', () => {
+  const p = disponendo;
+  const posto = postoInScheda;
+  if (!p || !posto) return;
+  const n = posto.foto.filter((c) => c && nelProgetto(p, c)).length;
+  postiDi(p).splice(postiDi(p).indexOf(posto), 1);
+  archivio.metti('progetti', p);
+  schedaPosto.close();
+  disegnaDisponi();
+  dicaDisponi(`Il posto ${posto.nome} è stato cancellato.${n ? (n === 1 ? ' La sua foto aspetta a lato.' : ` Le sue ${n} foto aspettano a lato.`) : ''}`);
+  document.getElementById('cmd-nuovo-posto').focus({ preventScroll: true });
+});
 
 // ---- 90-avvio.js
 // Dopo la prima apertura l'app funziona anche senza internet.

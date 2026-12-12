@@ -129,6 +129,7 @@ function timbriDellaFoto(voce) {
 
 // ---------- Quale foto è scelta ----------
 function indiceScelto() {
+  if (disponendo) return -1; // sul foglio grande il provino non si vede
   if (!visore.hidden) return stato.indice;
   if (prov.n && prov.selezionata >= 0) return prov.selezionata;
   return -1;

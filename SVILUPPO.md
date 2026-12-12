@@ -115,6 +115,14 @@ node strumenti/prova-progetti.mjs
 
 Crea, apre, cambia e toglie i progetti sul muro; mette le foto con il tasto P e trascinandole sul foglio, e controlla la puntina. Ricarica la pagina e controlla che progetti, foto e progetto aperto siano ancora lì. Apre un progetto con foto da due cartelle, ne cancella una fuori da Menabò e la toglie dal progetto. Riapre una cartella recente, e una che non c'è più. Infine il modo ridotto. Nessuna foto deve cambiare, byte per byte.
 
+Tappa 12, i posti:
+
+```
+node strumenti/prova-posti.mjs
+```
+
+Apre il foglio grande con «Disponi»; crea, cambia e toglie i posti, con i loro errori. Trascina le foto nelle caselle, da una casella all'altra e di nuovo a lato, e controlla gli scambi. Ricarica la pagina e controlla che tutto sia dove era. Toglie una foto dal progetto e ne cancella una fuori da Menabò. Infine il modo ridotto. Nessuna foto deve cambiare, byte per byte.
+
 Per aprire l'app a mano sul proprio computer:
 
 ```bash
