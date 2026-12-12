@@ -116,6 +116,8 @@ Il desiderio forte: comporre un collage da una serie di immagini, come un impagi
 
 Il collage avrà una specifica più dettagliata quando ci arriveremo.
 
+**Il modello (detto il 12 dicembre 2026).** Il comportamento deve essere molto vicino a quello di Microsoft AutoCollage: Menabò sceglie le foto migliori della serie, trova le parti importanti di ciascuna e le fonde in un'unica immagine, senza bordi netti. Piace in particolare il modo in cui il collage si compone sotto gli occhi mentre si aspetta. Il metodo si scrive da zero, partendo dalle idee pubblicate dai ricercatori; non si copiano l'aspetto, il codice o il nome del programma. Limiti da provare: riconoscere i volti dentro il browser è possibile solo in parte; la fusione morbida è il calcolo più pesante.
+
 ### 4.6 Comandi sempre presenti
 
 Pochi e piccoli, nell'angolo, visibili quando si avvicina il mouse:
