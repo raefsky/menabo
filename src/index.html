@@ -231,6 +231,17 @@
       </svg>
     </button>
     <span class="separa" aria-hidden="true"></span>
+    <button type="button" class="comando attrezzo" id="cmd-salva" aria-label="Salva una copia" data-nome="Salva una copia" data-tasto="⌘S" aria-haspopup="dialog">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- il timbro «si stampi», con il segno d'inchiostro sotto -->
+        <circle class="pomo" cx="24" cy="8.5" r="4.5"/>
+        <path class="collo" d="M21.5 13 V20 M26.5 13 V20"/>
+        <path class="zoccolo" d="M12 20 H36 V27 H12 Z"/>
+        <path class="gomma-timbro" d="M14 27 H34 V30 H14 Z"/>
+        <path class="inchiostro" d="M8 36 H40 V43 H8 Z M13 39.5 H35"/>
+      </svg>
+    </button>
+    <span class="separa" aria-hidden="true"></span>
     <button type="button" class="comando attrezzo" id="cmd-guarda" aria-label="Torna a guardare" data-nome="Torna a guardare" data-tasto="Esc">
       <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
         <!-- l'occhio di chi guarda: torna a guardare -->
@@ -240,7 +251,57 @@
       </svg>
     </button>
   </div>
+  <div class="biglietto" id="biglietto" role="status" hidden>
+    <p id="biglietto-testo"></p>
+    <div class="biglietto-scelte">
+      <button type="button" class="chiudi" id="cmd-togli-copia">Annulla il salvataggio</button>
+      <button type="button" class="chiudi" id="cmd-chiudi-biglietto">Va bene</button>
+    </div>
+  </div>
 </section>
+
+<dialog class="scheda salva" id="scheda-salva" aria-labelledby="salva-titolo">
+  <h2 id="salva-titolo">Salva una copia</h2>
+  <form method="dialog" id="modulo-salva">
+    <label class="etichetta-campo" for="salva-nome">Nome</label>
+    <div class="campo-nome">
+      <input type="text" id="salva-nome" autocomplete="off" spellcheck="false" maxlength="120">
+      <span id="salva-estensione">.jpg</span>
+    </div>
+    <fieldset class="scelta-parole" id="salva-formato">
+      <legend>Formato</legend>
+      <label><input type="radio" name="formato" value="jpg"><span>JPG</span></label>
+      <label><input type="radio" name="formato" value="png"><span>PNG</span></label>
+      <label><input type="radio" name="formato" value="webp"><span>WebP</span></label>
+      <label><input type="radio" name="formato" value="bmp"><span>BMP</span></label>
+    </fieldset>
+    <p class="aiuto" id="salva-aiuto-formato"></p>
+    <fieldset class="scelta-parole" id="salva-qualita">
+      <legend>Qualità</legend>
+      <label><input type="radio" name="qualita" value="leggera"><span>Leggera</span></label>
+      <label><input type="radio" name="qualita" value="buona" checked><span>Buona</span></label>
+      <label><input type="radio" name="qualita" value="massima"><span>Massima</span></label>
+    </fieldset>
+    <p class="peso" id="salva-peso" aria-live="polite"></p>
+    <p class="dove" id="salva-dove"></p>
+    <p class="nota">La copia non porta con sé data, luogo o fotocamera. L'originale resta com'era.</p>
+    <p class="errore" id="salva-errore" role="alert" hidden></p>
+    <div class="scelte">
+      <button class="chiudi principale" id="cmd-salva-copia" value="salva">Salva la copia</button>
+      <button type="button" class="chiudi" id="cmd-altra-cartella" hidden>Scegli un'altra cartella</button>
+      <button class="chiudi" value="lascia">Lascia stare</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="scheda conferma" id="conferma-togli" aria-labelledby="togli-titolo">
+  <h2 id="togli-titolo">Togli la copia?</h2>
+  <p id="togli-testo"></p>
+  <form method="dialog" class="scelte">
+    <button class="chiudi principale" value="tieni" autofocus>Tieni la copia</button>
+    <button class="chiudi" value="togli">Togli la copia</button>
+  </form>
+</dialog>
 
 <dialog class="scheda conferma" id="conferma-lascia" aria-labelledby="conferma-titolo">
   <h2 id="conferma-titolo">Lasci le modifiche?</h2>

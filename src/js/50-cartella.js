@@ -4,6 +4,9 @@
 const sceltaFile = document.getElementById('scegli-file');
 const invito = document.getElementById('invito');
 const modoRidotto = !('showDirectoryPicker' in window);
+// La cartella aperta, per salvare le copie accanto alle foto. Nel modo ridotto non c'è:
+// le copie vanno nei Download.
+let cartellaAperta = null;
 document.getElementById('nota-carica').hidden = !modoRidotto;
 
 async function apriCartella() {
@@ -33,6 +36,7 @@ async function apriCartella() {
     mostraInvito('Non riesco a leggere questa cartella. Forse è stata spostata, o non ho il permesso di aprirla.');
     return;
   }
+  cartellaAperta = cartella;
   caricaVoci(voci, cartella.name);
 }
 
@@ -47,6 +51,7 @@ sceltaFile.addEventListener('change', () => {
     .filter((file) => percorso(file).length <= 2 && eImmagine(file.name))
     .map((file) => ({ nome: file.name, prendi: async () => file }));
   sceltaFile.value = '';
+  cartellaAperta = null;
   caricaVoci(voci, nomeCartella);
 });
 
