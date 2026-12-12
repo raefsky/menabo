@@ -56,7 +56,7 @@ body {
 }
 body.guardando { color-scheme: dark; --accento: var(--ottone); }
 
-.solo-lettori { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.solo-lettori { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ===== I comandi: attrezzi disegnati, senza scatole ===== */
 .comandi {
@@ -785,3 +785,62 @@ body.trascina-foto .foglio { outline: 1.5px dashed var(--lapis); outline-offset:
 }
 .campo-numero input:focus-visible { outline: none; border-bottom-color: var(--lapis); box-shadow: 0 1.5px 0 var(--lapis); }
 #scheda-posto .etichetta-campo + .campo-numero, #scheda-posto label[for="posto-caselle"] { margin-top: 1.1rem; }
+
+/* ===== Ritocchi (D28–D31) ===== */
+/* Dimenticare le cartelle recenti */
+.elenco-recenti > li { display: flex; align-items: center; }
+.dimentica {
+  width: 1.4rem; height: 1.4rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: none; color: var(--grafite-chiara); font-size: 1.05rem; line-height: 1;
+  opacity: .55;
+}
+.dimentica:hover, .dimentica:focus-visible { opacity: 1; color: var(--lapis); background: rgba(192, 57, 43, .08); outline: none; }
+.dimentica-tutte {
+  margin-top: .5rem; padding: .15rem .4rem; border: 0; background: none; cursor: pointer;
+  font-family: var(--comandi); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--grafite-chiara);
+}
+.dimentica-tutte:hover, .dimentica-tutte:focus-visible { color: var(--lapis); outline: none; text-decoration: underline; }
+
+/* «Esci»: la pagina di riposo */
+.riposo {
+  position: fixed; inset: 0; z-index: 30;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background: var(--carta);
+}
+.riposo[hidden] { display: none; }
+.riposo-titolo { margin: 0; font-family: var(--titoli); font-size: clamp(3.5rem, 9vw, 6.5rem); line-height: 1; color: var(--grafite); }
+.riposo-motto { margin: 1rem 0 0; font-family: var(--titoli); font-style: italic; font-size: 1.25rem; color: var(--grafite-chiara); }
+.rientra {
+  margin-top: 2.2rem; padding: .7rem 2.2rem; border: 1.5px solid var(--grafite); border-radius: 0;
+  background: var(--carta-bianca);
+}
+.rientra:hover { background: var(--carta-bianca); box-shadow: 0 .4rem .7rem -.3rem rgba(59, 42, 26, .45); }
+body.a-riposo .comandi, body.a-riposo .tavolo, body.a-riposo .portatimbri { display: none; }
+
+/* La × sul segno di un timbro: compare passando con il mouse */
+.segno { position: relative; display: inline-block; }
+.togli-impronta {
+  position: absolute; top: -.45rem; right: -.45rem; z-index: 4;
+  width: 1.05rem; height: 1.05rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center;
+  background: var(--grafite); color: var(--carta-bianca); font-size: .8rem; line-height: 1;
+  box-shadow: 0 .1rem .2rem rgba(0, 0, 0, .4);
+  opacity: 0; pointer-events: auto; transition: opacity .15s;
+}
+.miniatura:hover .togli-impronta, .segno:hover .togli-impronta, .togli-impronta:focus-visible { opacity: 1; }
+.togli-impronta:hover { background: var(--lapis); }
+.segni-foto .togli-impronta { background: var(--avorio); color: var(--fumo); }
+.segni-foto .togli-impronta:hover { background: var(--rosso); color: var(--avorio); }
+
+/* «Cambia» accanto a «Disponi», sul foglio aperto */
+.cambia-foglio {
+  position: absolute; z-index: 2; left: -.3rem; bottom: -.9rem;
+  padding: .2rem .6rem .15rem; border: 0; cursor: pointer;
+  background: var(--carta-scura); color: var(--grafite);
+  font-family: var(--comandi); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase;
+  rotate: -2deg; box-shadow: 0 .25rem .4rem -.15rem rgba(59, 42, 26, .45);
+}
+.cambia-foglio:hover, .cambia-foglio:focus-visible { background: #d6c9ab; outline: none; }
+.elenco-timbri .nessun-timbro { font-family: var(--titoli); font-style: italic; color: var(--grafite-chiara); }
+@media (prefers-reduced-motion: reduce) { .togli-impronta { transition: none; } }
+body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }

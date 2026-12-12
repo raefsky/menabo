@@ -72,7 +72,8 @@ function apriDisponi(p) {
   (elencoPosti.querySelector('.nome-posto') || document.getElementById('cmd-nuovo-posto')).focus({ preventScroll: true });
 }
 
-function chiudiDisponi({ fuoco = true } = {}) {
+// Con «ridisegna» falso il provino non si ridisegna: chi chiama sta per cambiarlo comunque
+function chiudiDisponi({ fuoco = true, ridisegna = true } = {}) {
   if (!disponendo) return;
   const p = disponendo;
   disponendo = null;
@@ -84,7 +85,7 @@ function chiudiDisponi({ fuoco = true } = {}) {
   cmdOscura.hidden = !prima.oscura;
   primaDiDisporre = null;
   disegnaMuro();
-  if (prima.provino) {
+  if (prima.provino && ridisegna) {
     rimisuraProvino();
     ridisegnaSegniVisibili();
     if (fuoco) trovaFotogramma(prov.selezionata)?.focus({ preventScroll: true });
@@ -240,6 +241,7 @@ disponiZona.addEventListener('dragstart', (e) => {
   e.dataTransfer.setData(TIPO_POSTO, b.dataset.chiave);
   e.dataTransfer.effectAllowed = 'move';
   b.classList.add('trascinata');
+  document.body.classList.add('trascina-foto'); // i fogli del muro si fanno vedere: ci si può spostare la foto
 });
 disponiZona.addEventListener('dragend', () => {
   inViaggio = null;
