@@ -156,7 +156,7 @@ function disegnaSegni(el, voce, nuovo = null) {
   const box = document.createElement('span');
   box.className = 'segni';
   box.setAttribute('aria-hidden', 'true');
-  for (const t of ts) box.append(impronta(t, t.id === nuovo));
+  for (const t of ts) box.append(conTogli(impronta(t, t.id === nuovo), t));
   el.append(box);
 }
 
@@ -164,7 +164,7 @@ function disegnaSegniFoto(nuovo = null) {
   segniFoto.textContent = '';
   const voce = stato.voci[stato.indice];
   if (visore.hidden || !voce) return;
-  for (const t of timbriDellaFoto(voce)) segniFoto.append(impronta(t, t.id === nuovo));
+  for (const t of timbriDellaFoto(voce)) segniFoto.append(conTogli(impronta(t, t.id === nuovo), t));
   if (nelProgettoAperto(voce)) {
     const p = document.createElement('span');
     p.className = 'in-progetto';
@@ -172,6 +172,39 @@ function disegnaSegniFoto(nuovo = null) {
     segniFoto.append(p);
   }
 }
+
+// La piccola × che compare sul segno, passando con il mouse: toglie quel timbro dalla foto
+function conTogli(segno, t) {
+  const x = document.createElement('button');
+  x.type = 'button';
+  x.className = 'togli-impronta';
+  x.tabIndex = -1; // dalla tastiera si toglie con il numero del timbro
+  x.dataset.timbro = t.id;
+  x.textContent = '×';
+  x.title = `Togli il timbro ${t.nome}`;
+  const s = document.createElement('span');
+  s.className = 'segno';
+  s.append(segno, x);
+  return s;
+}
+binario.addEventListener('click', (e) => {
+  const x = e.target.closest('.togli-impronta');
+  if (!x) return;
+  e.stopPropagation();
+  const indice = Number(x.closest('.miniatura').dataset.indice);
+  const t = timbri.find((y) => String(y.id) === x.dataset.timbro);
+  if (!t) return;
+  selezionaSulProvino(indice, { fuoco: true, mostra: false });
+  timbra(t, indice);
+}, true);
+binario.addEventListener('dblclick', (e) => { if (e.target.closest('.togli-impronta')) e.stopPropagation(); }, true);
+segniFoto.addEventListener('click', (e) => {
+  const x = e.target.closest('.togli-impronta');
+  if (!x) return;
+  const t = timbri.find((y) => String(y.id) === x.dataset.timbro);
+  if (t) timbra(t, stato.indice);
+  visore.focus({ preventScroll: true });
+});
 
 // ---------- Il portatimbri ----------
 function aggiornaPortatimbri() {
@@ -346,15 +379,16 @@ document.getElementById('modulo-timbro').addEventListener('submit', async (e) =>
   elencoRack.querySelector(`.timbro[data-id="${t.id}"]`)?.focus({ focusVisible: false });
 });
 
-cmdTogliTimbro.addEventListener('click', () => {
-  const t = inScheda;
+cmdTogliTimbro.addEventListener('click', () => chiediDiTogliereTimbro(inScheda));
+function chiediDiTogliereTimbro(t) {
+  inScheda = t;
   const quante = [...fotoSegnate.values()].filter((s) => s.timbri.includes(t.id)).length;
   document.getElementById('togli-timbro-testo').textContent =
     `${quante === 0 ? 'Nessuna foto ha questo timbro.' : quante === 1 ? 'Il segno sparisce da una foto.' : `Il segno sparisce da ${quante} foto.`} Le foto e le copie restano dove sono.`;
   document.getElementById('togli-timbro-titolo').textContent = `Togli il timbro ${t.nome}?`;
   confermaTogliTimbro.returnValue = '';
   confermaTogliTimbro.showModal();
-});
+}
 
 confermaTogliTimbro.addEventListener('close', async () => {
   if (confermaTogliTimbro.returnValue !== 'togli' || !inScheda) return;
@@ -369,6 +403,8 @@ confermaTogliTimbro.addEventListener('close', async () => {
   if (tavoloMostra.tipo === 'timbro' && tavoloMostra.oggetto === t) tornaAllaCartella();
   disegnaPortatimbri();
   ridisegnaSegniVisibili();
+  if (schedaTimbri.open) apriElencoTimbri();
+  inScheda = null;
   dici(`Il timbro ${t.nome} è stato tolto. Le foto sono dove erano.`);
 });
 
@@ -397,12 +433,22 @@ function apriElencoTimbri() {
     cambia.type = 'button'; cambia.className = 'chiudi'; cambia.textContent = 'Cambia';
     cambia.setAttribute('aria-label', `Cambia il timbro ${t.nome}`);
     cambia.addEventListener('click', () => apriSchedaTimbro(t));
+    const togli = document.createElement('button');
+    togli.type = 'button'; togli.className = 'chiudi togli'; togli.textContent = 'Togli';
+    togli.setAttribute('aria-label', `Togli il timbro ${t.nome}`);
+    togli.addEventListener('click', () => chiediDiTogliereTimbro(t));
     const testo = document.createElement('span');
     testo.append(nome, dove);
-    li.append(testo, apri, cambia);
+    li.append(testo, apri, cambia, togli);
     elencoTimbri.append(li);
   }
-  schedaTimbri.showModal();
+  if (!timbri.length) {
+    const li = document.createElement('li');
+    li.className = 'nessun-timbro';
+    li.textContent = 'Non ci sono timbri.';
+    elencoTimbri.append(li);
+  }
+  if (!schedaTimbri.open) schedaTimbri.showModal();
 }
 
 document.getElementById('cmd-nuovo-timbro').addEventListener('click', () => apriSchedaTimbro());

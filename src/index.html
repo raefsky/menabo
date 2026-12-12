@@ -78,8 +78,25 @@
       <path class="righe" d="M26 26 L33 31 M24 30 L30 34.5" />
     </svg>
   </button>
+  <button type="button" class="comando solo-tavolo" id="cmd-esci" aria-label="Esci" data-nome="Esci">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <!-- il cartello appeso al chiodo della porta: «chiuso» -->
+      <circle class="chiodo" cx="24" cy="7" r="2"/>
+      <path class="spago" d="M24 7 L11 20 M24 7 L37 20"/>
+      <rect class="cartello" x="7" y="20" width="34" height="20" rx="1.5"/>
+      <path class="scritta" d="M13 30 H35 M16 35 H32"/>
+    </svg>
+  </button>
 </nav>
 <div class="etichetta" id="etichetta" role="tooltip" hidden></div>
+
+<section class="riposo" id="riposo" aria-labelledby="riposo-titolo" hidden>
+  <p class="riposo-titolo" id="riposo-titolo">Menabò</p>
+  <p class="riposo-motto">Il tavolo è in ordine.<br>Progetti, timbri e posti ti aspettano.</p>
+  <button type="button" class="comando grande rientra" id="cmd-rientra">
+    <span class="dicitura">Rientra</span>
+  </button>
+</section>
 
 <main class="tavolo" id="tavolo">
   <header class="testata">
@@ -128,6 +145,7 @@
     <div class="recenti" id="recenti" hidden>
       <p class="titolo-recenti" id="titolo-recenti">Cartelle recenti</p>
       <ul class="elenco-recenti" id="elenco-recenti" aria-labelledby="titolo-recenti"></ul>
+      <button type="button" class="dimentica-tutte" id="cmd-dimentica-recenti">Dimentica tutte</button>
     </div>
   </section>
 

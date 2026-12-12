@@ -237,6 +237,14 @@ Nota sulla D11: la conferma prima di lasciare una foto c'è dalla tappa 6; quell
 
 **D27. Dove si dispongono le foto.** Decisa il 12 dicembre 2026: sul foglio del progetto aperto c'è «Disponi». Un clic e il foglio si allarga sul tavolo, al posto del provino. Al centro il foglio con i posti a matita, ciascuno con il nome e le sue caselle; a lato una colonna con le foto del progetto che aspettano un posto. In fondo al foglio un riquadro tratteggiato, «Nuovo posto»: si scrivono il nome e quante foto contiene. Una foto si trascina dalla colonna in una casella, da una casella all'altra, o di nuovo nella colonna. «Torna al provino» richiude il foglio.
 
+**D28. Dimenticare le cartelle recenti.** Decisa il 12 dicembre 2026: accanto a ogni cartella recente c'è una piccola ×, e sotto l'elenco «Dimentica tutte». Sparisce solo il ricordo: le cartelle, le foto, i timbri e i progetti restano.
+
+**D29. Uscire da Menabò.** Proposta il 12 dicembre 2026 dopo la richiesta di uscire senza chiudere la pagina: in alto, tra i comandi del tavolo, c'è «Esci». Chiude la cartella, il foglio grande e il progetto aperto, e mostra una pagina di riposo con il nome Menabò e un solo pulsante, «Rientra». Progetti, timbri e posti restano salvati.
+
+**D30. Comandi visibili per progetti e timbri.** Decisa il 12 dicembre 2026: i comandi nascosti dietro ⌥ e clic restano, ma si vedono anche. Sul foglio aperto, accanto a «Disponi», c'è «Cambia», che apre la scheda del progetto (nome, «Togli il progetto»). Su ogni segno di timbro, passando con il mouse, compare una × che toglie il timbro dalla foto, sul provino e in camera oscura. In «Sistema i timbri» ogni timbro ha «Apri», «Cambia» e «Togli».
+
+**D31. Spostare una foto da un progetto all'altro.** Decisa il 12 dicembre 2026: dal foglio grande si trascina una foto su un altro foglio del muro, e la foto passa a quel progetto: esce dal primo, e dal suo posto, ed entra nel secondo. Dal provino invece la foto si aggiunge soltanto, perché una foto può servire a più progetti.
+
 **D18. Le squadrette e le forme.** Proposta: il taglio come in 4.4, in una tappa dopo i timbri. *Raccomando* di cominciare dalle squadrette e dalle forme dei timbri, e di aggiungere le proposte di taglio subito dopo.
 
 **D19. Un aspetto più gradevole e più suo.** Decisa l'11 dicembre 2026, guardando il prototipo: due stanze, ognuna con la sua luce. Il tavolo, chiaro come la carta, con segni a matita e disegni a mano, dove si scelgono le foto, si appendono i progetti e si timbra. La camera oscura, buia, dove si guarda e si sistema una foto, con gli attrezzi come oggetti.
@@ -262,8 +270,9 @@ Ogni tappa è piccola, ha un suo ramo e una sua pull request. A fine tappa si di
 | 10. I timbri | Timbri con nome e cartella, timbrare dal provino e dalla camera oscura, aprire un timbro, salvataggio nella cartella del destino (D17). | I timbri sopravvivono alla chiusura del browser; un file spostato o cancellato fuori da Menabò viene segnalato, senza errori; nessun file viene mai toccato. |
 | 11. I progetti | Il muro dei progetti, crearne di nuovi, metterci le foto scelte, aprire un progetto, cartelle recenti (D17, D24). | I progetti sopravvivono alla chiusura del browser; una foto può stare in più progetti; nessun file viene mai toccato. |
 | 12. I posti | I posti disegnati a matita sul foglio, portare ogni foto al suo posto, le foto che aspettano a lato (D24). | I posti sopravvivono alla chiusura del browser; un posto vuoto si vede; nessun file viene mai toccato. |
-| 13. Squadrette | Taglio con le squadrette, forme dei destini, proposte di taglio, la foto al suo posto (D18). | Misure del taglio corrette; la copia esce alla misura della forma; l'originale non cambia. |
-| 14. Rifinitura | Icone definitive, movimento, accessibilità, finestra delle informazioni e licenze, README. | Prova completa del percorso: aprire, guardare, timbrare, sistemare, salvare. Contrasto delle scritte. Movimento ridotto rispettato. |
-| 15. Collage | Specifica dettagliata del collage, poi costruzione a piccole tappe. | Da definire nella sua specifica. |
+| 13. Ritocchi | Dimenticare le cartelle recenti, «Esci», comandi visibili per progetti e timbri, spostare una foto da un progetto all'altro (D28–D31). | Ogni comando nuovo ha la sua prova, anche dopo aver ricaricato la pagina; nessun file viene mai toccato. |
+| 14. Squadrette | Taglio con le squadrette, forme dei destini, proposte di taglio, la foto al suo posto (D18). | Misure del taglio corrette; la copia esce alla misura della forma; l'originale non cambia. |
+| 15. Rifinitura | Icone definitive, movimento, accessibilità, finestra delle informazioni e licenze, README. | Prova completa del percorso: aprire, guardare, timbrare, sistemare, salvare. Contrasto delle scritte. Movimento ridotto rispettato. |
+| 16. Collage | Specifica dettagliata del collage, poi costruzione a piccole tappe. | Da definire nella sua specifica. |
 
 Ogni tappa, prima di chiudersi, fa passare anche tutte le prove delle tappe precedenti.

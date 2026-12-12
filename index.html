@@ -70,7 +70,7 @@ body {
 }
 body.guardando { color-scheme: dark; --accento: var(--ottone); }
 
-.solo-lettori { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.solo-lettori { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ===== I comandi: attrezzi disegnati, senza scatole ===== */
 .comandi {
@@ -799,6 +799,65 @@ body.trascina-foto .foglio { outline: 1.5px dashed var(--lapis); outline-offset:
 }
 .campo-numero input:focus-visible { outline: none; border-bottom-color: var(--lapis); box-shadow: 0 1.5px 0 var(--lapis); }
 #scheda-posto .etichetta-campo + .campo-numero, #scheda-posto label[for="posto-caselle"] { margin-top: 1.1rem; }
+
+/* ===== Ritocchi (D28–D31) ===== */
+/* Dimenticare le cartelle recenti */
+.elenco-recenti > li { display: flex; align-items: center; }
+.dimentica {
+  width: 1.4rem; height: 1.4rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: none; color: var(--grafite-chiara); font-size: 1.05rem; line-height: 1;
+  opacity: .55;
+}
+.dimentica:hover, .dimentica:focus-visible { opacity: 1; color: var(--lapis); background: rgba(192, 57, 43, .08); outline: none; }
+.dimentica-tutte {
+  margin-top: .5rem; padding: .15rem .4rem; border: 0; background: none; cursor: pointer;
+  font-family: var(--comandi); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--grafite-chiara);
+}
+.dimentica-tutte:hover, .dimentica-tutte:focus-visible { color: var(--lapis); outline: none; text-decoration: underline; }
+
+/* «Esci»: la pagina di riposo */
+.riposo {
+  position: fixed; inset: 0; z-index: 30;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background: var(--carta);
+}
+.riposo[hidden] { display: none; }
+.riposo-titolo { margin: 0; font-family: var(--titoli); font-size: clamp(3.5rem, 9vw, 6.5rem); line-height: 1; color: var(--grafite); }
+.riposo-motto { margin: 1rem 0 0; font-family: var(--titoli); font-style: italic; font-size: 1.25rem; color: var(--grafite-chiara); }
+.rientra {
+  margin-top: 2.2rem; padding: .7rem 2.2rem; border: 1.5px solid var(--grafite); border-radius: 0;
+  background: var(--carta-bianca);
+}
+.rientra:hover { background: var(--carta-bianca); box-shadow: 0 .4rem .7rem -.3rem rgba(59, 42, 26, .45); }
+body.a-riposo .comandi, body.a-riposo .tavolo, body.a-riposo .portatimbri { display: none; }
+
+/* La × sul segno di un timbro: compare passando con il mouse */
+.segno { position: relative; display: inline-block; }
+.togli-impronta {
+  position: absolute; top: -.45rem; right: -.45rem; z-index: 4;
+  width: 1.05rem; height: 1.05rem; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center;
+  background: var(--grafite); color: var(--carta-bianca); font-size: .8rem; line-height: 1;
+  box-shadow: 0 .1rem .2rem rgba(0, 0, 0, .4);
+  opacity: 0; pointer-events: auto; transition: opacity .15s;
+}
+.miniatura:hover .togli-impronta, .segno:hover .togli-impronta, .togli-impronta:focus-visible { opacity: 1; }
+.togli-impronta:hover { background: var(--lapis); }
+.segni-foto .togli-impronta { background: var(--avorio); color: var(--fumo); }
+.segni-foto .togli-impronta:hover { background: var(--rosso); color: var(--avorio); }
+
+/* «Cambia» accanto a «Disponi», sul foglio aperto */
+.cambia-foglio {
+  position: absolute; z-index: 2; left: -.3rem; bottom: -.9rem;
+  padding: .2rem .6rem .15rem; border: 0; cursor: pointer;
+  background: var(--carta-scura); color: var(--grafite);
+  font-family: var(--comandi); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase;
+  rotate: -2deg; box-shadow: 0 .25rem .4rem -.15rem rgba(59, 42, 26, .45);
+}
+.cambia-foglio:hover, .cambia-foglio:focus-visible { background: #d6c9ab; outline: none; }
+.elenco-timbri .nessun-timbro { font-family: var(--titoli); font-style: italic; color: var(--grafite-chiara); }
+@media (prefers-reduced-motion: reduce) { .togli-impronta { transition: none; } }
+body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }
 </style>
 </head>
 <body>
@@ -864,8 +923,25 @@ body.trascina-foto .foglio { outline: 1.5px dashed var(--lapis); outline-offset:
       <path class="righe" d="M26 26 L33 31 M24 30 L30 34.5" />
     </svg>
   </button>
+  <button type="button" class="comando solo-tavolo" id="cmd-esci" aria-label="Esci" data-nome="Esci">
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <!-- il cartello appeso al chiodo della porta: «chiuso» -->
+      <circle class="chiodo" cx="24" cy="7" r="2"/>
+      <path class="spago" d="M24 7 L11 20 M24 7 L37 20"/>
+      <rect class="cartello" x="7" y="20" width="34" height="20" rx="1.5"/>
+      <path class="scritta" d="M13 30 H35 M16 35 H32"/>
+    </svg>
+  </button>
 </nav>
 <div class="etichetta" id="etichetta" role="tooltip" hidden></div>
+
+<section class="riposo" id="riposo" aria-labelledby="riposo-titolo" hidden>
+  <p class="riposo-titolo" id="riposo-titolo">Menabò</p>
+  <p class="riposo-motto">Il tavolo è in ordine.<br>Progetti, timbri e posti ti aspettano.</p>
+  <button type="button" class="comando grande rientra" id="cmd-rientra">
+    <span class="dicitura">Rientra</span>
+  </button>
+</section>
 
 <main class="tavolo" id="tavolo">
   <header class="testata">
@@ -914,6 +990,7 @@ body.trascina-foto .foglio { outline: 1.5px dashed var(--lapis); outline-offset:
     <div class="recenti" id="recenti" hidden>
       <p class="titolo-recenti" id="titolo-recenti">Cartelle recenti</p>
       <ul class="elenco-recenti" id="elenco-recenti" aria-labelledby="titolo-recenti"></ul>
+      <button type="button" class="dimentica-tutte" id="cmd-dimentica-recenti">Dimentica tutte</button>
     </div>
   </section>
 
@@ -1233,7 +1310,7 @@ body.trascina-foto .foglio { outline: 1.5px dashed var(--lapis); outline-offset:
 
 <dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
   <h2 id="scheda-titolo">Menabò</h2>
-  <p class="versione">Versione 0.11.0</p>
+  <p class="versione">Versione 0.12.0</p>
   <p>Le tue immagini restano sul tuo computer. Menabò non invia nulla a nessuno, e dopo la prima apertura funziona anche senza internet.</p>
   <h3>Caratteri</h3>
   <ul class="crediti">
@@ -1555,7 +1632,7 @@ async function mostra(indice) {
 
 // Aprendo una cartella si vede il provino sul tavolo (decisione D20)
 function mostraProvino(voci, nomeCartella) {
-  if (disponendo) chiudiDisponi({ fuoco: false });
+  if (disponendo) chiudiDisponi({ fuoco: false, ridisegna: false });
   esciDallaCameraOscura({ fuoco: false });
   lasciaAndare(new Set());
   stato.voci = voci;
@@ -1571,7 +1648,7 @@ function mostraProvino(voci, nomeCartella) {
 
 // Il tavolo torna vuoto, pronto per un'altra cartella
 function svuotaTavolo() {
-  if (disponendo) chiudiDisponi({ fuoco: false });
+  if (disponendo) chiudiDisponi({ fuoco: false, ridisegna: false });
   esciDallaCameraOscura({ fuoco: false });
   stato.voci = [];
   stato.indice = -1;
@@ -3056,7 +3133,7 @@ function disegnaSegni(el, voce, nuovo = null) {
   const box = document.createElement('span');
   box.className = 'segni';
   box.setAttribute('aria-hidden', 'true');
-  for (const t of ts) box.append(impronta(t, t.id === nuovo));
+  for (const t of ts) box.append(conTogli(impronta(t, t.id === nuovo), t));
   el.append(box);
 }
 
@@ -3064,7 +3141,7 @@ function disegnaSegniFoto(nuovo = null) {
   segniFoto.textContent = '';
   const voce = stato.voci[stato.indice];
   if (visore.hidden || !voce) return;
-  for (const t of timbriDellaFoto(voce)) segniFoto.append(impronta(t, t.id === nuovo));
+  for (const t of timbriDellaFoto(voce)) segniFoto.append(conTogli(impronta(t, t.id === nuovo), t));
   if (nelProgettoAperto(voce)) {
     const p = document.createElement('span');
     p.className = 'in-progetto';
@@ -3072,6 +3149,39 @@ function disegnaSegniFoto(nuovo = null) {
     segniFoto.append(p);
   }
 }
+
+// La piccola × che compare sul segno, passando con il mouse: toglie quel timbro dalla foto
+function conTogli(segno, t) {
+  const x = document.createElement('button');
+  x.type = 'button';
+  x.className = 'togli-impronta';
+  x.tabIndex = -1; // dalla tastiera si toglie con il numero del timbro
+  x.dataset.timbro = t.id;
+  x.textContent = '×';
+  x.title = `Togli il timbro ${t.nome}`;
+  const s = document.createElement('span');
+  s.className = 'segno';
+  s.append(segno, x);
+  return s;
+}
+binario.addEventListener('click', (e) => {
+  const x = e.target.closest('.togli-impronta');
+  if (!x) return;
+  e.stopPropagation();
+  const indice = Number(x.closest('.miniatura').dataset.indice);
+  const t = timbri.find((y) => String(y.id) === x.dataset.timbro);
+  if (!t) return;
+  selezionaSulProvino(indice, { fuoco: true, mostra: false });
+  timbra(t, indice);
+}, true);
+binario.addEventListener('dblclick', (e) => { if (e.target.closest('.togli-impronta')) e.stopPropagation(); }, true);
+segniFoto.addEventListener('click', (e) => {
+  const x = e.target.closest('.togli-impronta');
+  if (!x) return;
+  const t = timbri.find((y) => String(y.id) === x.dataset.timbro);
+  if (t) timbra(t, stato.indice);
+  visore.focus({ preventScroll: true });
+});
 
 // ---------- Il portatimbri ----------
 function aggiornaPortatimbri() {
@@ -3246,15 +3356,16 @@ document.getElementById('modulo-timbro').addEventListener('submit', async (e) =>
   elencoRack.querySelector(`.timbro[data-id="${t.id}"]`)?.focus({ focusVisible: false });
 });
 
-cmdTogliTimbro.addEventListener('click', () => {
-  const t = inScheda;
+cmdTogliTimbro.addEventListener('click', () => chiediDiTogliereTimbro(inScheda));
+function chiediDiTogliereTimbro(t) {
+  inScheda = t;
   const quante = [...fotoSegnate.values()].filter((s) => s.timbri.includes(t.id)).length;
   document.getElementById('togli-timbro-testo').textContent =
     `${quante === 0 ? 'Nessuna foto ha questo timbro.' : quante === 1 ? 'Il segno sparisce da una foto.' : `Il segno sparisce da ${quante} foto.`} Le foto e le copie restano dove sono.`;
   document.getElementById('togli-timbro-titolo').textContent = `Togli il timbro ${t.nome}?`;
   confermaTogliTimbro.returnValue = '';
   confermaTogliTimbro.showModal();
-});
+}
 
 confermaTogliTimbro.addEventListener('close', async () => {
   if (confermaTogliTimbro.returnValue !== 'togli' || !inScheda) return;
@@ -3269,6 +3380,8 @@ confermaTogliTimbro.addEventListener('close', async () => {
   if (tavoloMostra.tipo === 'timbro' && tavoloMostra.oggetto === t) tornaAllaCartella();
   disegnaPortatimbri();
   ridisegnaSegniVisibili();
+  if (schedaTimbri.open) apriElencoTimbri();
+  inScheda = null;
   dici(`Il timbro ${t.nome} è stato tolto. Le foto sono dove erano.`);
 });
 
@@ -3297,12 +3410,22 @@ function apriElencoTimbri() {
     cambia.type = 'button'; cambia.className = 'chiudi'; cambia.textContent = 'Cambia';
     cambia.setAttribute('aria-label', `Cambia il timbro ${t.nome}`);
     cambia.addEventListener('click', () => apriSchedaTimbro(t));
+    const togli = document.createElement('button');
+    togli.type = 'button'; togli.className = 'chiudi togli'; togli.textContent = 'Togli';
+    togli.setAttribute('aria-label', `Togli il timbro ${t.nome}`);
+    togli.addEventListener('click', () => chiediDiTogliereTimbro(t));
     const testo = document.createElement('span');
     testo.append(nome, dove);
-    li.append(testo, apri, cambia);
+    li.append(testo, apri, cambia, togli);
     elencoTimbri.append(li);
   }
-  schedaTimbri.showModal();
+  if (!timbri.length) {
+    const li = document.createElement('li');
+    li.className = 'nessun-timbro';
+    li.textContent = 'Non ci sono timbri.';
+    elencoTimbri.append(li);
+  }
+  if (!schedaTimbri.open) schedaTimbri.showModal();
 }
 
 document.getElementById('cmd-nuovo-timbro').addEventListener('click', () => apriSchedaTimbro());
@@ -3496,7 +3619,14 @@ function disegnaMuro() {
       d.textContent = 'Disponi';
       d.setAttribute('aria-label', `Disponi le foto del progetto ${p.nome} nei posti`);
       d.setAttribute('aria-expanded', String(disponendo === p));
-      li.append(d);
+      const cambia = document.createElement('button');
+      cambia.type = 'button';
+      cambia.className = 'cambia-foglio';
+      cambia.dataset.id = p.id;
+      cambia.textContent = 'Cambia';
+      cambia.setAttribute('aria-label', `Cambia il nome o togli il progetto ${p.nome}`);
+      cambia.addEventListener('click', (e) => { e.stopPropagation(); apriSchedaProgetto(p); });
+      li.append(cambia, d);
     }
     elencoFogli.append(li);
   });
@@ -3538,7 +3668,7 @@ elencoFogli.addEventListener('dblclick', async (e) => {
   ultimoClicFoglio = null;
   if (!stessoId(p.id, b.dataset.id)) return;
   if (progettoAperto !== p) apriSulTavolo(p);
-  if (disponendo) chiudiDisponi({ fuoco: false });
+  if (disponendo) chiudiDisponi({ fuoco: false, ridisegna: false });
   if (await apriRaccolta('progetto', p)) notaMuro.textContent = ''; // la nota del provino dice già tutto
   else diciMuro(`Il progetto ${p.nome} non ha ancora foto.`);
 });
@@ -3563,6 +3693,26 @@ function mettiNelProgetto(p, indice = indiceScelto(), soloAggiungi = false) {
   const foglio = elencoFogli.querySelector(`.foglio[data-id="${p.id}"]`);
   if (foglio && c < 0) { foglio.classList.remove('riceve'); void foglio.offsetWidth; foglio.classList.add('riceve'); }
   diciMuro(c < 0 ? `${voce.nome} è nel progetto ${p.nome}.` : `${voce.nome} è uscita dal progetto ${p.nome}.`);
+  return true;
+}
+
+// Dal foglio grande a un altro foglio del muro: la foto cambia progetto (D31)
+function spostaNelProgetto(chiave, da, a) {
+  const scheda = fotoSegnate.get(chiave);
+  if (!scheda || !da || !a || da === a || !scheda.progetti.includes(da.id)) return false;
+  const nome = scheda.nome;
+  scheda.progetti.splice(scheda.progetti.indexOf(da.id), 1);
+  liberaDaiPosti(da, chiave);
+  const giaLi = scheda.progetti.includes(a.id);
+  if (!giaLi) scheda.progetti.push(a.id);
+  salvaScheda(scheda);
+  if (disponendo === da) disegnaDisponi();
+  disegnaMuro();
+  ridisegnaSegniVisibili();
+  const foglio = elencoFogli.querySelector(`.foglio[data-id="${a.id}"]`);
+  if (foglio) { foglio.classList.remove('riceve'); void foglio.offsetWidth; foglio.classList.add('riceve'); }
+  const frase = giaLi ? `${nome} era già nel progetto ${a.nome}: è uscita da ${da.nome}.` : `${nome} è passata dal progetto ${da.nome} al progetto ${a.nome}.`;
+  if (disponendo) dicaDisponi(frase); else diciMuro(frase);
   return true;
 }
 
@@ -3602,9 +3752,12 @@ binario.addEventListener('dragstart', (e) => {
 document.addEventListener('dragend', () => document.body.classList.remove('trascina-foto'));
 elencoFogli.addEventListener('dragover', (e) => {
   const b = e.target.closest('.foglio');
-  if (!b || !e.dataTransfer.types.includes('text/x-menabo-foto')) return;
+  if (!b) return;
+  const daFoglio = e.dataTransfer.types.includes('text/x-menabo-posto');
+  if (!daFoglio && !e.dataTransfer.types.includes('text/x-menabo-foto')) return;
+  if (daFoglio && disponendo && stessoId(disponendo.id, b.dataset.id)) return; // è già lì
   e.preventDefault();
-  e.dataTransfer.dropEffect = 'copy';
+  e.dataTransfer.dropEffect = daFoglio ? 'move' : 'copy';
   b.classList.add('sopra');
 });
 elencoFogli.addEventListener('dragleave', (e) => {
@@ -3617,8 +3770,12 @@ elencoFogli.addEventListener('drop', (e) => {
   e.preventDefault();
   b.classList.remove('sopra');
   document.body.classList.remove('trascina-foto');
-  const indice = Number(e.dataTransfer.getData('text/x-menabo-foto'));
   const p = progetti.find((x) => stessoId(x.id, b.dataset.id));
+  if (e.dataTransfer.types.includes('text/x-menabo-posto')) {
+    spostaNelProgetto(e.dataTransfer.getData('text/x-menabo-posto'), disponendo, p);
+    return;
+  }
+  const indice = Number(e.dataTransfer.getData('text/x-menabo-foto'));
   if (!p || Number.isNaN(indice)) return;
   mettiNelProgetto(p, indice, true);
 });
@@ -3713,10 +3870,33 @@ function disegnaRecenti() {
     b.textContent = c.nome;
     b.setAttribute('aria-label', `Riapri la cartella ${c.nome}`);
     b.addEventListener('click', () => riapriCartella(c));
-    li.append(b);
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'dimentica';
+    x.textContent = '×';
+    x.setAttribute('aria-label', `Dimentica la cartella ${c.nome}`);
+    x.title = 'Dimentica';
+    x.addEventListener('click', () => dimenticaCartelle([c]));
+    li.append(b, x);
     elencoRecenti.append(li);
   }
 }
+
+// Dimenticare una cartella recente: sparisce il ricordo. Se timbri o progetti hanno foto di quella
+// cartella, Menabò tiene solo quello che serve a ritrovarle; altrimenti la dimentica del tutto.
+function dimenticaCartelle(quali) {
+  for (const c of quali) {
+    const serve = [...fotoSegnate.values()].some((s) => s.cartellaId === c.id);
+    if (serve) { c.aperta = 0; archivio.metti('cartelle', c); }
+    else { cartelleNote.delete(c.id); archivio.togli('cartelle', c.id); }
+  }
+  disegnaRecenti();
+  const frase = quali.length === 1 ? `Menabò ha dimenticato la cartella ${quali[0].nome}. Sul computer non cambia niente.` : 'Menabò ha dimenticato le cartelle recenti. Sul computer non cambia niente.';
+  annuncio.textContent = frase;
+  const prossima = elencoRecenti.querySelector('.recente');
+  (prossima || document.getElementById('cmd-apri-grande')).focus({ preventScroll: true });
+}
+document.getElementById('cmd-dimentica-recenti').addEventListener('click', () => dimenticaCartelle([...cartelleNote.values()].filter((c) => c.aperta)));
 
 async function riapriCartella(c) {
   nascondiEtichetta();
@@ -3808,7 +3988,8 @@ function apriDisponi(p) {
   (elencoPosti.querySelector('.nome-posto') || document.getElementById('cmd-nuovo-posto')).focus({ preventScroll: true });
 }
 
-function chiudiDisponi({ fuoco = true } = {}) {
+// Con «ridisegna» falso il provino non si ridisegna: chi chiama sta per cambiarlo comunque
+function chiudiDisponi({ fuoco = true, ridisegna = true } = {}) {
   if (!disponendo) return;
   const p = disponendo;
   disponendo = null;
@@ -3820,7 +4001,7 @@ function chiudiDisponi({ fuoco = true } = {}) {
   cmdOscura.hidden = !prima.oscura;
   primaDiDisporre = null;
   disegnaMuro();
-  if (prima.provino) {
+  if (prima.provino && ridisegna) {
     rimisuraProvino();
     ridisegnaSegniVisibili();
     if (fuoco) trovaFotogramma(prov.selezionata)?.focus({ preventScroll: true });
@@ -3976,6 +4157,7 @@ disponiZona.addEventListener('dragstart', (e) => {
   e.dataTransfer.setData(TIPO_POSTO, b.dataset.chiave);
   e.dataTransfer.effectAllowed = 'move';
   b.classList.add('trascinata');
+  document.body.classList.add('trascina-foto'); // i fogli del muro si fanno vedere: ci si può spostare la foto
 });
 disponiZona.addEventListener('dragend', () => {
   inViaggio = null;
@@ -4104,6 +4286,41 @@ cmdTogliPosto.addEventListener('click', () => {
   dicaDisponi(`Il posto ${posto.nome} è stato cancellato.${n ? (n === 1 ? ' La sua foto aspetta a lato.' : ` Le sue ${n} foto aspettano a lato.`) : ''}`);
   document.getElementById('cmd-nuovo-posto').focus({ preventScroll: true });
 });
+
+// ---- 80-uscire.js
+// Uscire da Menabò senza chiudere la pagina (decisione D29). «Esci» mette in ordine il tavolo:
+// chiude la cartella, il foglio grande e il progetto aperto, e lascia una pagina di riposo.
+// Progetti, timbri e posti restano salvati nel browser; i file non si toccano.
+const riposo = document.getElementById('riposo');
+
+function esci() {
+  nascondiEtichetta();
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  if (disponendo) chiudiDisponi({ fuoco: false, ridisegna: false });
+  if (stato.voci.length || tavoloMostra.tipo !== 'vuota') svuotaTavolo();
+  if (progettoAperto) apriSulTavolo(null);
+  notaMuro.textContent = '';
+  notaTimbri.textContent = '';
+  mostraInvito('Il tavolo è pronto.\nApri una cartella per cominciare.');
+  document.body.classList.add('a-riposo');
+  riposo.hidden = false;
+  document.title = 'Menabò';
+  document.getElementById('cmd-rientra').focus();
+  annuncio.textContent = 'Sei uscito da Menabò. Il lavoro è salvato.';
+}
+
+function rientra() {
+  riposo.hidden = true;
+  document.body.classList.remove('a-riposo');
+  disegnaMuro();
+  disegnaPortatimbri();
+  disegnaRecenti();
+  document.getElementById('cmd-apri-grande').focus({ preventScroll: true });
+  annuncio.textContent = 'Il tavolo è pronto.';
+}
+
+document.getElementById('cmd-esci').addEventListener('click', esci);
+document.getElementById('cmd-rientra').addEventListener('click', rientra);
 
 // ---- 90-avvio.js
 // Dopo la prima apertura l'app funziona anche senza internet.

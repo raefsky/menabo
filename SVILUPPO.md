@@ -123,6 +123,14 @@ node strumenti/prova-posti.mjs
 
 Apre il foglio grande con «Disponi»; crea, cambia e toglie i posti, con i loro errori. Trascina le foto nelle caselle, da una casella all'altra e di nuovo a lato, e controlla gli scambi. Ricarica la pagina e controlla che tutto sia dove era. Toglie una foto dal progetto e ne cancella una fuori da Menabò. Infine il modo ridotto. Nessuna foto deve cambiare, byte per byte.
 
+Tappa 13, i ritocchi:
+
+```
+node strumenti/prova-ritocchi.mjs
+```
+
+Dimentica le cartelle recenti, una e tutte, e controlla che i progetti ritrovino ancora le loro foto. Prova «Cambia» sul foglio aperto, lo spostamento di una foto da un progetto all'altro, la × sui segni dei timbri sul provino e in camera oscura, e «Togli» nell'elenco dei timbri. Infine «Esci» e «Rientra». Ricarica la pagina dopo ogni passo. Nessuna foto deve cambiare, byte per byte.
+
 Per aprire l'app a mano sul proprio computer:
 
 ```bash

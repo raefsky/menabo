@@ -57,7 +57,14 @@ function disegnaMuro() {
       d.textContent = 'Disponi';
       d.setAttribute('aria-label', `Disponi le foto del progetto ${p.nome} nei posti`);
       d.setAttribute('aria-expanded', String(disponendo === p));
-      li.append(d);
+      const cambia = document.createElement('button');
+      cambia.type = 'button';
+      cambia.className = 'cambia-foglio';
+      cambia.dataset.id = p.id;
+      cambia.textContent = 'Cambia';
+      cambia.setAttribute('aria-label', `Cambia il nome o togli il progetto ${p.nome}`);
+      cambia.addEventListener('click', (e) => { e.stopPropagation(); apriSchedaProgetto(p); });
+      li.append(cambia, d);
     }
     elencoFogli.append(li);
   });
@@ -99,7 +106,7 @@ elencoFogli.addEventListener('dblclick', async (e) => {
   ultimoClicFoglio = null;
   if (!stessoId(p.id, b.dataset.id)) return;
   if (progettoAperto !== p) apriSulTavolo(p);
-  if (disponendo) chiudiDisponi({ fuoco: false });
+  if (disponendo) chiudiDisponi({ fuoco: false, ridisegna: false });
   if (await apriRaccolta('progetto', p)) notaMuro.textContent = ''; // la nota del provino dice già tutto
   else diciMuro(`Il progetto ${p.nome} non ha ancora foto.`);
 });
@@ -124,6 +131,26 @@ function mettiNelProgetto(p, indice = indiceScelto(), soloAggiungi = false) {
   const foglio = elencoFogli.querySelector(`.foglio[data-id="${p.id}"]`);
   if (foglio && c < 0) { foglio.classList.remove('riceve'); void foglio.offsetWidth; foglio.classList.add('riceve'); }
   diciMuro(c < 0 ? `${voce.nome} è nel progetto ${p.nome}.` : `${voce.nome} è uscita dal progetto ${p.nome}.`);
+  return true;
+}
+
+// Dal foglio grande a un altro foglio del muro: la foto cambia progetto (D31)
+function spostaNelProgetto(chiave, da, a) {
+  const scheda = fotoSegnate.get(chiave);
+  if (!scheda || !da || !a || da === a || !scheda.progetti.includes(da.id)) return false;
+  const nome = scheda.nome;
+  scheda.progetti.splice(scheda.progetti.indexOf(da.id), 1);
+  liberaDaiPosti(da, chiave);
+  const giaLi = scheda.progetti.includes(a.id);
+  if (!giaLi) scheda.progetti.push(a.id);
+  salvaScheda(scheda);
+  if (disponendo === da) disegnaDisponi();
+  disegnaMuro();
+  ridisegnaSegniVisibili();
+  const foglio = elencoFogli.querySelector(`.foglio[data-id="${a.id}"]`);
+  if (foglio) { foglio.classList.remove('riceve'); void foglio.offsetWidth; foglio.classList.add('riceve'); }
+  const frase = giaLi ? `${nome} era già nel progetto ${a.nome}: è uscita da ${da.nome}.` : `${nome} è passata dal progetto ${da.nome} al progetto ${a.nome}.`;
+  if (disponendo) dicaDisponi(frase); else diciMuro(frase);
   return true;
 }
 
@@ -163,9 +190,12 @@ binario.addEventListener('dragstart', (e) => {
 document.addEventListener('dragend', () => document.body.classList.remove('trascina-foto'));
 elencoFogli.addEventListener('dragover', (e) => {
   const b = e.target.closest('.foglio');
-  if (!b || !e.dataTransfer.types.includes('text/x-menabo-foto')) return;
+  if (!b) return;
+  const daFoglio = e.dataTransfer.types.includes('text/x-menabo-posto');
+  if (!daFoglio && !e.dataTransfer.types.includes('text/x-menabo-foto')) return;
+  if (daFoglio && disponendo && stessoId(disponendo.id, b.dataset.id)) return; // è già lì
   e.preventDefault();
-  e.dataTransfer.dropEffect = 'copy';
+  e.dataTransfer.dropEffect = daFoglio ? 'move' : 'copy';
   b.classList.add('sopra');
 });
 elencoFogli.addEventListener('dragleave', (e) => {
@@ -178,8 +208,12 @@ elencoFogli.addEventListener('drop', (e) => {
   e.preventDefault();
   b.classList.remove('sopra');
   document.body.classList.remove('trascina-foto');
-  const indice = Number(e.dataTransfer.getData('text/x-menabo-foto'));
   const p = progetti.find((x) => stessoId(x.id, b.dataset.id));
+  if (e.dataTransfer.types.includes('text/x-menabo-posto')) {
+    spostaNelProgetto(e.dataTransfer.getData('text/x-menabo-posto'), disponendo, p);
+    return;
+  }
+  const indice = Number(e.dataTransfer.getData('text/x-menabo-foto'));
   if (!p || Number.isNaN(indice)) return;
   mettiNelProgetto(p, indice, true);
 });
@@ -274,10 +308,33 @@ function disegnaRecenti() {
     b.textContent = c.nome;
     b.setAttribute('aria-label', `Riapri la cartella ${c.nome}`);
     b.addEventListener('click', () => riapriCartella(c));
-    li.append(b);
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'dimentica';
+    x.textContent = '×';
+    x.setAttribute('aria-label', `Dimentica la cartella ${c.nome}`);
+    x.title = 'Dimentica';
+    x.addEventListener('click', () => dimenticaCartelle([c]));
+    li.append(b, x);
     elencoRecenti.append(li);
   }
 }
+
+// Dimenticare una cartella recente: sparisce il ricordo. Se timbri o progetti hanno foto di quella
+// cartella, Menabò tiene solo quello che serve a ritrovarle; altrimenti la dimentica del tutto.
+function dimenticaCartelle(quali) {
+  for (const c of quali) {
+    const serve = [...fotoSegnate.values()].some((s) => s.cartellaId === c.id);
+    if (serve) { c.aperta = 0; archivio.metti('cartelle', c); }
+    else { cartelleNote.delete(c.id); archivio.togli('cartelle', c.id); }
+  }
+  disegnaRecenti();
+  const frase = quali.length === 1 ? `Menabò ha dimenticato la cartella ${quali[0].nome}. Sul computer non cambia niente.` : 'Menabò ha dimenticato le cartelle recenti. Sul computer non cambia niente.';
+  annuncio.textContent = frase;
+  const prossima = elencoRecenti.querySelector('.recente');
+  (prossima || document.getElementById('cmd-apri-grande')).focus({ preventScroll: true });
+}
+document.getElementById('cmd-dimentica-recenti').addEventListener('click', () => dimenticaCartelle([...cartelleNote.values()].filter((c) => c.aperta)));
 
 async function riapriCartella(c) {
   nascondiEtichetta();
