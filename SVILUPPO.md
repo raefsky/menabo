@@ -91,6 +91,14 @@ node strumenti/prova-raddrizzare.mjs
 
 L'immagine di prova ha una linea nera orizzontale. La prova calcola per conto suo, per tentativi, la misura giusta del taglio a vari angoli, fino a 15 gradi in tutti e due i versi, e la confronta con quella dell'app. Controlla anche che gli angoli del "dopo" siano pieni, che la linea scenda dal lato giusto, l'avviso con la misura nuova, il righello con annullare e ripetere, lo specchio, il doppio clic, Esc, che le parti non si sovrappongano, e che il file originale resti identico.
 
+Tappa 9, salvare:
+
+```
+node strumenti/prova-salvare.mjs
+```
+
+Salva copie in tutti i formati (JPG con le tre qualità, PNG, WebP, BMP) e le riapre per controllare misure e colori. Controlla che il peso previsto sia quello vero, che nelle copie non resti nessun metadato (la foto di prova ha un blocco EXIF e un commento), i nomi con il numero, i caratteri vietati, le GIF che escono in PNG, l'annullamento del salvataggio e la domanda prima di chiudere la pagina. Poi prova gli errori uno per uno, guastando apposta il browser: permesso negato, disco pieno, scrittura interrotta a metà, formato che il browser non sa scrivere, cartella sparita. In ogni caso l'originale resta identico, non resta nessun file a metà e la scheda dice cosa è successo. Infine il modo ridotto, dove la copia si scarica.
+
 Per aprire l'app a mano sul proprio computer:
 
 ```bash

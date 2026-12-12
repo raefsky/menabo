@@ -466,3 +466,57 @@ body.sistemando .visore, body.sistemando #cmd-apri, body.sistemando #cmd-lente, 
   .comando, .comandi, .freccia, .testa-oscura, .nastro, .porta .targa, .miniatura img { transition: none; }
   .attesa { animation: none; }
 }
+
+/* ===== Salvare: il timbro, la scheda della copia, il biglietto finale ===== */
+.comando .pomo, .comando .zoccolo { fill: rgba(184, 148, 90, .2); stroke: var(--accento); }
+.comando .collo { stroke: var(--accento); }
+.comando .gomma-timbro { fill: var(--accento); stroke: var(--accento); }
+.comando .inchiostro { fill: none; stroke: var(--rosso); stroke-width: 1.6; stroke-dasharray: 3 1.6; }
+
+.salva { width: min(30rem, 92vw); }
+.salva form { margin-top: 1rem; }
+.etichetta-campo, .scelta-parole legend {
+  display: block; margin: 0 0 .35rem; padding: 0;
+  font-family: var(--comandi); font-size: .85rem; letter-spacing: .2em; text-transform: uppercase; color: var(--lapis);
+}
+.campo-nome { display: flex; align-items: baseline; gap: .1rem; border-bottom: 1.5px solid var(--grafite); }
+.campo-nome input {
+  flex: 1; min-width: 0; padding: .3rem 0;
+  font: 1.15rem var(--titoli); font-style: italic; color: var(--grafite);
+  background: transparent; border: 0;
+}
+.campo-nome input:focus-visible { outline: none; }
+.campo-nome:focus-within { border-bottom-color: var(--lapis); box-shadow: 0 1.5px 0 var(--lapis); }
+#salva-estensione { font-family: var(--comandi); color: var(--grafite-chiara); letter-spacing: .04em; }
+.scelta-parole { margin: 1.2rem 0 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.scelta-parole legend { float: left; width: 100%; }
+.scelta-parole[hidden], .scelta-parole label[hidden] { display: none; }
+.scelta-parole label { position: relative; cursor: pointer; }
+.scelta-parole input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.scelta-parole span {
+  display: inline-block; padding: .25rem .7rem;
+  font-family: var(--comandi); font-size: 1.05rem; letter-spacing: .06em; color: var(--grafite);
+  border: 2px solid transparent; border-radius: 52% 46% 55% 44% / 60% 50% 55% 45%;
+}
+/* La scelta fatta si cerchia a matita rossa, come sul provino */
+.scelta-parole input:checked + span { border-color: var(--lapis); transform: rotate(-2deg); }
+.scelta-parole input:focus-visible + span { outline: 2px dashed var(--grafite-chiara); outline-offset: 2px; }
+.aiuto { margin: .4rem 0 0; font-size: .9rem; color: var(--grafite-chiara); }
+.peso { margin: 1.1rem 0 0; font-family: var(--titoli); font-style: italic; font-size: 1.1rem; min-height: 1.4em; }
+.dove { margin: .3rem 0 0; }
+.salva .nota { margin: .6rem 0 0; }
+.errore { margin: .9rem 0 0; padding: .6rem .8rem; border-left: 3px solid var(--lapis); background: rgba(192, 57, 43, .08); }
+.errore[hidden] { display: none; }
+
+.biglietto {
+  position: absolute; left: 50%; bottom: 7.4rem; translate: -50% 0; z-index: 3;
+  max-width: min(34rem, 90vw);
+  padding: .9rem 1.2rem .8rem;
+  background: var(--grana), var(--carta-bianca); color: var(--grafite);
+  box-shadow: 0 .8rem 2rem rgba(0, 0, 0, .5);
+  rotate: -.6deg;
+}
+.biglietto[hidden] { display: none; }
+.biglietto p { margin: 0; }
+.biglietto-scelte { display: flex; gap: .6rem; justify-content: flex-end; margin-top: .4rem; }
+.biglietto-scelte [hidden] { display: none; }

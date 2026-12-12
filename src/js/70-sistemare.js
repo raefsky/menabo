@@ -123,7 +123,10 @@ function apriBanco() {
   nascondiCartellino();
   lavoro.storia = [INTATTA];
   lavoro.punto = 0;
+  lavoro.salvata = null;
+  dimenticaCopia();
   anteprima = null;
+  nascondiBiglietto();
   apriRighello(false);
   lavoro.nome = foto.dataset.nome;
   prima.src = foto.src;
@@ -140,6 +143,8 @@ function chiudiBanco() {
   bancoLavoro.hidden = true;
   document.body.classList.remove('sistemando');
   prima.removeAttribute('src');
+  nascondiBiglietto();
+  dimenticaCopia(); // la copia a piena misura occupa memoria: si lascia andare
   nascondiEtichetta();
   svegliaComandi();
   cmdSistema.focus({ focusVisible: false });
@@ -147,7 +152,7 @@ function chiudiBanco() {
 
 // Tornare a guardare: se ci sono modifiche, prima si chiede
 function tornaAGuardare() {
-  if (!eModificata()) { chiudiBanco(); return; }
+  if (!daSalvare()) { chiudiBanco(); return; }
   confermaLascia.returnValue = '';
   confermaLascia.showModal();
 }

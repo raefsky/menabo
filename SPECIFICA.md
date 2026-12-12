@@ -24,7 +24,7 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **Raddrizzare** (decisione D9, presa l'11 dicembre 2026): la foto si taglia da sola per togliere gli angoli vuoti, tenendo le sue proporzioni; un avviso dice la misura nuova.
 - **Dove nasce la copia** (decisione D4, presa l'11 dicembre 2026): in una sottocartella «Menabò» dentro la cartella della foto, creata al primo salvataggio. Menabò propone un nome pronto, per esempio `copertina menabò.jpg`, e prima di salvare lo si può cambiare. Se il nome c'è già, non si sovrascrive mai: si aggiunge un numero.
 - **Qualità di JPG e WebP** (decisione D7, presa l'11 dicembre 2026): tre scelte, «Leggera», «Buona» e «Massima», con «Buona» già scelta. Accanto, il peso previsto del file.
-- **Annullare un salvataggio** (decisione D5, presa l'11 dicembre 2026): subito dopo il salvataggio il messaggio offre «Annulla», che toglie la copia appena creata, dopo una conferma. Vale solo per le copie fatte in quella sessione: un file che Menabò non ha creato non si cancella mai.
+- **Annullare un salvataggio** (decisione D5, presa l'11 dicembre 2026): subito dopo il salvataggio il messaggio offre «Annulla il salvataggio», che toglie la copia appena creata, dopo una conferma. Vale solo per le copie fatte in quella sessione: un file che Menabò non ha creato non si cancella mai.
 - **Metadati nella copia** (decisione D3, presa l'11 dicembre 2026): la copia non porta nessun metadato, né data di scatto, né fotocamera, né posizione, né altro. La massima riservatezza possibile. L'originale non cambia. L'app lo dice una volta, in parole semplici.
 - **Conferme** (decisione D11, presa l'11 dicembre 2026): solo dove si può perdere qualcosa. Prima di lasciare una foto con modifiche non salvate, prima di ricaricare o chiudere la pagina con modifiche non salvate, prima di togliere una copia appena salvata. Salvare non chiede conferma, ma alla fine c'è sempre un messaggio con nome e cartella.
 - **Aspetto: due stanze** (decisione D19, presa l'11 dicembre 2026, guardando il prototipo `prototipi/aspetto.html`): il tavolo, di carta chiara, con il muro dei progetti, il provino segnato a matita rossa e i timbri; la camera oscura, buia con la luce rossa, con le squadrette, «Al suo posto» e gli attrezzi come oggetti sul bancone.
@@ -79,6 +79,8 @@ Cosa succede quando qualcosa va storto nel salvataggio:
 - se il disco è pieno o la scrittura si interrompe, non resta nessun file a metà, e un messaggio lo dice;
 - se la cartella non esiste più, l'app lo dice e propone di scegliere dove salvare;
 - in ogni caso l'originale resta intatto, e le modifiche fatte non si perdono finché la foto è aperta.
+
+Il browser, scrivendo JPG e WebP, aggiunge da solo un profilo colore. Menabò lo toglie, insieme a qualsiasi altro blocco di dati, così la copia porta solo i pixel (decisione D3). Su Safari e Firefox la copia si scarica nella cartella dei Download: lì Menabò non può toglierla, e il messaggio non offre di farlo.
 
 ### 4.3 Timbri e destini (proposta, decisione D17)
 
