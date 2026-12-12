@@ -148,6 +148,7 @@ function fotogramma(indice) {
   el.setAttribute('role', 'option');
   el.dataset.indice = indice;
   el.dataset.nome = voce.nome;
+  el.draggable = true; // si può trascinare su un foglio del muro
   el.setAttribute('aria-label', voce.nome);
   el.setAttribute('aria-selected', String(indice === prov.selezionata));
   el.tabIndex = indice === prov.selezionata ? 0 : -1;

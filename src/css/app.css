@@ -628,3 +628,78 @@ body.sistemando .portatimbri { display: none; }
   .timbro.preme svg, .impronta.nuova { animation: none; }
   body.guardando .portatimbri { transition: none; }
 }
+
+/* ===== I progetti: il muro dei fogli, la puntina, le cartelle recenti ===== */
+.muro {
+  flex: none; position: relative;
+  display: flex; align-items: flex-start; gap: 1.1rem;
+  padding: 1rem .2rem .4rem;
+  overflow-x: auto; overflow-y: visible;
+}
+.fogli { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.1rem; }
+.foglio, .foglio-nuovo {
+  position: relative; flex: none;
+  width: 9rem; min-height: 5.6rem; padding: .9rem .7rem .5rem;
+  border: 0; cursor: pointer; text-align: left; color: var(--grafite);
+  background: var(--carta-bianca);
+  box-shadow: 0 .35rem .5rem -.2rem rgba(59, 42, 26, .35);
+  rotate: var(--storto, 0deg);
+  transition: translate .2s, rotate .2s, box-shadow .2s;
+}
+.foglio:hover { translate: 0 -.15rem; }
+.foglio:focus-visible, .foglio-nuovo:focus-visible { outline: 2px dashed var(--grafite-chiara); outline-offset: 3px; }
+.puntina-muro {
+  position: absolute; top: .25rem; left: 50%; translate: -50% 0;
+  width: .6rem; height: .6rem; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #e07a6c, var(--lapis) 60%, #7a1d15);
+  box-shadow: 0 .1rem .15rem rgba(0, 0, 0, .35);
+}
+.nome-foglio { display: block; font-family: var(--titoli); font-style: italic; font-size: 1.05rem; line-height: 1.15; overflow-wrap: anywhere; }
+.conta-foglio { display: block; margin-top: .2rem; font-family: var(--comandi); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--grafite-chiara); }
+.schizzo { display: block; width: 4.2rem; margin-top: .35rem; }
+.schizzo path { fill: none; stroke: var(--grafite-chiara); stroke-width: .9; stroke-dasharray: 2.5 1.5; opacity: .7; }
+/* Il progetto aperto: staccato dal muro e appoggiato sul tavolo */
+.foglio[aria-pressed="true"] {
+  translate: 0 .5rem; rotate: -1.5deg;
+  box-shadow: 0 .9rem 1.2rem -.5rem rgba(59, 42, 26, .55), inset 0 0 0 2px var(--lapis);
+}
+.foglio[aria-pressed="true"] .puntina-muro { display: none; }
+.foglio.sopra { box-shadow: 0 0 0 3px var(--lapis), 0 .6rem 1rem -.4rem rgba(59, 42, 26, .5); translate: 0 -.25rem; }
+.foglio.riceve { animation: riceve .35s ease-out; }
+@keyframes riceve { 40% { scale: 1.05; } }
+body.trascina-foto .foglio { outline: 1.5px dashed var(--lapis); outline-offset: 3px; }
+.foglio-nuovo {
+  display: grid; place-items: center; text-align: center;
+  background: transparent; box-shadow: none; rotate: 0deg;
+  border: 1.5px dashed var(--grafite-chiara);
+  font-family: var(--titoli); font-style: italic; font-size: 1rem; color: var(--grafite-chiara);
+}
+.foglio-nuovo:hover { background: rgba(59, 56, 51, .05); }
+.nota-muro { align-self: center; margin: 0; max-width: 18rem; font-family: var(--titoli); font-style: italic; font-size: 1rem; color: var(--grafite-chiara); }
+.nota-muro:empty { display: none; }
+
+/* La puntina sulla foto che sta nel progetto aperto */
+.miniatura .puntina {
+  position: absolute; left: .35rem; top: .35rem; z-index: 3;
+  width: .85rem; height: .85rem; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f3a08f, var(--lapis) 55%, #6d170f);
+  box-shadow: 0 .15rem .25rem rgba(0, 0, 0, .55);
+  pointer-events: none;
+}
+.segni-foto .in-progetto { font-family: var(--titoli); font-style: italic; font-size: .95rem; color: var(--avorio-spento); align-self: center; }
+
+/* Le cartelle recenti, sul tavolo vuoto */
+.recenti { margin-top: 1.6rem; }
+.recenti[hidden] { display: none; }
+.titolo-recenti { margin: 0 0 .4rem; font-family: var(--comandi); font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--lapis); }
+.elenco-recenti { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem .8rem; }
+.recente {
+  padding: .2rem .5rem; border: 0; background: none; cursor: pointer; color: var(--grafite);
+  font-family: var(--titoli); font-style: italic; font-size: 1.05rem;
+  text-decoration: underline; text-decoration-color: rgba(192, 57, 43, .5); text-underline-offset: .25em;
+}
+.recente:hover, .recente:focus-visible { text-decoration-color: var(--lapis); outline: none; background: rgba(59, 56, 51, .06); }
+
+@media (prefers-reduced-motion: reduce) {
+  .foglio, .foglio.riceve { transition: none; animation: none; }
+}
