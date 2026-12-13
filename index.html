@@ -531,6 +531,8 @@ body.sistemando .visore, body.sistemando #cmd-apri, body.sistemando #cmd-lente, 
   rotate: -.6deg;
 }
 .biglietto[hidden] { display: none; }
+/* Con le squadrette, il biglietto sale sopra la fila delle forme */
+body:has(#forme:not([hidden])) .biglietto { bottom: 11.6rem; }
 .biglietto p { margin: 0; }
 .biglietto-scelte { display: flex; gap: .6rem; justify-content: flex-end; margin-top: .4rem; }
 .biglietto-scelte [hidden] { display: none; }
@@ -858,6 +860,61 @@ body.a-riposo .comandi, body.a-riposo .tavolo, body.a-riposo .portatimbri { disp
 .elenco-timbri .nessun-timbro { font-family: var(--titoli); font-style: italic; color: var(--grafite-chiara); }
 @media (prefers-reduced-motion: reduce) { .togli-impronta { transition: none; } }
 body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }
+
+/* ===== Le squadrette (D32) e le forme (D33) ===== */
+.comando .cartone { fill: rgba(217, 205, 176, .25); stroke: var(--accento); }
+.comando .foto-sotto { stroke-dasharray: 2.5 2.5; stroke-width: 1.2; }
+.tela-dopo:has(.squadre:not([hidden])) { overflow: hidden; }
+.squadre { position: absolute; inset: 0; }
+.squadre[hidden] { display: none; }
+.taglio {
+  position: absolute; cursor: move; touch-action: none;
+  box-shadow: 0 0 0 200vmax rgba(10, 8, 8, .62); /* fuori dal taglio la foto si scurisce */
+  outline: 1px solid rgba(239, 230, 210, .55);
+}
+.taglio:focus-visible { outline: 2px dashed var(--avorio); outline-offset: 2px; }
+.squadra-l {
+  position: absolute; width: 3.2rem; height: 3.2rem; touch-action: none;
+  --spessore: .85rem;
+  background:
+    linear-gradient(#d9cdb0, #cbbd9c) top / 100% var(--spessore) no-repeat,
+    linear-gradient(90deg, #d9cdb0, #cbbd9c) left / var(--spessore) 100% no-repeat;
+  filter: drop-shadow(0 .2rem .3rem rgba(0, 0, 0, .55));
+}
+.squadra-l.alto { left: 0; top: 0; cursor: nwse-resize; }
+.squadra-l.basso { right: 0; bottom: 0; cursor: nwse-resize; rotate: 180deg; }
+.forme {
+  position: absolute; left: 50%; bottom: 7.2rem; translate: -50% 0;
+  display: flex; align-items: center; gap: .8rem; max-width: calc(100% - 3rem);
+  padding: .45rem 1.1rem .4rem;
+  background: #d9cdb0; color: #3b3328;
+  clip-path: polygon(0 6%, 2% 0, 98% 3%, 100% 0, 99.5% 94%, 98% 100%, 2% 97%, 0 100%);
+  font-family: var(--comandi);
+}
+.forme[hidden] { display: none; }
+.banco-lavoro:has(.forme:not([hidden])) { padding-bottom: 11rem; }
+.titolo-forme { font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: #9e2f24; }
+.elenco-forme { display: flex; flex-wrap: wrap; gap: .3rem; }
+.forma {
+  padding: .2rem .65rem; border: 1px solid rgba(59, 51, 40, .45); border-radius: 0; cursor: pointer;
+  background: transparent; color: #3b3328; font-family: var(--comandi); font-size: .85rem; letter-spacing: .04em;
+}
+.forma[aria-checked="true"] { background: #3b3328; color: #efe6d2; border-color: #3b3328; }
+.forma:focus-visible { outline: 2px dashed #3b3328; outline-offset: 2px; }
+.misura-taglio { min-width: 8rem; font-family: var(--titoli); font-style: italic; font-size: 1rem; }
+.forme-timbro { margin: 1.2rem 0 0; padding: 0; border: 0; }
+.elenco-forme-timbro { list-style: none; margin: 0 0 .5rem; padding: 0; display: flex; flex-direction: column; gap: .2rem; }
+.elenco-forme-timbro[hidden] { display: none; }
+.elenco-forme-timbro li { display: flex; align-items: center; gap: .4rem; font-family: var(--titoli); font-style: italic; font-size: 1.05rem; }
+.nuova-forma { display: flex; align-items: baseline; gap: .4rem; flex-wrap: wrap; }
+.nuova-forma input {
+  padding: .25rem .1rem; border: 0; border-bottom: 1.5px solid var(--grafite); background: transparent;
+  font: 1.05rem var(--titoli); font-style: italic; color: var(--grafite);
+}
+.nuova-forma input[type="text"] { width: 9rem; }
+.nuova-forma input[type="number"] { width: 5.2rem; }
+.nuova-forma input:focus-visible { outline: none; border-bottom-color: var(--lapis); }
+.nuova-forma .chiudi { margin: 0 0 0 .3rem; padding: .2rem .8rem; }
 </style>
 </head>
 <body>
@@ -1066,7 +1123,7 @@ body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }
   <figure class="pannello">
     <figcaption>Dopo</figcaption>
     <div class="cornice">
-      <span class="tela-dopo"><canvas id="dopo" role="img" aria-label="La foto come diventa"></canvas><span class="griglia" id="griglia" aria-hidden="true" hidden></span></span>
+      <span class="tela-dopo"><canvas id="dopo" role="img" aria-label="La foto come diventa"></canvas><span class="griglia" id="griglia" aria-hidden="true" hidden></span><span class="squadre" id="squadre" hidden><span class="taglio" id="taglio" tabindex="0" role="group" aria-roledescription="taglio" aria-describedby="aiuto-squadrette"><span class="squadra-l alto" data-angolo="alto" aria-hidden="true"></span><span class="squadra-l basso" data-angolo="basso" aria-hidden="true"></span></span></span></span>
     </div>
     <p class="avviso-taglio" id="avviso-taglio" hidden></p>
   </figure>
@@ -1076,6 +1133,12 @@ body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }
     <input type="range" id="gradi" min="-15" max="15" step="0.1" value="0">
     <span class="estremo" aria-hidden="true">+15°</span>
     <output id="gradi-detti" for="gradi">Diritta</output>
+  </div>
+  <div class="forme" id="forme" hidden>
+    <p class="solo-lettori" id="aiuto-squadrette">Le frecce spostano il taglio. Con il tasto delle maiuscole lo allargano o lo stringono.</p>
+    <span class="titolo-forme" id="titolo-forme">Forma</span>
+    <div class="elenco-forme" id="elenco-forme" role="radiogroup" aria-labelledby="titolo-forme"></div>
+    <output class="misura-taglio" id="misura-taglio"></output>
   </div>
   <div class="attrezzi" role="toolbar" aria-label="Attrezzi">
     <button type="button" class="comando attrezzo" id="cmd-ruota-sinistra" aria-label="Ruota a sinistra" data-nome="Ruota a sinistra">
@@ -1111,6 +1174,14 @@ body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }
         <rect class="fiala" x="17" y="20.5" width="14" height="7" rx="3.5" transform="rotate(-8 24 24)"/>
         <circle class="bolla" cx="24" cy="24" r="2.2"/>
         <path class="tacche" d="M21 21 V27 M27 21 V27" transform="rotate(-8 24 24)"/>
+      </svg>
+    </button>
+    <button type="button" class="comando attrezzo" id="cmd-squadrette" aria-label="Squadrette" data-nome="Squadrette" aria-pressed="false" aria-controls="forme">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- due squadrette di cartone a L, su due angoli opposti -->
+        <path class="cartone" d="M6 6 H26 V12 H12 V26 H6 Z"/>
+        <path class="cartone" d="M42 42 H22 V36 H36 V22 H42 Z"/>
+        <path class="foto-sotto" d="M15 15 H33 V33 H15 Z"/>
       </svg>
     </button>
     <span class="separa" aria-hidden="true"></span>
@@ -1201,7 +1272,7 @@ body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }
 
 <dialog class="scheda timbro-scheda" id="scheda-timbro" aria-labelledby="timbro-titolo">
   <h2 id="timbro-titolo">Nuovo timbro</h2>
-  <form method="dialog" id="modulo-timbro">
+  <form method="dialog" id="modulo-timbro" novalidate>
     <label class="etichetta-campo" for="timbro-nome">Nome</label>
     <div class="campo-nome"><input type="text" id="timbro-nome" autocomplete="off" maxlength="24" placeholder="per esempio Blog"></div>
     <div id="scelta-cartella-timbro">
@@ -1209,6 +1280,21 @@ body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }
       <p class="cartella-timbro"><span id="timbro-cartella"></span></p>
       <button type="button" class="chiudi" id="cmd-timbro-cartella">Scegli la cartella</button>
     </div>
+    <fieldset class="forme-timbro">
+      <legend class="etichetta-campo">Forme</legend>
+      <ul class="elenco-forme-timbro" id="timbro-forme"></ul>
+      <div class="nuova-forma">
+        <label class="solo-lettori" for="forma-nome">Nome della forma</label>
+        <input type="text" id="forma-nome" autocomplete="off" maxlength="24" placeholder="Copertina">
+        <label class="solo-lettori" for="forma-larghezza">Larghezza in pixel</label>
+        <input type="number" id="forma-larghezza" min="16" max="10000" step="1" inputmode="numeric" placeholder="1400">
+        <span aria-hidden="true">×</span>
+        <label class="solo-lettori" for="forma-altezza">Altezza in pixel</label>
+        <input type="number" id="forma-altezza" min="16" max="10000" step="1" inputmode="numeric" placeholder="1400">
+        <button type="button" class="chiudi" id="cmd-aggiungi-forma">Aggiungi</button>
+      </div>
+      <p class="nota">Le misure della copia, in pixel. Sul banco le squadrette prendono queste proporzioni.</p>
+    </fieldset>
     <p class="nota" id="timbro-nota-ridotto" hidden>Su questo browser le copie vanno nella cartella dei Download, e i segni valgono finché la pagina resta aperta.</p>
     <p class="errore" id="timbro-errore" role="alert" hidden></p>
     <div class="scelte">
@@ -1310,7 +1396,7 @@ body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }
 
 <dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
   <h2 id="scheda-titolo">Menabò</h2>
-  <p class="versione">Versione 0.12.0</p>
+  <p class="versione">Versione 0.13.0</p>
   <p>Le tue immagini restano sul tuo computer. Menabò non invia nulla a nessuno, e dopo la prima apertura funziona anche senza internet.</p>
   <h3>Caratteri</h3>
   <ul class="crediti">
@@ -2275,20 +2361,44 @@ const avvisoTaglio = document.getElementById('avviso-taglio');
 
 // Un orientamento è fatto di quarti di giro a destra (0-3), di uno specchio (prima si specchia, poi si gira)
 // e di pochi gradi per raddrizzare (positivi in senso orario), applicati alla foto già girata.
-const INTATTA = Object.freeze({ quarti: 0, specchio: false, gradi: 0 });
+// Poi il taglio delle squadrette: un rettangolo { x, y, w, h } in frazioni della foto girata e raddrizzata,
+// e la forma scelta { nome, timbro, w, h }, che dà la misura in pixel della copia.
+const INTATTA = Object.freeze({ quarti: 0, specchio: false, gradi: 0, taglio: null, forma: null });
 const lavoro = { storia: [INTATTA], punto: 0, nome: '' };
 const attuale = () => lavoro.storia[lavoro.punto];
-const eModificata = () => attuale().quarti !== 0 || attuale().specchio || attuale().gradi !== 0;
+const eModificata = () => attuale().quarti !== 0 || attuale().specchio || attuale().gradi !== 0 || !!attuale().taglio || !!attuale().forma;
 let anteprima = null; // l'orientamento mentre si muove il righello, prima di lasciarlo
 
 // Le rotazioni si possono fare in qualsiasi ordine; lo specchio inverte il verso dei gradi.
+// Il taglio gira e si specchia con la foto; se c'è una forma, si rimette nelle sue proporzioni.
 const PASSI = {
-  ruotaDestra: (o) => ({ ...o, quarti: (o.quarti + 1) % 4 }),
-  ruotaSinistra: (o) => ({ ...o, quarti: (o.quarti + 3) % 4 }),
+  ruotaDestra: (o) => conForma({ ...o, quarti: (o.quarti + 1) % 4, taglio: o.taglio && { x: 1 - o.taglio.y - o.taglio.h, y: o.taglio.x, w: o.taglio.h, h: o.taglio.w } }),
+  ruotaSinistra: (o) => conForma({ ...o, quarti: (o.quarti + 3) % 4, taglio: o.taglio && { x: o.taglio.y, y: 1 - o.taglio.x - o.taglio.w, w: o.taglio.h, h: o.taglio.w } }),
   // Specchiare dopo aver girato equivale a specchiare prima e girare al contrario
-  specchia: (o) => ({ quarti: (4 - o.quarti) % 4, specchio: !o.specchio, gradi: o.gradi === 0 ? 0 : -o.gradi }),
-  raddrizza: (o, g) => ({ ...o, gradi: g }),
+  specchia: (o) => ({ ...o, quarti: (4 - o.quarti) % 4, specchio: !o.specchio, gradi: o.gradi === 0 ? 0 : -o.gradi, taglio: o.taglio && { ...o.taglio, x: 1 - o.taglio.x - o.taglio.w } }),
+  raddrizza: (o, g) => conForma({ ...o, gradi: g }),
+  taglia: (o, { taglio, forma }) => ({ ...o, taglio, forma }),
 };
+
+// Le misure, in pixel, della foto girata e raddrizzata, prima delle squadrette: servono per le proporzioni
+let misuraFoto = { w: 1, h: 1 };
+// Il taglio con le proporzioni della forma, della stessa grandezza e con lo stesso centro di prima (il più grande, se non c'era)
+function conForma(o) {
+  if (!o.forma) return o;
+  const m = misureOrientate(misuraFoto.w, misuraFoto.h, o);
+  return { ...o, taglio: tagliaInForma(o.taglio || { x: 0, y: 0, w: 1, h: 1 }, o.forma.w / o.forma.h, m.w / m.h, !o.taglio) };
+}
+// Un taglio con il rapporto r (larghezza su altezza, in pixel) dentro la foto di rapporto rf.
+// Con "piuGrande" diventa il più grande possibile; altrimenti tiene la sua grandezza, se ci sta.
+function tagliaInForma(t, r, rf, piuGrande = false) {
+  const k = r / rf; // il rapporto in frazioni: w / h
+  let w = piuGrande ? Math.min(1, k) : Math.min(1, Math.sqrt(t.w * t.h * k));
+  let h = w / k;
+  if (h > 1) { h = 1; w = k; }
+  const cx = t.x + t.w / 2, cy = t.y + t.h / 2;
+  return { x: stringi(cx - w / 2, 0, 1 - w), y: stringi(cy - h / 2, 0, 1 - h), w, h };
+}
+const stringi = (v, min, max) => Math.min(Math.max(v, min), max);
 
 // Quanto si rimpicciolisce la foto raddrizzata per non avere angoli vuoti:
 // il rettangolo più grande, con le stesse proporzioni, che sta dentro la foto girata.
@@ -2299,8 +2409,15 @@ function fattoreTaglio(larghezza, altezza, gradiDiRotazione) {
   return Math.min(larghezza / (larghezza * cos + altezza * sen), altezza / (larghezza * sen + altezza * cos));
 }
 
-// Le misure finali, in pixel, della foto con un orientamento
+// Le misure finali, in pixel, della foto con un orientamento e un taglio
 function misureFinali(larghezza, altezza, o) {
+  const m = misureOrientate(larghezza, altezza, o);
+  if (o.forma) return { w: o.forma.w, h: o.forma.h };
+  if (!o.taglio) return m;
+  return { w: Math.max(1, Math.round(m.w * o.taglio.w)), h: Math.max(1, Math.round(m.h * o.taglio.h)) };
+}
+// Le misure della foto girata e raddrizzata, prima delle squadrette
+function misureOrientate(larghezza, altezza, o) {
   const giraDiLato = o.quarti % 2 === 1;
   const ow = giraDiLato ? altezza : larghezza, oh = giraDiLato ? larghezza : altezza;
   if (!o.gradi) return { w: ow, h: oh };
@@ -2309,9 +2426,25 @@ function misureFinali(larghezza, altezza, o) {
   return { w: Math.max(1, Math.floor(ow * k) - 1), h: Math.max(1, Math.floor(oh * k) - 1) };
 }
 
-// Disegna l'immagine con un orientamento, alla scala data. Servirà anche per salvare.
+// Disegna l'immagine con un orientamento e il suo taglio, alla scala data. Serve anche per salvare.
 function disegnaOrientata(sorgente, larghezza, altezza, orientamento, scala = 1) {
+  if (!orientamento.taglio && !orientamento.forma) return disegnaGirata(sorgente, larghezza, altezza, orientamento, scala);
+  const m = misureOrientate(larghezza, altezza, orientamento);
+  const t = orientamento.taglio || { x: 0, y: 0, w: 1, h: 1 };
   const finali = misureFinali(larghezza, altezza, orientamento);
+  // Per non perdere dettagli, la foto girata si disegna alla scala che serve al taglio
+  const scalaGirata = Math.min(1, Math.max(scala, (finali.w * scala) / (m.w * t.w), (finali.h * scala) / (m.h * t.h)));
+  const girata = disegnaGirata(sorgente, larghezza, altezza, orientamento, scalaGirata);
+  const tela = document.createElement('canvas');
+  tela.width = Math.max(1, Math.round(finali.w * scala));
+  tela.height = Math.max(1, Math.round(finali.h * scala));
+  const g = tela.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(girata, t.x * girata.width, t.y * girata.height, t.w * girata.width, t.h * girata.height, 0, 0, tela.width, tela.height);
+  return tela;
+}
+function disegnaGirata(sorgente, larghezza, altezza, orientamento, scala = 1) {
+  const finali = misureOrientate(larghezza, altezza, orientamento);
   const tela = document.createElement('canvas');
   tela.width = Math.max(1, Math.round(finali.w * scala));
   tela.height = Math.max(1, Math.round(finali.h * scala));
@@ -2336,18 +2469,19 @@ function disegnaDopo() {
   const o = anteprima || attuale();
   const w = foto.naturalWidth, h = foto.naturalHeight;
   const finali = misureFinali(w, h, o);
-  const rw = finali.w, rh = finali.h;
+  // Con le squadrette in mano il "dopo" mostra la foto intera, e il taglio si vede sopra
+  const vista = squadrando ? { ...o, taglio: null, forma: null } : o;
+  const mostrate = misureFinali(w, h, vista);
+  const rw = mostrate.w, rh = mostrate.h;
   // L'avviso del taglio, con la misura nuova (prima di misurare: occupa una riga)
-  avvisoTaglio.hidden = !o.gradi;
-  avvisoTaglio.textContent = o.gradi
-    ? `Per togliere gli angoli vuoti, i bordi si tagliano un po'. La foto diventa ${numeroIntero.format(rw)} × ${numeroIntero.format(rh)} pixel.`
-    : '';
+  avvisoTaglio.hidden = !o.gradi && !o.taglio && !o.forma;
+  avvisoTaglio.textContent = avvisoDelTaglio(o, finali);
   // Lo spazio è quello della cornice, non della tela: altrimenti la tela si misurerebbe da sola
   const spazio = dopo.closest('.cornice').getBoundingClientRect();
   // Come il "prima": grande quanto lo spazio, ma mai più grande della foto vera
   const scalaVista = Math.min(1, spazio.width / rw, spazio.height / rh);
   const densita = Math.min(window.devicePixelRatio || 1, 1 / scalaVista);
-  const tela = disegnaOrientata(foto, w, h, o, scalaVista * densita);
+  const tela = disegnaOrientata(foto, w, h, vista, scalaVista * densita);
   dopo.width = tela.width;
   dopo.height = tela.height;
   dopo.getContext('2d').drawImage(tela, 0, 0);
@@ -2356,8 +2490,9 @@ function disegnaDopo() {
   dopo.dataset.quarti = o.quarti;
   dopo.dataset.specchio = o.specchio ? 'si' : 'no';
   dopo.dataset.gradi = o.gradi;
-  dopo.dataset.larghezzaFinale = rw;
-  dopo.dataset.altezzaFinale = rh;
+  dopo.dataset.larghezzaFinale = finali.w;
+  dopo.dataset.altezzaFinale = finali.h;
+  if (squadrando) posizionaSquadre(o);
   // Il righello segue la storia, anche quando si annulla
   if (!anteprima) gradi.value = o.gradi;
   gradiDetti.textContent = gradiInParole(o.gradi);
@@ -2365,11 +2500,20 @@ function disegnaDopo() {
   cmdRipeti.disabled = lavoro.punto === lavoro.storia.length - 1;
 }
 
-function faiPasso(nome, valore) {
+function avvisoDelTaglio(o, finali) {
+  const misura = `${numeroIntero.format(finali.w)} × ${numeroIntero.format(finali.h)} pixel`;
+  if (o.forma) return `Con la forma ${o.forma.nome}, la foto diventa ${misura}.`;
+  if (o.taglio) return `Tagliata con le squadrette, la foto diventa ${misura}.`;
+  if (o.gradi) return `Per togliere gli angoli vuoti, i bordi si tagliano un po'. La foto diventa ${misura}.`;
+  return '';
+}
+
+// "sostituisci": il passo prende il posto del precedente (le frecce, tenute premute, fanno un passo solo)
+function faiPasso(nome, valore, sostituisci = false) {
   const nuovo = PASSI[nome](attuale(), valore);
   lavoro.storia = lavoro.storia.slice(0, lavoro.punto + 1);
-  lavoro.storia.push(nuovo);
-  lavoro.punto++;
+  if (sostituisci && lavoro.punto > 0) lavoro.storia[lavoro.punto] = nuovo;
+  else { lavoro.storia.push(nuovo); lavoro.punto++; }
   disegnaDopo();
 }
 function annulla() { if (lavoro.punto > 0) { lavoro.punto--; disegnaDopo(); } }
@@ -2387,6 +2531,9 @@ function apriBanco() {
   nascondiBiglietto();
   apriRighello(false);
   lavoro.nome = foto.dataset.nome;
+  misuraFoto = { w: foto.naturalWidth, h: foto.naturalHeight };
+  apriSquadrette(false);
+  disegnaForme();
   prima.src = foto.src;
   prima.alt = `${lavoro.nome}, com'è ora`;
   document.body.classList.add('sistemando');
@@ -2439,8 +2586,10 @@ document.addEventListener('keydown', (e) => {
   else if (comando && ((tasto === 'z' && e.shiftKey) || tasto === 'y')) { e.preventDefault(); ripeti(); }
   else if (e.key === 'Escape') {
     e.preventDefault();
-    // Esc chiude prima il righello, poi riporta a guardare
-    if (!righello.hidden) { apriRighello(false); cmdRaddrizza.focus(); } else tornaAGuardare();
+    // Esc chiude prima il righello o le squadrette, poi riporta a guardare
+    if (!righello.hidden) { apriRighello(false); cmdRaddrizza.focus(); }
+    else if (squadrando) { apriSquadrette(false); cmdSquadrette.focus(); }
+    else tornaAGuardare();
   }
 });
 
@@ -2449,6 +2598,7 @@ window.addEventListener('resize', () => { if (!bancoLavoro.hidden) disegnaDopo()
 // Raddrizzare: la livella apre il righello; mentre lo muovi la griglia aiuta a vedere le linee dritte.
 // Lasciando il righello, il nuovo angolo diventa un passo che si può annullare.
 function apriRighello(aperto) {
+  if (aperto && squadrando) apriSquadrette(false);
   righello.hidden = !aperto;
   griglia.hidden = !aperto;
   cmdRaddrizza.setAttribute('aria-pressed', String(aperto));
@@ -2480,6 +2630,196 @@ gradi.addEventListener('change', () => {
 gradi.addEventListener('dblclick', () => {
   anteprima = null;
   if (attuale().gradi !== 0) faiPasso('raddrizza', 0);
+});
+
+// ---- 71-squadrette.js
+// Le squadrette (decisioni D18, D32, D33). Due squadre di cartone a L su due angoli opposti della foto:
+// trascinandone una il taglio cambia, trascinando dentro il taglio lo si sposta; fuori la foto si scurisce.
+// Le forme dei timbri tengono le proporzioni e danno la misura della copia.
+// Il taglio è un passo della storia, come ruotare e raddrizzare: si annulla, e l'originale non cambia.
+const cmdSquadrette = document.getElementById('cmd-squadrette');
+const squadre = document.getElementById('squadre');
+const taglioEl = document.getElementById('taglio');
+const formeEl = document.getElementById('forme');
+const elencoForme = document.getElementById('elenco-forme');
+const misuraTaglio = document.getElementById('misura-taglio');
+
+let squadrando = false;
+const INTERA = Object.freeze({ x: 0, y: 0, w: 1, h: 1 });
+const MINIMO = 0.04; // il taglio più piccolo, in frazione della foto
+const LIBERA = Object.freeze({ nome: 'Libera' });
+
+function apriSquadrette(aperto) {
+  if (aperto && !righello.hidden) apriRighello(false);
+  squadrando = aperto;
+  squadre.hidden = !aperto;
+  formeEl.hidden = !aperto;
+  cmdSquadrette.setAttribute('aria-pressed', String(aperto));
+  if (aperto) disegnaForme();
+  if (!bancoLavoro.hidden) disegnaDopo();
+}
+cmdSquadrette.addEventListener('click', () => {
+  const apri = !squadrando;
+  apriSquadrette(apri);
+  if (apri) taglioEl.focus({ preventScroll: true });
+  annuncio.textContent = apri ? 'Le squadrette sono sulla foto. Trascinale, oppure usa le frecce.' : 'Squadrette messe via.';
+});
+
+// Le misure della foto girata e raddrizzata (il taglio si misura su di lei)
+const misuraGirata = (o) => misureOrientate(foto.naturalWidth, foto.naturalHeight, o);
+
+function posizionaSquadre(o) {
+  const t = o.taglio || INTERA;
+  taglioEl.style.left = `${t.x * 100}%`;
+  taglioEl.style.top = `${t.y * 100}%`;
+  taglioEl.style.width = `${t.w * 100}%`;
+  taglioEl.style.height = `${t.h * 100}%`;
+  const f = misureFinali(foto.naturalWidth, foto.naturalHeight, o);
+  const parole = `${numeroIntero.format(f.w)} × ${numeroIntero.format(f.h)} pixel`;
+  misuraTaglio.textContent = parole;
+  taglioEl.setAttribute('aria-label', `Taglio della foto: ${parole}${o.forma ? `, forma ${o.forma.nome}` : ''}`);
+}
+
+// Il rapporto del taglio in frazioni (w / h) che dà le proporzioni della forma in pixel
+function rapportoInFrazioni(o) {
+  if (!o.forma) return null;
+  const m = misuraGirata(o);
+  return (o.forma.w / o.forma.h) / (m.w / m.h);
+}
+
+// Un angolo si sposta, quello opposto resta fermo. Con una forma, le proporzioni restano quelle.
+function spostaAngolo(t, angolo, dx, dy, k) {
+  if (angolo === 'alto') {
+    const x2 = t.x + t.w, y2 = t.y + t.h;
+    let w = stringi(x2 - (t.x + dx), MINIMO, x2), h = stringi(y2 - (t.y + dy), MINIMO, y2);
+    if (k) { w = Math.min(Math.max(w, h * k), x2, y2 * k); w = Math.max(w, MINIMO * Math.max(1, k)); h = w / k; }
+    return { x: x2 - w, y: y2 - h, w, h };
+  }
+  let w = stringi(t.w + dx, MINIMO, 1 - t.x), h = stringi(t.h + dy, MINIMO, 1 - t.y);
+  if (k) { w = Math.min(Math.max(w, h * k), 1 - t.x, (1 - t.y) * k); w = Math.max(w, MINIMO * Math.max(1, k)); h = w / k; }
+  return { x: t.x, y: t.y, w, h };
+}
+const spostaTaglio = (t, dx, dy) => ({ ...t, x: stringi(t.x + dx, 0, 1 - t.w), y: stringi(t.y + dy, 0, 1 - t.h) });
+const stessoTaglio = (a, b) => ['x', 'y', 'w', 'h'].every((c) => Math.abs((a || INTERA)[c] - (b || INTERA)[c]) < 1e-6);
+// Un taglio grande come la foto non è un taglio
+const tieni = (t) => (stessoTaglio(t, INTERA) ? null : t);
+
+// ---------- Con il mouse ----------
+let presaSquadra = null; // { angolo, inizio: taglio, px, py, w, h, id }
+taglioEl.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  taglioEl.focus({ preventScroll: true });
+  const r = dopo.getBoundingClientRect();
+  presaSquadra = { angolo: e.target.dataset.angolo || 'sposta', inizio: attuale().taglio || INTERA, px: e.clientX, py: e.clientY, w: r.width, h: r.height, id: e.pointerId };
+  taglioEl.setPointerCapture(e.pointerId);
+  document.body.classList.add('squadrando');
+});
+taglioEl.addEventListener('pointermove', (e) => {
+  if (!presaSquadra || e.pointerId !== presaSquadra.id) return;
+  const dx = (e.clientX - presaSquadra.px) / presaSquadra.w, dy = (e.clientY - presaSquadra.py) / presaSquadra.h;
+  const o = attuale();
+  const t = presaSquadra.angolo === 'sposta' ? spostaTaglio(presaSquadra.inizio, dx, dy) : spostaAngolo(presaSquadra.inizio, presaSquadra.angolo, dx, dy, rapportoInFrazioni(o));
+  anteprima = { ...o, taglio: t };
+  posizionaSquadre(anteprima);
+});
+function lasciaPresa(e) {
+  if (!presaSquadra || e.pointerId !== presaSquadra.id) return;
+  presaSquadra = null;
+  document.body.classList.remove('squadrando');
+  const t = anteprima && anteprima.taglio;
+  anteprima = null;
+  if (t && !stessoTaglio(t, attuale().taglio)) {
+    faiPasso('taglia', { taglio: tieni(t), forma: attuale().forma });
+    annuncio.textContent = misuraTaglio.textContent;
+  } else disegnaDopo();
+}
+taglioEl.addEventListener('pointerup', lasciaPresa);
+taglioEl.addEventListener('pointercancel', lasciaPresa);
+
+// ---------- Con la tastiera ----------
+// Le frecce spostano; con le maiuscole allargano (destra, giù) o stringono (sinistra, su).
+// Tenendo premuto, i colpi di seguito fanno un passo solo nella storia.
+let ultimoColpo = { t: 0, punto: -1 };
+taglioEl.addEventListener('keydown', (e) => {
+  const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!dir || e.metaKey || e.ctrlKey) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const o = attuale();
+  const passo = e.altKey ? 0.002 : 0.01;
+  const t0 = o.taglio || INTERA;
+  const k = rapportoInFrazioni(o);
+  let t;
+  if (e.shiftKey) {
+    const cresce = dir[0] + dir[1]; // destra e giù allargano, sinistra e su stringono
+    const dx = k ? cresce * passo : dir[0] * passo;
+    const dy = k ? cresce * passo / k : dir[1] * passo;
+    t = spostaAngolo(t0, 'basso', dx, dy, k);
+  } else t = spostaTaglio(t0, dir[0] * passo, dir[1] * passo);
+  if (stessoTaglio(t, o.taglio)) return;
+  const adesso = performance.now();
+  const diSeguito = adesso - ultimoColpo.t < 1000 && ultimoColpo.punto === lavoro.punto;
+  faiPasso('taglia', { taglio: tieni(t), forma: o.forma }, diSeguito);
+  ultimoColpo = { t: adesso, punto: lavoro.punto };
+  annuncio.textContent = misuraTaglio.textContent;
+});
+
+// ---------- Le forme ----------
+const stessaForma = (a, b) => (!a && !b) || (!!a && !!b && a.nome === b.nome && a.timbro === b.timbro && a.w === b.w && a.h === b.h);
+
+function formeDellaFoto() {
+  const voce = stato.voci[stato.indice];
+  const elenco = [];
+  for (const t of timbriDellaFoto(voce)) for (const f of t.forme || []) elenco.push({ nome: f.nome, timbro: t.nome, w: f.w, h: f.h });
+  // Una forma già scelta resta nell'elenco, anche se nel frattempo il timbro è cambiato
+  const scelta = attuale().forma;
+  if (scelta && !elenco.some((f) => stessaForma(f, scelta))) elenco.push(scelta);
+  return elenco;
+}
+
+function disegnaForme() {
+  elencoForme.textContent = '';
+  const scelta = attuale().forma;
+  for (const f of [LIBERA, ...formeDellaFoto()]) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'forma';
+    b.setAttribute('role', 'radio');
+    const libera = f === LIBERA;
+    b.setAttribute('aria-checked', String(libera ? !scelta : stessaForma(f, scelta)));
+    b.textContent = libera ? 'Libera' : `${f.timbro ? `${f.timbro} · ` : ''}${f.nome}`;
+    if (!libera) {
+      b.title = `${numeroIntero.format(f.w)} × ${numeroIntero.format(f.h)} pixel`;
+      b.setAttribute('aria-label', `${b.textContent}, ${b.title}`);
+    }
+    b.addEventListener('click', () => scegliForma(libera ? null : f));
+    elencoForme.append(b);
+  }
+  if (!elencoForme.children.length || elencoForme.children.length === 1) {
+    elencoForme.title = 'Le forme si aggiungono nella scheda di un timbro.';
+  }
+}
+
+function scegliForma(f) {
+  const o = attuale();
+  if (stessaForma(f, o.forma)) return;
+  let taglio = o.taglio;
+  if (f) {
+    const m = misuraGirata(o);
+    // Senza taglio, il più grande possibile; con un taglio, della stessa grandezza e con lo stesso centro
+    taglio = tagliaInForma(o.taglio || INTERA, f.w / f.h, m.w / m.h, !o.taglio);
+  }
+  faiPasso('taglia', { taglio: tieni(taglio), forma: f ? { nome: f.nome, timbro: f.timbro, w: f.w, h: f.h } : null });
+  disegnaForme();
+  annuncio.textContent = f ? `Forma ${f.nome}: la copia sarà ${numeroIntero.format(f.w)} × ${numeroIntero.format(f.h)} pixel.` : 'Forma libera.';
+  elencoForme.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
+}
+
+// Annullando o ripetendo, anche la forma scelta torna com'era
+for (const b of [cmdAnnulla, cmdRipeti]) b.addEventListener('click', () => { if (squadrando) disegnaForme(); });
+document.addEventListener('keydown', (e) => {
+  if (squadrando && (e.metaKey || e.ctrlKey) && ['z', 'y'].includes(e.key.toLowerCase())) requestAnimationFrame(disegnaForme);
 });
 
 // ---- 72-salvare.js
@@ -3288,11 +3628,67 @@ document.addEventListener('keydown', (e) => {
 // ---------- La scheda di un timbro: crearlo, cambiarlo, toglierlo ----------
 let inScheda = null;        // il timbro che si sta cambiando, o null per uno nuovo
 let cartellaInScheda = null;
+let formeInScheda = [];     // le forme del timbro, finché si sta cambiando la scheda
+
+// ---------- Le forme di un timbro (D33): un nome e una misura in pixel ----------
+const elencoFormeTimbro = document.getElementById('timbro-forme');
+function disegnaFormeTimbro() {
+  elencoFormeTimbro.textContent = '';
+  for (const f of formeInScheda) {
+    const li = document.createElement('li');
+    const testo = document.createElement('span');
+    testo.textContent = `${f.nome}, ${numeroIntero.format(f.w)} × ${numeroIntero.format(f.h)}`;
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'dimentica';
+    x.textContent = '×';
+    x.setAttribute('aria-label', `Togli la forma ${f.nome}`);
+    x.addEventListener('click', () => {
+      formeInScheda.splice(formeInScheda.indexOf(f), 1);
+      disegnaFormeTimbro();
+      document.getElementById('forma-nome').focus();
+    });
+    li.append(testo, x);
+    elencoFormeTimbro.append(li);
+  }
+  elencoFormeTimbro.hidden = !formeInScheda.length;
+}
+function aggiungiForma() {
+  const campoNome = document.getElementById('forma-nome');
+  const w = Number(document.getElementById('forma-larghezza').value);
+  const h = Number(document.getElementById('forma-altezza').value);
+  const buona = (n) => Number.isInteger(n) && n >= 16 && n <= 10000;
+  if (!buona(w) || !buona(h)) {
+    erroreTimbro('Scrivi la larghezza e l\'altezza della forma, in pixel interi da 16 a 10.000.');
+    document.getElementById(buona(w) ? 'forma-altezza' : 'forma-larghezza').focus();
+    return false;
+  }
+  const nome = campoNome.value.replace(/\s+/g, ' ').trim() || `${w} × ${h}`;
+  if (formeInScheda.some((f) => f.nome.toLocaleLowerCase('it') === nome.toLocaleLowerCase('it'))) {
+    erroreTimbro('Questo timbro ha già una forma con questo nome.');
+    campoNome.focus();
+    return false;
+  }
+  formeInScheda.push({ nome, w, h });
+  timbroErrore.hidden = true;
+  for (const id of ['forma-nome', 'forma-larghezza', 'forma-altezza']) document.getElementById(id).value = '';
+  disegnaFormeTimbro();
+  campoNome.focus();
+  return true;
+}
+document.getElementById('cmd-aggiungi-forma').addEventListener('click', aggiungiForma);
+// Invio in un campo della forma aggiunge la forma, non chiude la scheda
+document.querySelector('.nuova-forma').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); aggiungiForma(); }
+});
 
 function apriSchedaTimbro(t = null) {
   if (schedaTimbri.open) schedaTimbri.close();
   inScheda = t;
   cartellaInScheda = t ? t.cartella : null;
+  formeInScheda = t && t.forme ? t.forme.map((f) => ({ ...f })) : [];
+  for (const id of ['forma-nome', 'forma-larghezza', 'forma-altezza']) document.getElementById(id).value = '';
+  disegnaFormeTimbro();
   document.getElementById('timbro-titolo').textContent = t ? `Il timbro ${t.nome}` : 'Nuovo timbro';
   timbroNome.value = t ? t.nome : '';
   timbroErrore.hidden = true;
@@ -3335,16 +3731,20 @@ document.getElementById('modulo-timbro').addEventListener('submit', async (e) =>
     return;
   }
   if (!modoRidotto && !cartellaInScheda) { erroreTimbro('Scegli la cartella dove andranno le copie.'); return; }
+  // Una forma scritta ma non ancora aggiunta: la si aggiunge, se è giusta
+  const scritta = ['forma-nome', 'forma-larghezza', 'forma-altezza'].some((id) => document.getElementById(id).value.trim());
+  if (scritta && !aggiungiForma()) return;
   let t = inScheda;
   if (t) {
     t.nome = nome;
     t.cartella = cartellaInScheda;
+    t.forme = formeInScheda;
     await archivio.metti('timbri', t);
   } else {
     const usati = new Set(timbri.map((x) => x.inchiostro % INCHIOSTRI.length));
     let inchiostro = 0;
     while (usati.has(inchiostro % INCHIOSTRI.length) && inchiostro < INCHIOSTRI.length) inchiostro++;
-    t = { nome, cartella: cartellaInScheda, inchiostro };
+    t = { nome, cartella: cartellaInScheda, inchiostro, forme: formeInScheda };
     const id = await archivio.metti('timbri', t);
     t.id = id !== undefined ? id : `m${++soloInMemoria}`;
     timbri.push(t);

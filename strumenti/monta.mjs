@@ -15,6 +15,15 @@ const css = leggi('src/css/app.css');
 const fileJs = readdirSync(join(radice, 'src/js')).filter((f) => f.endsWith('.js')).sort();
 const js = '(() => {\n\'use strict\';\n' + fileJs.map((f) => `// ---- ${f}\n` + leggi('src/js/' + f)).join('\n') + '\n})();';
 
+// I file condividono un solo spazio di nomi: lo stesso nome in due file rompe tutta l'app
+const visti = new Map();
+for (const f of fileJs) {
+  for (const [, nome] of leggi('src/js/' + f).matchAll(/^(?:const|let|var|(?:async )?function\*?|class) +([A-Za-z_$][\w$]*)/gm)) {
+    if (visti.has(nome)) { console.error(`Il nome «${nome}» c'è sia in ${visti.get(nome)} sia in ${f}.`); process.exit(1); }
+    visti.set(nome, f);
+  }
+}
+
 // Le funzioni di sostituzione evitano che "$" nei sorgenti venga interpretato
 const index = leggi('src/index.html')
   .replace('@@css@@', () => css.trimEnd())

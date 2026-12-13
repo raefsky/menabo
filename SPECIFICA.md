@@ -116,6 +116,8 @@ Il desiderio forte: comporre un collage da una serie di immagini, come un impagi
 
 Il collage avrà una specifica più dettagliata quando ci arriveremo.
 
+**Il modello (detto il 12 dicembre 2026).** Il comportamento deve essere molto vicino a quello di Microsoft AutoCollage: Menabò sceglie le foto migliori della serie, trova le parti importanti di ciascuna e le fonde in un'unica immagine, senza bordi netti. Piace in particolare il modo in cui il collage si compone sotto gli occhi mentre si aspetta. Il metodo si scrive da zero, partendo dalle idee pubblicate dai ricercatori; non si copiano l'aspetto, il codice o il nome del programma. Limiti da provare: riconoscere i volti dentro il browser è possibile solo in parte; la fusione morbida è il calcolo più pesante.
+
 ### 4.6 Comandi sempre presenti
 
 Pochi e piccoli, nell'angolo, visibili quando si avvicina il mouse:
@@ -245,6 +247,10 @@ Nota sulla D11: la conferma prima di lasciare una foto c'è dalla tappa 6; quell
 
 **D31. Spostare una foto da un progetto all'altro.** Decisa il 12 dicembre 2026: dal foglio grande si trascina una foto su un altro foglio del muro, e la foto passa a quel progetto: esce dal primo, e dal suo posto, ed entra nel secondo. Dal provino invece la foto si aggiunge soltanto, perché una foto può servire a più progetti.
 
+**D32. Le squadrette.** Decisa il 13 dicembre 2026: sul banco di lavoro c'è l'attrezzo «Squadrette», accanto a ruotare e raddrizzare. Due squadre di cartone a L stanno su due angoli opposti della foto: trascinandone una il taglio cambia, trascinando dentro il taglio lo si sposta; fuori la foto si scurisce. Le frecce spostano il taglio, con il tasto delle maiuscole lo allargano o lo stringono. Si annulla come le altre modifiche; l'originale non cambia.
+
+**D33. Le forme dei timbri.** Decisa il 13 dicembre 2026: nella scheda di un timbro si aggiungono una o più forme, con un nome e una misura in pixel, per esempio «Copertina, 1400 × 1400». Sul banco, sotto la foto, c'è una fila di forme: «Libera» e quelle dei timbri della foto. Scelta una forma, le squadrette ne tengono le proporzioni e la copia esce a quella misura. Le proposte di taglio e «Al suo posto» vengono nella tappa dopo.
+
 **D18. Le squadrette e le forme.** Proposta: il taglio come in 4.4, in una tappa dopo i timbri. *Raccomando* di cominciare dalle squadrette e dalle forme dei timbri, e di aggiungere le proposte di taglio subito dopo.
 
 **D19. Un aspetto più gradevole e più suo.** Decisa l'11 dicembre 2026, guardando il prototipo: due stanze, ognuna con la sua luce. Il tavolo, chiaro come la carta, con segni a matita e disegni a mano, dove si scelgono le foto, si appendono i progetti e si timbra. La camera oscura, buia, dove si guarda e si sistema una foto, con gli attrezzi come oggetti.
@@ -271,8 +277,9 @@ Ogni tappa è piccola, ha un suo ramo e una sua pull request. A fine tappa si di
 | 11. I progetti | Il muro dei progetti, crearne di nuovi, metterci le foto scelte, aprire un progetto, cartelle recenti (D17, D24). | I progetti sopravvivono alla chiusura del browser; una foto può stare in più progetti; nessun file viene mai toccato. |
 | 12. I posti | I posti disegnati a matita sul foglio, portare ogni foto al suo posto, le foto che aspettano a lato (D24). | I posti sopravvivono alla chiusura del browser; un posto vuoto si vede; nessun file viene mai toccato. |
 | 13. Ritocchi | Dimenticare le cartelle recenti, «Esci», comandi visibili per progetti e timbri, spostare una foto da un progetto all'altro (D28–D31). | Ogni comando nuovo ha la sua prova, anche dopo aver ricaricato la pagina; nessun file viene mai toccato. |
-| 14. Squadrette | Taglio con le squadrette, forme dei destini, proposte di taglio, la foto al suo posto (D18). | Misure del taglio corrette; la copia esce alla misura della forma; l'originale non cambia. |
-| 15. Rifinitura | Icone definitive, movimento, accessibilità, finestra delle informazioni e licenze, README. | Prova completa del percorso: aprire, guardare, timbrare, sistemare, salvare. Contrasto delle scritte. Movimento ridotto rispettato. |
-| 16. Collage | Specifica dettagliata del collage, poi costruzione a piccole tappe. | Da definire nella sua specifica. |
+| 14. Squadrette | Taglio con le squadrette e forme dei timbri (D18, D32, D33). | Misure del taglio corrette; la copia esce alla misura della forma; l'originale non cambia. |
+| 15. Proposte | Proposte di taglio e la foto «Al suo posto» (D18). | Le proposte stanno dentro la foto e rispettano la forma; nessun servizio esterno. |
+| 16. Rifinitura | Icone definitive, movimento, accessibilità, finestra delle informazioni e licenze, README. | Prova completa del percorso: aprire, guardare, timbrare, sistemare, salvare. Contrasto delle scritte. Movimento ridotto rispettato. |
+| 17. Collage | Specifica dettagliata del collage, poi costruzione a piccole tappe. | Da definire nella sua specifica. |
 
 Ogni tappa, prima di chiudersi, fa passare anche tutte le prove delle tappe precedenti.

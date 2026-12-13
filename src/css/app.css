@@ -517,6 +517,8 @@ body.sistemando .visore, body.sistemando #cmd-apri, body.sistemando #cmd-lente, 
   rotate: -.6deg;
 }
 .biglietto[hidden] { display: none; }
+/* Con le squadrette, il biglietto sale sopra la fila delle forme */
+body:has(#forme:not([hidden])) .biglietto { bottom: 11.6rem; }
 .biglietto p { margin: 0; }
 .biglietto-scelte { display: flex; gap: .6rem; justify-content: flex-end; margin-top: .4rem; }
 .biglietto-scelte [hidden] { display: none; }
@@ -844,3 +846,58 @@ body.a-riposo .comandi, body.a-riposo .tavolo, body.a-riposo .portatimbri { disp
 .elenco-timbri .nessun-timbro { font-family: var(--titoli); font-style: italic; color: var(--grafite-chiara); }
 @media (prefers-reduced-motion: reduce) { .togli-impronta { transition: none; } }
 body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }
+
+/* ===== Le squadrette (D32) e le forme (D33) ===== */
+.comando .cartone { fill: rgba(217, 205, 176, .25); stroke: var(--accento); }
+.comando .foto-sotto { stroke-dasharray: 2.5 2.5; stroke-width: 1.2; }
+.tela-dopo:has(.squadre:not([hidden])) { overflow: hidden; }
+.squadre { position: absolute; inset: 0; }
+.squadre[hidden] { display: none; }
+.taglio {
+  position: absolute; cursor: move; touch-action: none;
+  box-shadow: 0 0 0 200vmax rgba(10, 8, 8, .62); /* fuori dal taglio la foto si scurisce */
+  outline: 1px solid rgba(239, 230, 210, .55);
+}
+.taglio:focus-visible { outline: 2px dashed var(--avorio); outline-offset: 2px; }
+.squadra-l {
+  position: absolute; width: 3.2rem; height: 3.2rem; touch-action: none;
+  --spessore: .85rem;
+  background:
+    linear-gradient(#d9cdb0, #cbbd9c) top / 100% var(--spessore) no-repeat,
+    linear-gradient(90deg, #d9cdb0, #cbbd9c) left / var(--spessore) 100% no-repeat;
+  filter: drop-shadow(0 .2rem .3rem rgba(0, 0, 0, .55));
+}
+.squadra-l.alto { left: 0; top: 0; cursor: nwse-resize; }
+.squadra-l.basso { right: 0; bottom: 0; cursor: nwse-resize; rotate: 180deg; }
+.forme {
+  position: absolute; left: 50%; bottom: 7.2rem; translate: -50% 0;
+  display: flex; align-items: center; gap: .8rem; max-width: calc(100% - 3rem);
+  padding: .45rem 1.1rem .4rem;
+  background: #d9cdb0; color: #3b3328;
+  clip-path: polygon(0 6%, 2% 0, 98% 3%, 100% 0, 99.5% 94%, 98% 100%, 2% 97%, 0 100%);
+  font-family: var(--comandi);
+}
+.forme[hidden] { display: none; }
+.banco-lavoro:has(.forme:not([hidden])) { padding-bottom: 11rem; }
+.titolo-forme { font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: #9e2f24; }
+.elenco-forme { display: flex; flex-wrap: wrap; gap: .3rem; }
+.forma {
+  padding: .2rem .65rem; border: 1px solid rgba(59, 51, 40, .45); border-radius: 0; cursor: pointer;
+  background: transparent; color: #3b3328; font-family: var(--comandi); font-size: .85rem; letter-spacing: .04em;
+}
+.forma[aria-checked="true"] { background: #3b3328; color: #efe6d2; border-color: #3b3328; }
+.forma:focus-visible { outline: 2px dashed #3b3328; outline-offset: 2px; }
+.misura-taglio { min-width: 8rem; font-family: var(--titoli); font-style: italic; font-size: 1rem; }
+.forme-timbro { margin: 1.2rem 0 0; padding: 0; border: 0; }
+.elenco-forme-timbro { list-style: none; margin: 0 0 .5rem; padding: 0; display: flex; flex-direction: column; gap: .2rem; }
+.elenco-forme-timbro[hidden] { display: none; }
+.elenco-forme-timbro li { display: flex; align-items: center; gap: .4rem; font-family: var(--titoli); font-style: italic; font-size: 1.05rem; }
+.nuova-forma { display: flex; align-items: baseline; gap: .4rem; flex-wrap: wrap; }
+.nuova-forma input {
+  padding: .25rem .1rem; border: 0; border-bottom: 1.5px solid var(--grafite); background: transparent;
+  font: 1.05rem var(--titoli); font-style: italic; color: var(--grafite);
+}
+.nuova-forma input[type="text"] { width: 9rem; }
+.nuova-forma input[type="number"] { width: 5.2rem; }
+.nuova-forma input:focus-visible { outline: none; border-bottom-color: var(--lapis); }
+.nuova-forma .chiudi { margin: 0 0 0 .3rem; padding: .2rem .8rem; }
