@@ -1036,14 +1036,20 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
 .taglio-segno.c { left: -12px; bottom: -12px; border-left-width: 2px; border-bottom-width: 2px; }
 .taglio-segno.d { right: -12px; bottom: -12px; border-right-width: 2px; border-bottom-width: 2px; }
 .misura-foglio { position: absolute; left: 0; bottom: -1.9rem; font-family: var(--comandi); font-size: .78rem; letter-spacing: .16em; color: #5e5242; white-space: nowrap; }
-/* Per ora le foto scelte sono solo appoggiate, in righe */
-.scelte-collage {
-  position: absolute; inset: 0; margin: 0; padding: 6px; list-style: none;
-  display: grid; gap: 6px; grid-template-columns: repeat(var(--colonne, 3), minmax(0, 1fr)); grid-template-rows: repeat(var(--righe, 2), minmax(0, 1fr));
+/* Le foto al loro posto, ognuna nella sua casella (18b) */
+.scelte-collage { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.casella-collage {
+  position: absolute; overflow: hidden; transform-origin: 0 0;
+  box-shadow: 0 0 0 1px rgba(251, 248, 240, .7);
+  transition: transform .9s cubic-bezier(.2, .8, .2, 1), box-shadow .4s;
 }
-.scelte-collage li { min-width: 0; min-height: 0; box-shadow: 0 4px 10px rgba(60, 40, 20, .3); animation: posa-foto .5s ease-out both; }
-.scelte-collage img { width: 100%; height: 100%; object-fit: cover; display: block; }
-@keyframes posa-foto { from { opacity: 0; translate: 0 12px; } }
+.casella-collage.in-volo { transition: none; z-index: 2; box-shadow: 0 6px 18px rgba(60, 40, 20, .35); }
+.casella-collage img { position: absolute; display: block; max-width: none; }
+.segno-volto, .segno-parte { position: absolute; border: 2px solid var(--lapis); opacity: 0; transition: opacity .4s; pointer-events: none; }
+.segno-volto { border-style: dashed; border-radius: 4px; }
+.segno-parte { border-radius: 50%; }
+.casella-collage.posata .segno-volto, .casella-collage.posata .segno-parte { opacity: .85; }
+.foglio-collage[data-composto] .segno-volto, .foglio-collage[data-composto] .segno-parte { opacity: .45; }
 
 /* Il cartellino di lavoro, a destra */
 .cartellino-collage {
@@ -1666,7 +1672,7 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
 
 <dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
   <h2 id="scheda-titolo">Menabò</h2>
-  <p class="versione">Versione 0.16.2</p>
+  <p class="versione">Versione 0.16.3</p>
   <p>Le tue immagini restano sul tuo computer. Menabò non invia nulla a nessuno, e dopo la prima apertura funziona anche senza internet.</p>
   <h3>Installare</h3>
   <p>Menabò si può installare, così ha la sua icona e si apre nella sua finestra. Su Chrome ed Edge clicca l'icona «Installa» nella barra dell'indirizzo. Su Safari, sul Mac: menu «File», poi «Aggiungi al Dock».</p>
@@ -1684,6 +1690,8 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
     <li>Libre Franklin, per i testi. <a href="caratteri/licenze/libre-franklin.txt" target="_blank" rel="noopener">Licenza</a></li>
   </ul>
   <p class="nota">Tutti e tre sono distribuiti con la SIL Open Font License 1.1.</p>
+  <h3>Volti</h3>
+  <p>Per i collage, i volti li trova YuNet, un piccolo modello libero distribuito con la licenza MIT. Lavora sul tuo computer: le foto non escono mai. Si scarica la prima volta che fai un collage. <a href="modelli/licenze/yunet.txt" target="_blank" rel="noopener">Licenza</a></p>
   <form method="dialog"><button class="chiudi" value="chiudi">Chiudi</button></form>
 </dialog>
 
@@ -5063,10 +5071,128 @@ async function riapriCartella(c) {
   await leggiCartella(c.handle);
 }
 
+// ---- 77-disporre.js
+// Disporre le foto del collage sul foglio (tappa 18b).
+// Il foglio si taglia in caselle, come si taglia un foglio di carta: ogni taglio divide una casella in due.
+// A ogni casella va una foto, ingrandita quanto basta per coprirla, e spostata
+// in modo che la sua parte importante stia nel mezzo. Ogni foto sborda un poco oltre la sua casella:
+// lì, più avanti, passeranno le cuciture.
+// Si provano molte disposizioni e si tiene quella che non taglia volti né parti importanti
+// e dove ogni foto ha una casella della sua forma.
+
+const PROVE_DISPOSIZIONE = 400;
+
+function casoDisposizione(seme) {
+  let s = seme >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// Il riquadro da non tagliare: i volti con un po' d'aria intorno (capelli, mento), o la parte importante
+function riquadroProtetto(f) {
+  if (!f.volti.length) return f.parte;
+  let x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+  for (const v of f.volti) {
+    x0 = Math.min(x0, v.x - v.w * 0.25); x1 = Math.max(x1, v.x + v.w * 1.25);
+    y0 = Math.min(y0, v.y - v.h * 0.35); y1 = Math.max(y1, v.y + v.h * 1.2);
+  }
+  x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(1, x1); y1 = Math.min(1, y1);
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+function tagliaFoglio(n, W, H, r) {
+  const caselle = [{ x: 0, y: 0, w: W, h: H }];
+  while (caselle.length < n) {
+    // si taglia una delle caselle più grandi, non sempre la più grande
+    let k = 0, meglio = -1;
+    caselle.forEach((c, j) => { const v = c.w * c.h * (0.7 + 0.6 * r()); if (v > meglio) { meglio = v; k = j; } });
+    const c = caselle.splice(k, 1)[0];
+    const t = 0.36 + r() * 0.28;
+    const perLargo = c.w / c.h > 1 ? r() < 0.85 : r() < 0.15;
+    if (perLargo) caselle.push({ x: c.x, y: c.y, w: c.w * t, h: c.h }, { x: c.x + c.w * t, y: c.y, w: c.w * (1 - t), h: c.h });
+    else caselle.push({ x: c.x, y: c.y, w: c.w, h: c.h * t }, { x: c.x, y: c.y + c.h * t, w: c.w, h: c.h * (1 - t) });
+  }
+  return caselle;
+}
+
+const areaComune = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+
+// Una foto nella sua casella: dove va, e quanto della parte importante resta fuori
+function posaNellaCasella(f, c, W, H) {
+  const forma = f.w / f.h; // la foto, misurata con l'altezza uguale a 1
+  // lo sbordo: un poco oltre la casella, ma non oltre il foglio
+  const m = 0.08 * Math.min(c.w, c.h);
+  const ex0 = c.x > 0.001 ? c.x - m : 0, ey0 = c.y > 0.001 ? c.y - m : 0;
+  const ex1 = c.x + c.w < W - 0.001 ? c.x + c.w + m : W, ey1 = c.y + c.h < H - 0.001 ? c.y + c.h + m : H;
+  const ew = ex1 - ex0, eh = ey1 - ey0;
+  const p = riquadroProtetto(f);
+  const pw = p.w * forma, ph = p.h;
+  const copre = Math.max(ew / forma, eh);
+  // se la parte importante è piccola, la foto si avvicina un poco (al massimo 1,8 volte)
+  const z = Math.min(1.8, Math.max(1, Math.min(0.8 * c.w / (pw * copre), 0.8 * c.h / (ph * copre))));
+  const s = copre * z;
+  const fw = forma * s, fh = s;
+  let ox = c.x + c.w / 2 - (p.x * forma + pw / 2) * s;
+  let oy = c.y + c.h / 2 - (p.y + ph / 2) * s;
+  ox = Math.min(ex0, Math.max(ex1 - fw, ox));
+  oy = Math.min(ey0, Math.max(ey1 - fh, oy));
+  const sulFoglio = (q) => ({ x: ox + q.x * fw, y: oy + q.y * fh, w: q.w * fw, h: q.h * fh });
+  const protetto = sulFoglio(p);
+  const volti = f.volti.map(sulFoglio);
+  const fuori = (q) => 1 - areaComune(q, c) / Math.max(1e-9, q.w * q.h);
+  return {
+    posa: { x: ox, y: oy, w: fw, h: fh },
+    protetto, volti,
+    parte: f.volti.length ? null : protetto,
+    tagliato: fuori(protetto),
+    voltoTagliato: volti.reduce((a, v) => Math.max(a, fuori(v)), 0),
+  };
+}
+
+function disponiCollage(foto, W, H, seme = 1) {
+  const r = casoDisposizione(seme);
+  const formaFoto = (f) => Math.log(f.w / f.h);
+  const ordinate = foto.slice().sort((a, b) => formaFoto(a) - formaFoto(b));
+  let meglio = null;
+  for (let prova = 0; prova < PROVE_DISPOSIZIONE; prova++) {
+    const caselle = tagliaFoglio(foto.length, W, H, r);
+    // le foto più larghe nelle caselle più larghe
+    const perForma = caselle.slice().sort((a, b) => Math.log(a.w / a.h) - Math.log(b.w / b.h));
+    // ogni tanto due foto si scambiano, per provare anche abbinamenti diversi
+    if (prova % 3 === 1 && foto.length > 2) {
+      const a = Math.floor(r() * foto.length), b = Math.floor(r() * foto.length);
+      [perForma[a], perForma[b]] = [perForma[b], perForma[a]];
+    }
+    let costo = 0;
+    const posti = ordinate.map((f, k) => {
+      const c = perForma[k];
+      const p = posaNellaCasella(f, c, W, H);
+      costo += (f.volti.length ? 40 : 14) * p.tagliato + 60 * p.voltoTagliato;
+      costo += 0.6 * Math.abs(Math.log(c.w / c.h) - formaFoto(f));
+      const allungata = Math.max(c.w / c.h, c.h / c.w);
+      if (allungata > 3) costo += 2 * (allungata - 3);
+      // un volto troppo piccolo sul foglio si perde
+      for (const v of p.volti) if (v.h < 0.07 * H) costo += 3 * (0.07 * H - v.h) / (0.07 * H);
+      return { i: f.i, cella: c, ...p };
+    });
+    // caselle di grandezza simile: nessuna foto sparisce in un angolo
+    const aree = caselle.map((c) => Math.log(c.w * c.h));
+    const media = aree.reduce((a, b) => a + b, 0) / aree.length;
+    costo += 0.8 * Math.sqrt(aree.reduce((a, b) => a + (b - media) ** 2, 0) / aree.length);
+    if (!meglio || costo < meglio.costo) meglio = { costo, posti };
+  }
+  return meglio;
+}
+
 // ---- 77-luminoso.js
 // Il tavolo luminoso: la stanza del collage (tappa 18, decisioni D36–D42).
-// Prima parte (18a): si entra, si guardano le foto, si scelgono le migliori, si decide la misura.
-// La disposizione vera, le cuciture e il salvataggio arrivano nelle parti seguenti.
+// 18a: si entra, si guardano le foto, si scelgono le migliori, si decide la misura.
+// 18b: i volti, la parte importante di ogni foto e la disposizione, che si vede comporre.
+// Le cuciture e il salvataggio arrivano nelle parti seguenti.
 const luminoso = document.getElementById('luminoso');
 const cmdCollage = document.getElementById('cmd-collage');
 const vetro = document.getElementById('vetro');
@@ -5086,6 +5212,7 @@ const telaietti = document.getElementById('telaietti');
 const SERIE_MASSIMA = 100;   // oltre, si guardano 100 foto prese da tutta la serie
 const FOTO_MINIME = 2;
 const FOTO_MASSIME = 12;     // D38
+const NOTA_SENZA_MODELLO = 'Non riesco a scaricare il modello che trova i volti: per ora cerco solo le parti importanti.';
 
 // Tutto quello che il tavolo luminoso sa, finché è aperto
 const lum = {
@@ -5099,6 +5226,9 @@ const lum = {
   misura: [0, 0],
   apertoDa: null,     // da dove si è entrati, per tornarci
   lavoratore: null,
+  composizione: 0,    // cresce a ogni nuova composizione: quella vecchia si ferma
+  disposizione: 0,    // quale disposizione: «Un'altra disposizione» (18d) la cambierà
+  senzaModello: false,
 };
 
 // ---------- Il comando sul tavolo: compare quando il provino ha almeno due foto ----------
@@ -5200,7 +5330,6 @@ function adattaFoglioCollage() {
   foglioCollage.style.width = Math.max(40, lum.misura[0] * s) + 'px';
   foglioCollage.style.height = Math.max(40, lum.misura[1] * s) + 'px';
   document.getElementById('misura-foglio-collage').textContent = `${lum.misura[0]} × ${lum.misura[1]} pixel`;
-  appoggiaLeScelte();
 }
 
 // ---------- Entrare e uscire ----------
@@ -5213,6 +5342,7 @@ function apriLuminoso(voci, sottotitolo, apertoDa) {
   lum.quante = null;
   lum.scelte = [];
   lum.guardate = false;
+  lum.senzaModello = false;
   lum.disponibili = 0;
   lum.apertoDa = apertoDa;
   // Una serie molto lunga: si guardano 100 foto, prese a intervalli regolari
@@ -5249,6 +5379,8 @@ function chiudiLuminoso() {
   lum.aperto = false;
   lum.giro++;
   if (lum.lavoratore) { lum.lavoratore.terminate(); lum.lavoratore = null; }
+  chiudiLavoratoreVolti();
+  lum.composizione++;
   for (const e of lum.esame) if (e && e.url) URL.revokeObjectURL(e.url);
   lum.esame = [];
   lum.voci = [];
@@ -5445,8 +5577,6 @@ async function guardaLeFoto(giro) {
   }
   if (giro !== lum.giro) return;
   lum.guardate = true;
-  faseDiario(1, true);
-  statoDiario.textContent = 'Per ora le foto sono solo appoggiate sul foglio.';
   scegliLeFoto();
   annuncio.textContent = `Ho scelto ${lum.scelte.length} foto su ${lum.voci.length}.`;
 }
@@ -5522,9 +5652,10 @@ function scegliLeFoto() {
   const parole = scelte.length === 1 ? 'una' : String(scelte.length);
   notaCollage.textContent = `Menabò ne ha scelte ${parole} su ${disponibili.length}. Un clic su una diapositiva la tiene fuori, o la rimette.`;
   if (lum.tutte > lum.voci.length) notaCollage.textContent += ` La serie ha ${lum.tutte} foto: ne ho guardate ${lum.voci.length}, prese da tutta la serie.`;
+  if (lum.senzaModello) notaCollage.textContent += ` ${NOTA_SENZA_MODELLO}`;
   if (disponibili.length < FOTO_MINIME) notaCollage.textContent = 'Per un collage servono almeno due foto. Rimetti dentro qualche diapositiva.';
   aggiornaContatoreCollage();
-  appoggiaLeScelte();
+  componiCollage();
 }
 
 function aggiornaContatoreCollage() {
@@ -5546,25 +5677,332 @@ cmdPiuFoto.addEventListener('click', () => {
   if (cmdPiuFoto.disabled) cmdMenoFoto.focus({ focusVisible: daTastiera });
 });
 
-// Per ora le foto scelte si appoggiano sul foglio in righe semplici:
-// la disposizione vera arriva con la parte seguente
-function appoggiaLeScelte() {
+// ---------- Comporre sotto gli occhi (18b) ----------
+// Prima i volti e la parte importante di ogni foto scelta, poi la disposizione:
+// le foto volano dalle diapositive al loro posto, e i volti e le parti importanti si cerchiano.
+const calmoCollage = matchMedia('(prefers-reduced-motion: reduce)');
+const attesaCollage = (ms) => new Promise((ok) => setTimeout(ok, calmoCollage.matches ? 0 : ms));
+
+async function componiCollage() {
+  const mio = ++lum.composizione;
+  const vivo = () => lum.aperto && mio === lum.composizione;
+  const scelte = lum.scelte.slice();
   scelteCollage.textContent = '';
-  const n = lum.scelte.length;
-  if (!n) return;
-  const forma = lum.misura[0] / lum.misura[1];
-  const colonne = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * forma / 1.3))));
-  scelteCollage.style.setProperty('--colonne', colonne);
-  scelteCollage.style.setProperty('--righe', Math.ceil(n / colonne));
-  for (const i of lum.scelte) {
+  delete foglioCollage.dataset.composto;
+  if (scelte.length < FOTO_MINIME) { faseDiario(1, true); statoDiario.textContent = ''; return; }
+
+  // 1. I volti e la parte importante, una foto alla volta, nel lavoratore
+  faseDiario(1);
+  const da = scelte.filter((i) => !lum.esame[i].parte);
+  if (da.length) {
+    const l = await lavoratoreVolti();
+    if (!vivo()) return;
+    if (l && !volt.conModello && !lum.senzaModello) {
+      lum.senzaModello = true;
+      notaCollage.textContent += ` ${NOTA_SENZA_MODELLO}`;
+    }
+    for (let k = 0; k < da.length; k++) {
+      const i = da[k];
+      statoDiario.textContent = `Cerco i volti: ${k + 1} di ${da.length}`;
+      const r = l ? await guardaVolti(l, i, lum.giro, lum.voci[i]) : { errore: true };
+      if (!vivo()) return;
+      lum.esame[i].volti = r.errore ? [] : r.volti;
+      lum.esame[i].parte = r.errore ? { x: 0.25, y: 0.25, w: 0.5, h: 0.5 } : r.parte;
+    }
+  }
+
+  // 2. La disposizione: si provano molte disposizioni e si tiene la migliore
+  faseDiario(2);
+  statoDiario.textContent = 'Dispongo le foto sul foglio';
+  const [W, H] = lum.misura;
+  const foto = scelte.map((i) => ({ i, w: lum.esame[i].w, h: lum.esame[i].h, volti: lum.esame[i].volti, parte: lum.esame[i].parte }));
+  const { posti } = disponiCollage(foto, W, H, 1 + lum.disposizione);
+  lum.posti = posti;
+  const pc = (v, tot) => `${(v / tot) * 100}%`;
+  const caselle = posti.map((p) => {
     const li = document.createElement('li');
+    li.className = 'casella-collage';
+    li.dataset.i = p.i;
+    li.dataset.volti = p.volti.length;
+    Object.assign(li.style, { left: pc(p.cella.x, W), top: pc(p.cella.y, H), width: pc(p.cella.w, W), height: pc(p.cella.h, H) });
     const img = document.createElement('img');
     img.alt = '';
-    img.src = lum.esame[i].url;
-    li.dataset.i = i;
+    img.src = lum.esame[p.i].url;
+    // la foto si misura rispetto alla sua casella
+    Object.assign(img.style, { left: pc(p.posa.x - p.cella.x, p.cella.w), top: pc(p.posa.y - p.cella.y, p.cella.h), width: pc(p.posa.w, p.cella.w), height: pc(p.posa.h, p.cella.h) });
     li.append(img);
+    const segni = p.volti.length ? p.volti.map((v) => ['segno-volto', v]) : [['segno-parte', p.parte]];
+    for (const [classe, q] of segni) {
+      const s = document.createElement('span');
+      s.className = classe;
+      s.setAttribute('aria-hidden', 'true');
+      Object.assign(s.style, { left: pc(q.x - p.cella.x, p.cella.w), top: pc(q.y - p.cella.y, p.cella.h), width: pc(q.w, p.cella.w), height: pc(q.h, p.cella.h) });
+      li.append(s);
+    }
     scelteCollage.append(li);
+    return li;
+  });
+
+  // 3. Le foto volano dalle diapositive al loro posto
+  if (!calmoCollage.matches) {
+    for (const li of caselle) {
+      const da = telaiettoDi(li.dataset.i).getBoundingClientRect(), a = li.getBoundingClientRect();
+      li.style.transform = `translate(${da.left - a.left}px, ${da.top - a.top}px) scale(${da.width / a.width}, ${da.height / a.height})`;
+      li.classList.add('in-volo');
+    }
+    void scelteCollage.offsetWidth;
   }
+  for (const li of caselle) {
+    li.classList.remove('in-volo');
+    li.style.transform = '';
+    await attesaCollage(220);
+    if (!vivo()) return;
+    li.classList.add('posata');
+  }
+  await attesaCollage(700);
+  if (!vivo()) return;
+  faseDiario(3, true);
+  const volti = posti.reduce((a, p) => a + p.volti.length, 0);
+  statoDiario.textContent = 'Per ora le foto sono solo accostate.';
+  foglioCollage.dataset.composto = 'si';
+  const frase = `Il collage: ${posti.length} foto${volti ? `, ${volti === 1 ? 'un volto' : volti + ' volti'}` : ''}.`;
+  foglioCollage.setAttribute('aria-label', frase);
+  annuncio.textContent = `${frase} Le foto sono al loro posto.`;
+}
+
+// ---- 77-volti.js
+// I volti e la parte importante di ogni foto del collage (tappa 18b, decisione D40).
+// I volti li trova YuNet, un piccolo modello libero (licenza MIT), con un motore scritto qui:
+// il modello si scarica la prima volta che si fa un collage, poi resta nel browser.
+// Dove non ci sono volti, la parte importante è la zona con più dettagli e colori che si staccano,
+// con la stessa idea delle proposte di taglio. Tutto gira in un lavoratore a parte.
+const MODELLO_VOLTI = 'modelli/yunet-2023mar';
+let modelloVolti = null; // Promise<{ modello, pesi }>, o null finché non serve
+
+function caricaModelloVolti() {
+  if (!modelloVolti) {
+    modelloVolti = Promise.all([
+      fetch(MODELLO_VOLTI + '.json').then((r) => { if (!r.ok) throw new Error('modello'); return r.json(); }),
+      fetch(MODELLO_VOLTI + '.bin').then((r) => { if (!r.ok) throw new Error('modello'); return r.arrayBuffer(); }),
+    ]).then(([modello, dati]) => ({ modello, pesi: new Float32Array(dati) }));
+    modelloVolti.catch(() => { modelloVolti = null; }); // senza rete si riprova la volta dopo
+  }
+  return modelloVolti;
+}
+
+function codiceVolti() {
+  let rete = null;
+
+  // ---------- Il motore: solo i passi che servono a YuNet. Tensori in ordine canale, riga, colonna ----------
+  function esegui(ingresso, C, H, W) {
+    const t = new Map();
+    t.set(rete.modello.ingresso, { d: ingresso, c: C, h: H, w: W });
+    for (const p of rete.modello.passi) {
+      const a = t.get(p.in);
+      if (p.op === 'conv') t.set(p.out, conv(a, p));
+      else if (p.op === 'relu') { const d = a.d; for (let i = 0; i < d.length; i++) if (d[i] < 0) d[i] = 0; t.set(p.out, a); }
+      else if (p.op === 'max2') t.set(p.out, max2(a));
+      else if (p.op === 'su2') t.set(p.out, su2(a));
+      else if (p.op === 'add') { const b = t.get(p.in2), d = new Float32Array(a.d.length); for (let i = 0; i < d.length; i++) d[i] = a.d[i] + b.d[i]; t.set(p.out, { ...a, d }); }
+    }
+    const uscite = {};
+    for (const [nome, da] of Object.entries(rete.modello.teste)) uscite[nome] = t.get(da);
+    return uscite;
+  }
+  function conv(a, p) {
+    const { k, s, g, co, ci } = p, pad = p.p;
+    const ho = Math.floor((a.h + 2 * pad - k) / s) + 1, wo = Math.floor((a.w + 2 * pad - k) / s) + 1;
+    const n = ho * wo, d = new Float32Array(co * n);
+    const w = rete.pesi.subarray(p.w[0], p.w[0] + p.w[1]), b = rete.pesi.subarray(p.b[0], p.b[0] + p.b[1]);
+    const perGruppo = co / g, ai = a.d, hi = a.h, wi = a.w, ni = hi * wi;
+    if (k === 1 && s === 1 && g === 1) {
+      for (let o = 0; o < co; o++) {
+        const off = o * n;
+        d.fill(b[o], off, off + n);
+        for (let c = 0; c < ci; c++) {
+          const v = w[o * ci + c];
+          if (v === 0) continue;
+          const ii = c * ni;
+          for (let q = 0; q < n; q++) d[off + q] += v * ai[ii + q];
+        }
+      }
+      return { d, c: co, h: ho, w: wo };
+    }
+    for (let o = 0; o < co; o++) {
+      const off = o * n;
+      d.fill(b[o], off, off + n);
+      const gruppo = Math.floor(o / perGruppo);
+      for (let c = 0; c < ci; c++) {
+        const ii = (gruppo * ci + c) * ni;
+        for (let ky = 0; ky < k; ky++) {
+          for (let kx = 0; kx < k; kx++) {
+            const v = w[((o * ci + c) * k + ky) * k + kx];
+            const x0 = Math.max(0, Math.ceil((pad - kx) / s)), x1 = Math.min(wo, Math.floor((wi - 1 + pad - kx) / s) + 1);
+            for (let y = 0; y < ho; y++) {
+              const yy = y * s + ky - pad;
+              if (yy < 0 || yy >= hi) continue;
+              const riga = ii + yy * wi + kx - pad, dst = off + y * wo;
+              if (s === 1) for (let x = x0; x < x1; x++) d[dst + x] += v * ai[riga + x];
+              else for (let x = x0; x < x1; x++) d[dst + x] += v * ai[riga + x * s];
+            }
+          }
+        }
+      }
+    }
+    return { d, c: co, h: ho, w: wo };
+  }
+  function max2(a) {
+    const ho = a.h >> 1, wo = a.w >> 1, d = new Float32Array(a.c * ho * wo);
+    for (let c = 0; c < a.c; c++) for (let y = 0; y < ho; y++) for (let x = 0; x < wo; x++) {
+      const i = c * a.h * a.w + 2 * y * a.w + 2 * x;
+      d[(c * ho + y) * wo + x] = Math.max(a.d[i], a.d[i + 1], a.d[i + a.w], a.d[i + a.w + 1]);
+    }
+    return { d, c: a.c, h: ho, w: wo };
+  }
+  function su2(a) {
+    const ho = a.h * 2, wo = a.w * 2, d = new Float32Array(a.c * ho * wo);
+    for (let c = 0; c < a.c; c++) for (let y = 0; y < ho; y++) for (let x = 0; x < wo; x++) d[(c * ho + y) * wo + x] = a.d[(c * a.h + (y >> 1)) * a.w + (x >> 1)];
+    return { d, c: a.c, h: ho, w: wo };
+  }
+
+  // ---------- Dai numeri della rete ai riquadri dei volti ----------
+  const sigmoide = (v) => 1 / (1 + Math.exp(-v));
+  function cercaVolti(bitmap, lato) {
+    const scala = Math.min(1, lato / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(1, Math.round(bitmap.width * scala)), h = Math.max(1, Math.round(bitmap.height * scala));
+    const W = Math.ceil(w / 32) * 32, H = Math.ceil(h / 32) * 32;
+    const tela = new OffscreenCanvas(W, H);
+    const g = tela.getContext('2d', { willReadFrequently: true });
+    g.drawImage(bitmap, 0, 0, w, h);
+    const px = g.getImageData(0, 0, W, H).data, n = W * H, ingresso = new Float32Array(3 * n);
+    // YuNet vuole i colori nell'ordine blu, verde, rosso, da 0 a 255
+    for (let i = 0; i < n; i++) { ingresso[i] = px[i * 4 + 2]; ingresso[n + i] = px[i * 4 + 1]; ingresso[2 * n + i] = px[i * 4]; }
+    const u = esegui(ingresso, 3, H, W);
+    const trovati = [];
+    for (const passo of [8, 16, 32]) {
+      const colonne = W / passo, righe = H / passo, m = colonne * righe;
+      const cls = u['cls_' + passo].d, obj = u['obj_' + passo].d, bb = u['bbox_' + passo].d;
+      for (let r = 0; r < righe; r++) {
+        for (let c = 0; c < colonne; c++) {
+          const i = r * colonne + c;
+          const punti = Math.sqrt(sigmoide(cls[i]) * sigmoide(obj[i]));
+          if (punti < 0.75) continue;
+          const cx = (c + bb[i]) * passo, cy = (r + bb[m + i]) * passo;
+          const fw = Math.exp(bb[2 * m + i]) * passo, fh = Math.exp(bb[3 * m + i]) * passo;
+          trovati.push({ x: (cx - fw / 2) / w, y: (cy - fh / 2) / h, w: fw / w, h: fh / h, punti });
+        }
+      }
+    }
+    // Di più riquadri sullo stesso volto si tiene il più sicuro
+    trovati.sort((a, b) => b.punti - a.punti);
+    const tenuti = [];
+    const comune = (a, b) => {
+      const x = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)), y = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+      return (x * y) / (a.w * a.h + b.w * b.h - x * y);
+    };
+    for (const f of trovati) if (tenuti.every((t) => comune(t, f) < 0.3)) tenuti.push(f);
+    return tenuti.map((f) => {
+      const x = Math.max(0, f.x), y = Math.max(0, f.y);
+      return { x, y, w: Math.min(1, f.x + f.w) - x, h: Math.min(1, f.y + f.h) - y, punti: +f.punti.toFixed(3) };
+    });
+  }
+
+  // ---------- La parte importante, dove non ci sono volti ----------
+  // Dettagli (quanto cambia la luce) e colori lontani dalla media della foto;
+  // poi il rettangolo più piccolo che ne tiene dentro più della metà.
+  function parteImportante(bitmap) {
+    const scala = Math.min(1, 96 / Math.max(bitmap.width, bitmap.height));
+    const w = Math.max(4, Math.round(bitmap.width * scala)), h = Math.max(4, Math.round(bitmap.height * scala));
+    const tela = new OffscreenCanvas(w, h);
+    const g = tela.getContext('2d', { willReadFrequently: true });
+    g.drawImage(bitmap, 0, 0, w, h);
+    const px = g.getImageData(0, 0, w, h).data, n = w * h;
+    const luce = new Float32Array(n);
+    let mr = 0, mg = 0, mb = 0;
+    for (let i = 0; i < n; i++) {
+      luce[i] = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
+      mr += px[i * 4]; mg += px[i * 4 + 1]; mb += px[i * 4 + 2];
+    }
+    mr /= n; mg /= n; mb /= n;
+    // la griglia su cui si cerca: 16 caselle sul lato lungo
+    const G = 16, gw = w >= h ? G : Math.max(4, Math.round(G * w / h)), gh = h > w ? G : Math.max(4, Math.round(G * h / w));
+    const caselle = new Float64Array(gw * gh);
+    for (let y = 1; y < h - 1; y++) {
+      for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x;
+        const dettaglio = (Math.abs(luce[i + 1] - luce[i - 1]) + Math.abs(luce[i + w] - luce[i - w])) / 510;
+        const colore = Math.hypot(px[i * 4] - mr, px[i * 4 + 1] - mg, px[i * 4 + 2] - mb) / 441;
+        caselle[Math.min(gh - 1, (y * gh / h) | 0) * gw + Math.min(gw - 1, (x * gw / w) | 0)] += dettaglio + 0.6 * colore * colore;
+      }
+    }
+    const somme = new Float64Array((gw + 1) * (gh + 1));
+    for (let y = 0; y < gh; y++) {
+      let riga = 0;
+      for (let x = 0; x < gw; x++) { riga += caselle[y * gw + x]; somme[(y + 1) * (gw + 1) + x + 1] = somme[y * (gw + 1) + x + 1] + riga; }
+    }
+    const somma = (x0, y0, x1, y1) => somme[y1 * (gw + 1) + x1] - somme[y0 * (gw + 1) + x1] - somme[y1 * (gw + 1) + x0] + somme[y0 * (gw + 1) + x0];
+    const tutto = somma(0, 0, gw, gh);
+    if (tutto <= 0) return { x: 0.25, y: 0.25, w: 0.5, h: 0.5 };
+    let meglio = null, area = Infinity;
+    for (let x0 = 0; x0 < gw; x0++) for (let x1 = x0 + 1; x1 <= gw; x1++) {
+      for (let y0 = 0; y0 < gh; y0++) for (let y1 = y0 + 1; y1 <= gh; y1++) {
+        const a = (x1 - x0) * (y1 - y0);
+        if (a >= area) break;
+        if (somma(x0, y0, x1, y1) >= 0.55 * tutto) { area = a; meglio = [x0, y0, x1, y1]; break; }
+      }
+    }
+    const [x0, y0, x1, y1] = meglio;
+    return { x: x0 / gw, y: y0 / gh, w: (x1 - x0) / gw, h: (y1 - y0) / gh };
+  }
+
+  self.onmessage = async (e) => {
+    const m = e.data;
+    if (m.tipo === 'modello') { rete = m.rete; return; }
+    const { id, giro, file } = m;
+    try {
+      const bitmap = await createImageBitmap(file);
+      let volti = [];
+      if (rete) {
+        volti = cercaVolti(bitmap, 640);
+        // un volto che riempie la foto si vede meglio da lontano
+        if (!volti.length) volti = cercaVolti(bitmap, 256);
+      }
+      const parte = parteImportante(bitmap);
+      const w = bitmap.width, h = bitmap.height;
+      bitmap.close();
+      self.postMessage({ id, giro, volti, parte, w, h });
+    } catch {
+      self.postMessage({ id, giro, errore: true });
+    }
+  };
+}
+
+// Il lavoratore dei volti vive finché il tavolo luminoso è aperto
+const volt = { lavoratore: null, conModello: false };
+async function lavoratoreVolti() {
+  if (volt.lavoratore) return volt.lavoratore;
+  if (!('OffscreenCanvas' in window) || !('createImageBitmap' in window)) return null;
+  const url = URL.createObjectURL(new Blob([`(${codiceVolti})()`], { type: 'text/javascript' }));
+  volt.lavoratore = new Worker(url);
+  URL.revokeObjectURL(url);
+  volt.conModello = false;
+  try {
+    const rete = await caricaModelloVolti();
+    if (volt.lavoratore) { volt.lavoratore.postMessage({ tipo: 'modello', rete }); volt.conModello = true; }
+  } catch { /* senza modello si cerca solo la parte importante */ }
+  return volt.lavoratore;
+}
+function chiudiLavoratoreVolti() {
+  if (volt.lavoratore) volt.lavoratore.terminate();
+  volt.lavoratore = null;
+}
+function guardaVolti(l, i, giro, voce) {
+  return new Promise((ok) => {
+    const finito = (r) => { l.removeEventListener('message', risposta); ok(r); };
+    const risposta = (e) => { if (e.data.id === i && e.data.giro === giro) finito(e.data); };
+    l.addEventListener('message', risposta);
+    voce.prendi().then((file) => l.postMessage({ id: i, giro, file }), () => finito({ errore: true }));
+  });
 }
 
 // ---- 78-posti.js

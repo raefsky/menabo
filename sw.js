@@ -1,7 +1,7 @@
-// Menabò, versione 0.16.2 (9734ef88420b)
+// Menabò, versione 0.16.3 (b1cefae5dab0)
 // Tiene una copia dell'app nel browser, così funziona anche senza internet.
 // Non tocca mai le immagini: le immagini non passano di qui.
-const CASSETTO = 'menabo-9734ef88420b';
+const CASSETTO = 'menabo-b1cefae5dab0';
 const FILE_APP = [
   "./",
   "index.html",
@@ -21,6 +21,7 @@ const FILE_APP = [
   "caratteri/licenze/libre-franklin.txt",
   "caratteri/licenze/oswald.txt"
 ];
+const CASSETTO_MODELLI = 'modelli-menabo';
 
 self.addEventListener('install', (evento) => {
   evento.waitUntil(
@@ -50,6 +51,17 @@ self.addEventListener('fetch', (evento) => {
   if (richiesta.mode === 'navigate' && paginaApp) {
     evento.respondWith(
       caches.match('./index.html', { ignoreSearch: true }).then((copia) => copia || fetch(richiesta))
+    );
+    return;
+  }
+  // Il modello dei volti si scarica la prima volta che serve, e poi resta (D40).
+  // Sta in un cassetto suo, che le versioni nuove dell'app non svuotano: il nome del file cambia se cambia il modello.
+  if (/\/modelli\//.test(url.pathname)) {
+    evento.respondWith(
+      caches.open(CASSETTO_MODELLI).then((cassetto) => cassetto.match(richiesta, { ignoreSearch: true }).then((copia) => copia || fetch(richiesta).then((risposta) => {
+        if (risposta.ok) cassetto.put(richiesta, risposta.clone());
+        return risposta;
+      })))
     );
     return;
   }

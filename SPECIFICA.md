@@ -134,7 +134,9 @@ Il desiderio forte: da una serie di foto, un'unica immagine dove le parti import
 
 **Dopo.** Il collage si guarda grande. Si può chiedere un'altra disposizione, togliere una foto che non piace, cambiare il numero delle foto o la misura. Poi si salva come una copia, con le stesse regole di sicurezza di ogni salvataggio. L'originale di ogni foto non cambia.
 
-**Limiti da sapere.** I volti li trova un piccolo modello che lavora sul computer (D40): li trova quasi tutti, non tutti. La fusione alla misura finale è il calcolo più pesante: con foto grandi può chiedere qualche secondo.
+**Come dispone (18b).** Il foglio si taglia in caselle, come si taglia un foglio di carta. A ogni casella va una foto, ingrandita quanto basta per coprirla, con la parte importante nel mezzo; se la parte importante è piccola la foto si avvicina un poco. Menabò prova 400 disposizioni e tiene quella che non taglia i volti, non taglia le parti importanti e dà a ogni foto una casella della sua forma. Le foto arrivano volando dalle diapositive; i volti si segnano con un riquadro tratteggiato rosso, le parti importanti con un cerchio. Per ora le foto sono solo accostate: le cuciture arrivano con la 18c.
+
+**Limiti da sapere.** I volti li trova un piccolo modello che lavora sul computer (D40): li trova quasi tutti, non tutti. Una parte importante molto grande, come un prato fiorito o una città che occupa tutta la foto, in una casella di forma diversa può perdere un orlo. La fusione alla misura finale è il calcolo più pesante: con foto grandi può chiedere qualche secondo.
 
 ### 4.6 Comandi sempre presenti
 
@@ -282,6 +284,8 @@ Nota sulla D11: la conferma prima di lasciare una foto c'è dalla tappa 6; quell
 **D39. La misura.** Decisa il 13 dicembre 2026: molte misure pronte, divise per uso, più una misura libera. Per lo schermo: la misura dello schermo che si sta usando, 1920 × 1080 e 3840 × 2160. Per stampare, a 300 punti per pollice: 10 × 15, 13 × 18, 20 × 30, A4 e A3, in orizzontale o in verticale. Per il web: quadrata 2000 × 2000, orizzontale 2400 × 1350, verticale 1600 × 2000. Poi le forme dei timbri, e «Libera», dove si scrivono larghezza e altezza. Si parte dalla misura dello schermo.
 
 **D40. I volti.** Decisa il 13 dicembre 2026: un'intelligenza artificiale leggera, che lavora tutta sul computer, senza inviare niente. È un piccolo modello libero, già addestrato a trovare i volti, con una licenza compatibile; il suo nome e la sua licenza stanno nella scheda «Informazioni», come per i caratteri. Si scarica solo la prima volta che si fa un collage, poi resta nell'app e funziona anche senza internet. Il collage non taglia mai un volto, e lo tiene lontano dalle cuciture. Quale modello usare si decide provandone due o tre, misurando peso, velocità e quanti volti trovano.
+
+Scelto il 13 dicembre 2026, dopo la prova: **YuNet** (licenza MIT), con un piccolo motore scritto per Menabò. Pesa circa 0,2 MB e trova anche i volti piccoli e lontani. BlazeFace di Google, con il suo programma, pesava circa 15 MB e nei gruppi trovava un volto su sedici; YuNet con il programma ufficiale pesava altrettanto. Il motore di Menabò dà gli stessi numeri del programma ufficiale. Il modello sta nella cartella `modelli/` dell'app e si scarica dallo stesso indirizzo dell'app, mai da altri siti.
 
 **D41. Griglie pronte.** Decisa il 13 dicembre 2026: per ora solo il collage fuso. Le griglie si aggiungono dopo.
 

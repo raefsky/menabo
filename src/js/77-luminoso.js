@@ -1,6 +1,7 @@
 // Il tavolo luminoso: la stanza del collage (tappa 18, decisioni D36–D42).
-// Prima parte (18a): si entra, si guardano le foto, si scelgono le migliori, si decide la misura.
-// La disposizione vera, le cuciture e il salvataggio arrivano nelle parti seguenti.
+// 18a: si entra, si guardano le foto, si scelgono le migliori, si decide la misura.
+// 18b: i volti, la parte importante di ogni foto e la disposizione, che si vede comporre.
+// Le cuciture e il salvataggio arrivano nelle parti seguenti.
 const luminoso = document.getElementById('luminoso');
 const cmdCollage = document.getElementById('cmd-collage');
 const vetro = document.getElementById('vetro');
@@ -20,6 +21,7 @@ const telaietti = document.getElementById('telaietti');
 const SERIE_MASSIMA = 100;   // oltre, si guardano 100 foto prese da tutta la serie
 const FOTO_MINIME = 2;
 const FOTO_MASSIME = 12;     // D38
+const NOTA_SENZA_MODELLO = 'Non riesco a scaricare il modello che trova i volti: per ora cerco solo le parti importanti.';
 
 // Tutto quello che il tavolo luminoso sa, finché è aperto
 const lum = {
@@ -33,6 +35,9 @@ const lum = {
   misura: [0, 0],
   apertoDa: null,     // da dove si è entrati, per tornarci
   lavoratore: null,
+  composizione: 0,    // cresce a ogni nuova composizione: quella vecchia si ferma
+  disposizione: 0,    // quale disposizione: «Un'altra disposizione» (18d) la cambierà
+  senzaModello: false,
 };
 
 // ---------- Il comando sul tavolo: compare quando il provino ha almeno due foto ----------
@@ -134,7 +139,6 @@ function adattaFoglioCollage() {
   foglioCollage.style.width = Math.max(40, lum.misura[0] * s) + 'px';
   foglioCollage.style.height = Math.max(40, lum.misura[1] * s) + 'px';
   document.getElementById('misura-foglio-collage').textContent = `${lum.misura[0]} × ${lum.misura[1]} pixel`;
-  appoggiaLeScelte();
 }
 
 // ---------- Entrare e uscire ----------
@@ -147,6 +151,7 @@ function apriLuminoso(voci, sottotitolo, apertoDa) {
   lum.quante = null;
   lum.scelte = [];
   lum.guardate = false;
+  lum.senzaModello = false;
   lum.disponibili = 0;
   lum.apertoDa = apertoDa;
   // Una serie molto lunga: si guardano 100 foto, prese a intervalli regolari
@@ -183,6 +188,8 @@ function chiudiLuminoso() {
   lum.aperto = false;
   lum.giro++;
   if (lum.lavoratore) { lum.lavoratore.terminate(); lum.lavoratore = null; }
+  chiudiLavoratoreVolti();
+  lum.composizione++;
   for (const e of lum.esame) if (e && e.url) URL.revokeObjectURL(e.url);
   lum.esame = [];
   lum.voci = [];
@@ -379,8 +386,6 @@ async function guardaLeFoto(giro) {
   }
   if (giro !== lum.giro) return;
   lum.guardate = true;
-  faseDiario(1, true);
-  statoDiario.textContent = 'Per ora le foto sono solo appoggiate sul foglio.';
   scegliLeFoto();
   annuncio.textContent = `Ho scelto ${lum.scelte.length} foto su ${lum.voci.length}.`;
 }
@@ -456,9 +461,10 @@ function scegliLeFoto() {
   const parole = scelte.length === 1 ? 'una' : String(scelte.length);
   notaCollage.textContent = `Menabò ne ha scelte ${parole} su ${disponibili.length}. Un clic su una diapositiva la tiene fuori, o la rimette.`;
   if (lum.tutte > lum.voci.length) notaCollage.textContent += ` La serie ha ${lum.tutte} foto: ne ho guardate ${lum.voci.length}, prese da tutta la serie.`;
+  if (lum.senzaModello) notaCollage.textContent += ` ${NOTA_SENZA_MODELLO}`;
   if (disponibili.length < FOTO_MINIME) notaCollage.textContent = 'Per un collage servono almeno due foto. Rimetti dentro qualche diapositiva.';
   aggiornaContatoreCollage();
-  appoggiaLeScelte();
+  componiCollage();
 }
 
 function aggiornaContatoreCollage() {
@@ -480,23 +486,95 @@ cmdPiuFoto.addEventListener('click', () => {
   if (cmdPiuFoto.disabled) cmdMenoFoto.focus({ focusVisible: daTastiera });
 });
 
-// Per ora le foto scelte si appoggiano sul foglio in righe semplici:
-// la disposizione vera arriva con la parte seguente
-function appoggiaLeScelte() {
+// ---------- Comporre sotto gli occhi (18b) ----------
+// Prima i volti e la parte importante di ogni foto scelta, poi la disposizione:
+// le foto volano dalle diapositive al loro posto, e i volti e le parti importanti si cerchiano.
+const calmoCollage = matchMedia('(prefers-reduced-motion: reduce)');
+const attesaCollage = (ms) => new Promise((ok) => setTimeout(ok, calmoCollage.matches ? 0 : ms));
+
+async function componiCollage() {
+  const mio = ++lum.composizione;
+  const vivo = () => lum.aperto && mio === lum.composizione;
+  const scelte = lum.scelte.slice();
   scelteCollage.textContent = '';
-  const n = lum.scelte.length;
-  if (!n) return;
-  const forma = lum.misura[0] / lum.misura[1];
-  const colonne = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * forma / 1.3))));
-  scelteCollage.style.setProperty('--colonne', colonne);
-  scelteCollage.style.setProperty('--righe', Math.ceil(n / colonne));
-  for (const i of lum.scelte) {
+  delete foglioCollage.dataset.composto;
+  if (scelte.length < FOTO_MINIME) { faseDiario(1, true); statoDiario.textContent = ''; return; }
+
+  // 1. I volti e la parte importante, una foto alla volta, nel lavoratore
+  faseDiario(1);
+  const da = scelte.filter((i) => !lum.esame[i].parte);
+  if (da.length) {
+    const l = await lavoratoreVolti();
+    if (!vivo()) return;
+    if (l && !volt.conModello && !lum.senzaModello) {
+      lum.senzaModello = true;
+      notaCollage.textContent += ` ${NOTA_SENZA_MODELLO}`;
+    }
+    for (let k = 0; k < da.length; k++) {
+      const i = da[k];
+      statoDiario.textContent = `Cerco i volti: ${k + 1} di ${da.length}`;
+      const r = l ? await guardaVolti(l, i, lum.giro, lum.voci[i]) : { errore: true };
+      if (!vivo()) return;
+      lum.esame[i].volti = r.errore ? [] : r.volti;
+      lum.esame[i].parte = r.errore ? { x: 0.25, y: 0.25, w: 0.5, h: 0.5 } : r.parte;
+    }
+  }
+
+  // 2. La disposizione: si provano molte disposizioni e si tiene la migliore
+  faseDiario(2);
+  statoDiario.textContent = 'Dispongo le foto sul foglio';
+  const [W, H] = lum.misura;
+  const foto = scelte.map((i) => ({ i, w: lum.esame[i].w, h: lum.esame[i].h, volti: lum.esame[i].volti, parte: lum.esame[i].parte }));
+  const { posti } = disponiCollage(foto, W, H, 1 + lum.disposizione);
+  lum.posti = posti;
+  const pc = (v, tot) => `${(v / tot) * 100}%`;
+  const caselle = posti.map((p) => {
     const li = document.createElement('li');
+    li.className = 'casella-collage';
+    li.dataset.i = p.i;
+    li.dataset.volti = p.volti.length;
+    Object.assign(li.style, { left: pc(p.cella.x, W), top: pc(p.cella.y, H), width: pc(p.cella.w, W), height: pc(p.cella.h, H) });
     const img = document.createElement('img');
     img.alt = '';
-    img.src = lum.esame[i].url;
-    li.dataset.i = i;
+    img.src = lum.esame[p.i].url;
+    // la foto si misura rispetto alla sua casella
+    Object.assign(img.style, { left: pc(p.posa.x - p.cella.x, p.cella.w), top: pc(p.posa.y - p.cella.y, p.cella.h), width: pc(p.posa.w, p.cella.w), height: pc(p.posa.h, p.cella.h) });
     li.append(img);
+    const segni = p.volti.length ? p.volti.map((v) => ['segno-volto', v]) : [['segno-parte', p.parte]];
+    for (const [classe, q] of segni) {
+      const s = document.createElement('span');
+      s.className = classe;
+      s.setAttribute('aria-hidden', 'true');
+      Object.assign(s.style, { left: pc(q.x - p.cella.x, p.cella.w), top: pc(q.y - p.cella.y, p.cella.h), width: pc(q.w, p.cella.w), height: pc(q.h, p.cella.h) });
+      li.append(s);
+    }
     scelteCollage.append(li);
+    return li;
+  });
+
+  // 3. Le foto volano dalle diapositive al loro posto
+  if (!calmoCollage.matches) {
+    for (const li of caselle) {
+      const da = telaiettoDi(li.dataset.i).getBoundingClientRect(), a = li.getBoundingClientRect();
+      li.style.transform = `translate(${da.left - a.left}px, ${da.top - a.top}px) scale(${da.width / a.width}, ${da.height / a.height})`;
+      li.classList.add('in-volo');
+    }
+    void scelteCollage.offsetWidth;
   }
+  for (const li of caselle) {
+    li.classList.remove('in-volo');
+    li.style.transform = '';
+    await attesaCollage(220);
+    if (!vivo()) return;
+    li.classList.add('posata');
+  }
+  await attesaCollage(700);
+  if (!vivo()) return;
+  faseDiario(3, true);
+  const volti = posti.reduce((a, p) => a + p.volti.length, 0);
+  statoDiario.textContent = 'Per ora le foto sono solo accostate.';
+  foglioCollage.dataset.composto = 'si';
+  const frase = `Il collage: ${posti.length} foto${volti ? `, ${volti === 1 ? 'un volto' : volti + ' volti'}` : ''}.`;
+  foglioCollage.setAttribute('aria-label', frase);
+  annuncio.textContent = `${frase} Le foto sono al loro posto.`;
 }

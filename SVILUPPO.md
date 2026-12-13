@@ -181,6 +181,20 @@ node strumenti/prova-collage.mjs
 
 Dieci foto disegnate dal codice, fra cui una copia sfocata, una quasi uguale a un'altra e una troppo buia. Entra dal provino e dal foglio di un progetto. Menabò deve scegliere le foto nitide e diverse, e lasciare fuori la sfocata, la buia e i doppioni finché ce ne sono altre. Controlla il numero automatico per ogni misura, «Più foto» e «Meno foto», le diapositive tenute fuori con un clic, la misura libera, Esc e il ritorno al tavolo. Le foto originali non devono cambiare, byte per byte.
 
+Tappa 18b, i volti e la disposizione:
+
+```
+node strumenti/prova-composizione.mjs
+```
+
+Otto foto disegnate dal codice: tre con dei visi (uno, tre, uno vicino al bordo) e cinque senza. I volti devono trovarsi tutti, e nessuno nelle foto senza persone. Nessun volto deve essere tagliato, una parte importante piccola deve restare intera, e le foto devono coprire tutto il foglio, in tre misure. Mentre compone, la pagina non deve bloccarsi. Il modello dei volti deve arrivare solo da Menabò, restare nel browser e funzionare senza internet. Prova anche il movimento ridotto e un modello che non si scarica.
+
+Il modello dei volti, YuNet, sta in `modelli/`. Viene da [opencv_zoo](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) (licenza MIT, in `modelli/licenze/yunet.txt`). Per rifarlo dal file originale serve Python con il pacchetto `onnx`:
+
+```
+python3 strumenti/converti-yunet.py face_detection_yunet_2023mar.onnx modelli/yunet-2023mar
+```
+
 L'aggiornamento:
 
 ```
