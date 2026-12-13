@@ -64,7 +64,20 @@ function disegnaMuro() {
       cambia.textContent = 'Cambia';
       cambia.setAttribute('aria-label', `Cambia il nome o togli il progetto ${p.nome}`);
       cambia.addEventListener('click', (e) => { e.stopPropagation(); apriSchedaProgetto(p); });
-      li.append(cambia, d);
+      // «Collage»: le foto del progetto sul tavolo luminoso (D36)
+      const c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'collage-foglio';
+      c.dataset.id = p.id;
+      c.textContent = 'Collage';
+      c.setAttribute('aria-label', `Fai un collage con le foto del progetto ${p.nome}`);
+      c.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const voci = vociDelProgetto(p);
+        if (voci.length < 2) { diciMuro(`Per un collage servono almeno due foto nel progetto ${p.nome}.`); return; }
+        apriLuminoso(voci, `Collage del progetto «${p.nome}»`, c);
+      });
+      li.append(cambia, d, c);
     }
     elencoFogli.append(li);
   });

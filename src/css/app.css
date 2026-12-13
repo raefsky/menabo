@@ -963,6 +963,126 @@ body:has(#proposte:not([hidden])) .biglietto { bottom: 19.2rem; }
 .nuova-forma input:focus-visible { outline: none; border-bottom-color: var(--lapis); }
 .nuova-forma .chiudi { margin: 0 0 0 .3rem; padding: .2rem .8rem; }
 
+
+/* ===== Il tavolo luminoso: la stanza del collage (D37) ===== */
+.comando .lama { stroke: var(--accento); }
+.comando .barattolo { fill: rgba(184, 148, 90, .18); stroke: var(--accento); }
+.comando .pennello, .comando .setole { stroke: var(--lapis); }
+.comando .setole { stroke-width: 3; }
+.comando .perno { fill: currentColor; }
+
+body.luminoso { color-scheme: dark; --accento: var(--ottone); }
+body.luminoso .tavolo, body.luminoso .portatimbri { visibility: hidden; }
+body.luminoso .solo-tavolo { display: none; }
+body.luminoso .comando { color: var(--avorio); }
+body.luminoso .comando:hover { background: rgba(239, 230, 210, .06); }
+body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
+
+.luminoso {
+  position: fixed; inset: 0; z-index: 5;
+  display: grid; grid-template-columns: minmax(0, 1fr) 17rem; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0 1.6rem;
+  padding: 1.1rem 1.6rem 1rem;
+  color: var(--avorio);
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 48%, rgba(255, 214, 150, .16), transparent 70%),
+    radial-gradient(ellipse at 50% -10%, #2c231d, #1c1714 60%);
+}
+.luminoso[hidden] { display: none; }
+.testa-luminoso { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.3rem; margin-bottom: .9rem; padding-right: 9rem; }
+.titolo-luminoso { margin: 0; font-family: var(--titoli); font-weight: 400; font-size: 1.9rem; letter-spacing: .01em; }
+.sotto-luminoso { margin: 0; font-family: var(--comandi); font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--avorio-spento); }
+
+/* Il vetro, acceso da sotto */
+.vetro {
+  position: relative; padding-top: 1.6rem; border-radius: 10px; display: grid; place-items: center; overflow: hidden; min-height: 0;
+  background:
+    linear-gradient(rgba(140, 110, 60, .07) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(140, 110, 60, .07) 1px, transparent 1px) 0 0 / 40px 40px,
+    radial-gradient(ellipse at 50% 45%, #fffaf0, #f6ead0 60%, #e9d6ae);
+  box-shadow: 0 0 0 10px #2a221d, 0 0 0 11px #4a3b30, 0 0 70px 10px rgba(255, 220, 160, .22), inset 0 0 50px rgba(160, 120, 60, .25);
+}
+.vetro.acceso { animation: accendi-vetro 1.2s ease-out; }
+@keyframes accendi-vetro { from { filter: brightness(.35); } to { filter: brightness(1); } }
+
+/* Il diario del lavoro, scritto a mano sul bordo del vetro */
+.diario { position: absolute; left: 0; right: 0; top: .9rem; margin: 0; padding: 0 1rem; list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .2rem 1.3rem; font-family: var(--titoli); font-style: italic; font-size: .92rem; color: #6f624f; }
+.diario li { padding: .08rem 0 .08rem 1.4rem; position: relative; opacity: .6; }
+.diario li.ora { opacity: 1; color: #3b3328; }
+.diario li.fatto { opacity: 1; color: #4e4436; }
+.diario li.fatto::before { content: "✓"; position: absolute; left: 0; color: var(--lapis); font-style: normal; }
+.diario li.ora::before { content: "●"; position: absolute; left: .15rem; top: .45rem; font-size: .6rem; font-style: normal; color: var(--lapis); animation: pulsa-diario 1s infinite; }
+@keyframes pulsa-diario { 50% { opacity: .2; } }
+.stato-diario { position: absolute; left: 0; right: 0; bottom: .6rem; margin: 0; text-align: center; font-family: var(--comandi); font-size: .8rem; letter-spacing: .12em; color: #5e5242; }
+
+/* Il foglio del collage, con i segni di taglio a matita */
+.foglio-collage { position: relative; background: rgba(255, 255, 255, .35); box-shadow: 0 0 0 1px rgba(59, 56, 51, .15); }
+.taglio-segno { position: absolute; width: 18px; height: 18px; border: 0 solid var(--lapis); opacity: .8; }
+.taglio-segno.a { left: -12px; top: -12px; border-left-width: 2px; border-top-width: 2px; }
+.taglio-segno.b { right: -12px; top: -12px; border-right-width: 2px; border-top-width: 2px; }
+.taglio-segno.c { left: -12px; bottom: -12px; border-left-width: 2px; border-bottom-width: 2px; }
+.taglio-segno.d { right: -12px; bottom: -12px; border-right-width: 2px; border-bottom-width: 2px; }
+.misura-foglio { position: absolute; left: 0; bottom: -1.9rem; font-family: var(--comandi); font-size: .78rem; letter-spacing: .16em; color: #5e5242; white-space: nowrap; }
+/* Per ora le foto scelte sono solo appoggiate, in righe */
+.scelte-collage {
+  position: absolute; inset: 0; margin: 0; padding: 6px; list-style: none;
+  display: grid; gap: 6px; grid-template-columns: repeat(var(--colonne, 3), minmax(0, 1fr)); grid-template-rows: repeat(var(--righe, 2), minmax(0, 1fr));
+}
+.scelte-collage li { min-width: 0; min-height: 0; box-shadow: 0 4px 10px rgba(60, 40, 20, .3); animation: posa-foto .5s ease-out both; }
+.scelte-collage img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@keyframes posa-foto { from { opacity: 0; translate: 0 12px; } }
+
+/* Il cartellino di lavoro, a destra */
+.cartellino-collage {
+  grid-row: 2 / 4; grid-column: 2; align-self: start;
+  background: #f3ead6; color: var(--grafite); padding: 1.1rem 1.1rem 1.2rem; rotate: .6deg;
+  box-shadow: 0 1rem 1.6rem -.6rem rgba(0, 0, 0, .6);
+}
+.cartellino-collage h3 { margin: 0 0 .9rem; font-family: var(--comandi); font-weight: 400; font-size: .85rem; letter-spacing: .22em; text-transform: uppercase; color: #8a3a2c; }
+.campo-collage { display: block; margin: 0 0 1rem; }
+.campo-collage > span { display: block; font-family: var(--comandi); font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: var(--grafite-chiara); margin-bottom: .35rem; }
+.campo-collage select { width: 100%; padding: .45rem .5rem; border: 0; border-bottom: 1.5px solid #8a8478; background: #fbf7ee; color: var(--grafite); font: inherit; font-size: .95rem; color-scheme: light; }
+.campo-collage select:focus-visible, .misura-libera input:focus-visible { outline: 2px dashed var(--grafite-chiara); outline-offset: 2px; }
+.misura-libera { display: flex; align-items: center; gap: .35rem; margin: -.5rem 0 1rem; }
+.misura-libera[hidden] { display: none; }
+.misura-libera input { width: 5.2rem; padding: .3rem .4rem; border: 0; border-bottom: 1.5px solid #8a8478; background: #fbf7ee; color: var(--grafite); font: inherit; color-scheme: light; }
+.misura-libera .unita { font-size: .85rem; color: var(--grafite-chiara); }
+.contatore-collage { display: flex; align-items: center; gap: .6rem; }
+.contatore-collage output { min-width: 2.2rem; text-align: center; font-family: var(--titoli); font-size: 1.7rem; }
+.tondo { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1.5px solid #8a8478; background: #fbf7ee; color: var(--grafite); font-size: 1.2rem; line-height: 1; cursor: pointer; }
+.tondo:hover, .tondo:focus-visible { background: #efe4cc; outline: 2px dashed var(--grafite-chiara); outline-offset: 2px; }
+.tondo:disabled { opacity: .35; cursor: default; }
+.nota-collage { font-size: .84rem; line-height: 1.35; color: var(--grafite-chiara); margin: .2rem 0 0; }
+
+/* Le diapositive nei loro telaietti, in fila sotto il vetro */
+.serie-collage { grid-column: 1; margin-top: 1.6rem; display: flex; align-items: center; gap: .7rem; min-width: 0; }
+.serie-collage .sotto-luminoso { flex: none; width: 6.5rem; line-height: 1.4; }
+.telaietti { list-style: none; margin: 0; padding: .7rem .4rem .5rem; display: flex; gap: .55rem; overflow-x: auto; min-width: 0; }
+.telaietto {
+  position: relative; flex: none; width: 4.4rem; height: 4.4rem; padding: .5rem; border: 0; cursor: pointer; border-radius: 4px;
+  background: linear-gradient(#f2eada, #e9dfc9); box-shadow: 0 3px 6px rgba(0, 0, 0, .45);
+  transition: translate .3s, opacity .3s;
+}
+.finestra-telaietto { display: block; width: 100%; height: 100%; border-radius: 2px; background: #cfc3a8; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2); overflow: hidden; }
+.finestra-telaietto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.telaietto .n { position: absolute; left: .25rem; bottom: .02rem; font-family: var(--comandi); font-size: .55rem; letter-spacing: .1em; color: #6f624f; }
+.telaietto .spunta { position: absolute; right: -.35rem; top: -.6rem; font-size: 1.3rem; color: var(--lapis); opacity: 0; transition: opacity .3s; font-family: var(--titoli); text-shadow: 0 0 2px #f3ead6; }
+.telaietto.tenuta .spunta { opacity: 1; }
+.telaietto.fuori { opacity: .45; }
+.telaietto.fuori::after { content: ""; position: absolute; inset: 2.1rem .4rem auto; height: 2px; background: var(--lapis); rotate: -35deg; }
+.telaietto.illeggibile { opacity: .3; cursor: default; }
+.telaietto:not(:disabled):hover, .telaietto:focus-visible { translate: 0 -4px; outline: none; }
+.telaietto:focus-visible { box-shadow: 0 0 0 2px var(--avorio), 0 3px 6px rgba(0, 0, 0, .45); }
+
+/* «Collage» sul foglio aperto del muro */
+.collage-foglio {
+  position: absolute; z-index: 2; right: -.5rem; top: -.7rem;
+  padding: .2rem .6rem .15rem; border: 0; cursor: pointer;
+  background: var(--grafite); color: var(--carta-bianca);
+  font-family: var(--comandi); font-size: .75rem; letter-spacing: .16em; text-transform: uppercase;
+  rotate: 3deg; box-shadow: 0 .25rem .4rem -.15rem rgba(59, 42, 26, .5);
+}
+.collage-foglio:hover, .collage-foglio:focus-visible { background: #1f1d1a; outline: 2px dashed var(--grafite-chiara); outline-offset: 2px; }
+
 /* Chi chiede meno movimento al sistema non vede animazioni né passaggi lenti, in nessuna parte dell'app */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }

@@ -173,6 +173,14 @@ node strumenti/prova-accessibile.mjs
 
 Fa tutto il percorso senza mouse: apre una cartella di foto chiare, sceglie una foto, la gira, la taglia e salva una copia. Controlla che il fuoco si veda sempre, anche quando l'app lo sposta da sola, e che il lettore di schermo senta quello che serve. Misura il contrasto delle scritte sui pixel veri dello schermo, anche sopra una foto chiara. Con il movimento ridotto non deve muoversi niente.
 
+Tappa 18a, il tavolo luminoso:
+
+```
+node strumenti/prova-collage.mjs
+```
+
+Dieci foto disegnate dal codice, fra cui una copia sfocata, una quasi uguale a un'altra e una troppo buia. Entra dal provino e dal foglio di un progetto. Menabò deve scegliere le foto nitide e diverse, e lasciare fuori la sfocata, la buia e i doppioni finché ce ne sono altre. Controlla il numero automatico per ogni misura, «Più foto» e «Meno foto», le diapositive tenute fuori con un clic, la misura libera, Esc e il ritorno al tavolo. Le foto originali non devono cambiare, byte per byte.
+
 L'aggiornamento:
 
 ```

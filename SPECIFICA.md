@@ -35,7 +35,7 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **Immagini piccole** (decisione D14, presa il 13 dicembre 2026): si ingrandiscono fino a riempire la finestra. Quelle molto piccole, fino a 256 pixel di lato, si ingrandiscono a scatti interi (2, 3, 4 volte…) e restano nitide.
 - **Arrivati in fondo** (decisione D15, presa il 13 dicembre 2026): all'ultima foto la freccia destra non fa nulla e la manina destra si ritira. Non si ricomincia dalla prima.
 - **Icona dell'app** (scelta il 13 dicembre 2026, tra tre proposte): una striscia di pellicola nel buio, con il fotogramma della M cerchiato a matita rossa, come nel provino. Il file è `icone/icona.svg`; è il logo riservato dalla licenza.
-- **Collage** (decisioni da D36 a D42, prese il 13 dicembre 2026): le foto vengono da un progetto, da una cartella o da una periferica; si compone in un ambiente dedicato; Menabò sceglie da 5 a 9 foto, mai più di 12; molte misure pronte e una libera; i volti li trova un'intelligenza artificiale leggera che lavora sul computer; niente griglie per ora; il collage si salva nella cartella da dove vengono le foto. Restano da approvare l'aspetto del tavolo luminoso e la regola per le foto da più cartelle.
+- **Collage** (decisioni da D36 a D42, prese il 13 dicembre 2026): le foto vengono da un progetto, da una cartella o da una periferica; si compone in un ambiente dedicato; Menabò sceglie da 5 a 9 foto, mai più di 12; molte misure pronte e una libera; i volti li trova un'intelligenza artificiale leggera che lavora sul computer; niente griglie per ora; il collage si salva nella cartella da dove vengono le foto. L'aspetto del tavolo luminoso è stato approvato con il prototipo; la regola per le foto da più cartelle è approvata.
 - **Caratteri** (decisione D8, presa l'11 dicembre 2026): Bodoni Moda per i titoli, Oswald per i comandi, Libre Franklin per le frasi. Tutti con licenza SIL Open Font License 1.1 e inclusi nell'app.
 
 ## 3. Principi
@@ -119,6 +119,8 @@ Decidere cosa tagliare è la parte più scomoda del lavoro. In redazione si usav
 Il desiderio forte: da una serie di foto, un'unica immagine dove le parti importanti di ciascuna stanno insieme e si fondono, senza bordi netti. Menabò fa quasi tutto da solo; a chi guarda resta il piacere di vederlo comporre e l'ultima parola.
 
 **Il modello (detto il 12 dicembre 2026).** Il comportamento deve essere molto vicino a quello di Microsoft AutoCollage: Menabò sceglie le foto migliori della serie, trova le parti importanti di ciascuna e le fonde in un'unica immagine, senza bordi netti. Piace in particolare il modo in cui il collage si compone sotto gli occhi mentre si aspetta. Il metodo si scrive da zero, partendo dalle idee pubblicate dai ricercatori; non si copiano l'aspetto, il codice o il nome del programma.
+
+**Come si entra (18a).** Dal tavolo, quando il provino mostra almeno due foto, con il comando «Fai un collage» (le forbici e la colla): entrano le foto del provino, che sia una cartella, una periferica aperta come cartella, un timbro o un progetto. Dal muro, con «Collage» sul foglio aperto di un progetto. Una serie di più di 100 foto si guarda a campione: 100 foto prese da tutta la serie, e la nota lo dice. Si esce con «torna al tavolo» o con Esc, e il tavolo è come prima.
 
 **Come lavora, passo per passo.** Le idee vengono dalla ricerca pubblicata sui collage automatici; il codice è nostro.
 
@@ -273,7 +275,7 @@ Nota sulla D11: la conferma prima di lasciare una foto c'è dalla tappa 6; quell
 
 **D36. Da dove vengono le foto del collage.** Decisa il 13 dicembre 2026: da un progetto, da una cartella del computer o da una periferica, per esempio una scheda della macchina fotografica o una chiavetta. Una periferica si apre come una cartella qualsiasi. Il telefono si può usare solo se il computer lo mostra come un disco: l'iPhone di solito no, e le sue foto vanno prima copiate in una cartella.
 
-**D37. Dove si compone.** Decisa il 13 dicembre 2026: in un ambiente dedicato, con un aspetto suo e accattivante. Proposta per l'aspetto: il **tavolo luminoso**, la terza stanza della redazione, quella dove si guardavano le diapositive in controluce. Un piano di vetro che si accende di luce calda; le foto della serie, come diapositive nei loro telaietti, stanno in fila sul bordo; al centro il collage si compone sotto gli occhi. Si entra dal tavolo e se ne esce tornando al tavolo. L'aspetto si prova prima con un prototipo, come è stato per le due stanze.
+**D37. Dove si compone.** Decisa il 13 dicembre 2026: in un ambiente dedicato, con un aspetto suo e accattivante. Proposta per l'aspetto: il **tavolo luminoso**, la terza stanza della redazione, quella dove si guardavano le diapositive in controluce. Un piano di vetro che si accende di luce calda; le foto della serie, come diapositive nei loro telaietti, stanno in fila sul bordo; al centro il collage si compone sotto gli occhi. Si entra dal tavolo e se ne esce tornando al tavolo. L'aspetto si prova prima con un prototipo, come è stato per le due stanze. Il prototipo (`prototipi/tavolo-luminoso.html`) è stato approvato il 13 dicembre 2026.
 
 **D38. Quante foto.** Decisa il 13 dicembre 2026: Menabò ne propone da solo un numero adatto alla misura, di solito tra 5 e 9, mai più di 12. «Più foto» e «Meno foto» lo cambiano. Ogni foto della serie si può tenere fuori, o rimettere, con un clic.
 
@@ -283,7 +285,7 @@ Nota sulla D11: la conferma prima di lasciare una foto c'è dalla tappa 6; quell
 
 **D41. Griglie pronte.** Decisa il 13 dicembre 2026: per ora solo il collage fuso. Le griglie si aggiungono dopo.
 
-**D42. Dove si salva il collage.** Decisa il 13 dicembre 2026: nella cartella da dove vengono le foto, come le altre copie, nella sua sottocartella «Menabò» (D4). Proposta per i casi misti: se le foto vengono da più cartelle, come in un progetto, si salva nella cartella che ne ha date di più; la scheda del salvataggio lo dice e si può cambiare. Il nome proposto è «collage» seguito dal nome del progetto o della cartella, per esempio `collage episodio uno.jpg`. Menabò lo ricorda tra le copie (D34), con l'elenco delle foto da cui nasce.
+**D42. Dove si salva il collage.** Decisa il 13 dicembre 2026: nella cartella da dove vengono le foto, come le altre copie, nella sua sottocartella «Menabò» (D4). Per i casi misti, approvato il 13 dicembre 2026: se le foto vengono da più cartelle, come in un progetto, si salva nella cartella che ne ha date di più; la scheda del salvataggio lo dice e si può cambiare. Il nome proposto è «collage» seguito dal nome del progetto o della cartella, per esempio `collage episodio uno.jpg`. Menabò lo ricorda tra le copie (D34), con l'elenco delle foto da cui nasce.
 
 
 **D18. Le squadrette e le forme.** Proposta: il taglio come in 4.4, in una tappa dopo i timbri. *Raccomando* di cominciare dalle squadrette e dalle forme dei timbri, e di aggiungere le proposte di taglio subito dopo.

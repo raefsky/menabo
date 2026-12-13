@@ -117,6 +117,7 @@ function mostraProvino(voci, nomeCartella) {
   preparaProvino(voci, nomeCartella);
   selezionaSulProvino(0, { fuoco: true });
   annuncio.textContent = `${voci.length === 1 ? 'Una immagine' : voci.length + ' immagini'} sul provino.`;
+  aggiornaCmdCollage();
 }
 
 // Il tavolo torna vuoto, pronto per un'altra cartella
@@ -131,6 +132,7 @@ function svuotaTavolo() {
   document.title = 'Menabò';
   tavoloMostra = { tipo: 'vuota' };
   aggiornaPortatimbri();
+  aggiornaCmdCollage();
 }
 
 // Dal tavolo alla camera oscura, con la foto scelta
