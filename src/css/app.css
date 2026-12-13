@@ -307,6 +307,8 @@ body.guardando .tavolo, body.sistemando .tavolo { visibility: hidden; }
 
 /* Comandi, manine e nastro si ritirano quando il mouse sta fermo */
 .comandi, .freccia, .testa-oscura { transition: opacity .35s; }
+/* In camera oscura le icone possono cadere sopra la foto: una striscia scura le tiene leggibili anche sulle foto chiare */
+body.guardando .comandi { padding: .2rem .3rem; border-radius: 3px; background: rgba(20, 17, 17, .82); box-shadow: 0 0 0 1px #3a2a25; }
 body.quieto .comandi:not(:hover):not(:focus-within),
 body.quieto .testa-oscura:not(:hover):not(:focus-within),
 body.quieto .freccia:not(:hover):not(:focus-visible) { opacity: 0; pointer-events: none; }

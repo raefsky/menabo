@@ -168,6 +168,8 @@ await pagina.mouse.move(640, 400);
 await pagina.waitForTimeout(200);
 let c = await contrasti(['#contatore']);
 controlla(c['#contatore'] >= 4.5, 'il contatore «2 di 3» si legge anche sopra una foto chiara', c['#contatore']?.toFixed(2));
+const striscia = await pagina.evaluate(() => getComputedStyle(document.querySelector('.comandi')).backgroundColor);
+controlla(/rgba\(20, 17, 17, 0\.8/.test(striscia), 'in camera oscura le icone stanno su una striscia scura', striscia);
 await pagina.keyboard.press('Escape');
 await pagina.waitForFunction(() => document.getElementById('visore').hidden);
 await pagina.waitForTimeout(300);
