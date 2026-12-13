@@ -27,6 +27,8 @@ Per controllare che `index.html` e `sw.js` siano aggiornati senza riscriverli:
 node strumenti/monta.mjs --verifica
 ```
 
+Il montaggio si ferma se lo stesso nome compare in due file di `src/js/`: tutti i file stanno in un'unica funzione, e un nome doppio fermerebbe l'app.
+
 Ogni volta che cambia un file dell'app cambia anche l'impronta in `sw.js`: così chi ha l'app installata riceve la versione nuova.
 
 Dopo aver cambiato `icone/icona.svg`, per ridisegnare le PNG:
@@ -130,6 +132,14 @@ node strumenti/prova-ritocchi.mjs
 ```
 
 Dimentica le cartelle recenti, una e tutte, e controlla che i progetti ritrovino ancora le loro foto. Prova «Cambia» sul foglio aperto, lo spostamento di una foto da un progetto all'altro, la × sui segni dei timbri sul provino e in camera oscura, e «Togli» nell'elenco dei timbri. Infine «Esci» e «Rientra». Ricarica la pagina dopo ogni passo. Nessuna foto deve cambiare, byte per byte.
+
+Tappa 14, le squadrette:
+
+```
+node strumenti/prova-squadrette.mjs
+```
+
+Aggiunge le forme nella scheda di un timbro, con i loro errori. Sul banco trascina le squadre e il taglio, usa le frecce, annulla e ripete. Sceglie una forma, gira la foto, cambia forma. Salva la copia e controlla che abbia la misura della forma e la parte giusta della foto. Nessuna foto deve cambiare, byte per byte.
 
 Per aprire l'app a mano sul proprio computer:
 

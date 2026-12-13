@@ -311,11 +311,67 @@ document.addEventListener('keydown', (e) => {
 // ---------- La scheda di un timbro: crearlo, cambiarlo, toglierlo ----------
 let inScheda = null;        // il timbro che si sta cambiando, o null per uno nuovo
 let cartellaInScheda = null;
+let formeInScheda = [];     // le forme del timbro, finché si sta cambiando la scheda
+
+// ---------- Le forme di un timbro (D33): un nome e una misura in pixel ----------
+const elencoFormeTimbro = document.getElementById('timbro-forme');
+function disegnaFormeTimbro() {
+  elencoFormeTimbro.textContent = '';
+  for (const f of formeInScheda) {
+    const li = document.createElement('li');
+    const testo = document.createElement('span');
+    testo.textContent = `${f.nome}, ${numeroIntero.format(f.w)} × ${numeroIntero.format(f.h)}`;
+    const x = document.createElement('button');
+    x.type = 'button';
+    x.className = 'dimentica';
+    x.textContent = '×';
+    x.setAttribute('aria-label', `Togli la forma ${f.nome}`);
+    x.addEventListener('click', () => {
+      formeInScheda.splice(formeInScheda.indexOf(f), 1);
+      disegnaFormeTimbro();
+      document.getElementById('forma-nome').focus();
+    });
+    li.append(testo, x);
+    elencoFormeTimbro.append(li);
+  }
+  elencoFormeTimbro.hidden = !formeInScheda.length;
+}
+function aggiungiForma() {
+  const campoNome = document.getElementById('forma-nome');
+  const w = Number(document.getElementById('forma-larghezza').value);
+  const h = Number(document.getElementById('forma-altezza').value);
+  const buona = (n) => Number.isInteger(n) && n >= 16 && n <= 10000;
+  if (!buona(w) || !buona(h)) {
+    erroreTimbro('Scrivi la larghezza e l\'altezza della forma, in pixel interi da 16 a 10.000.');
+    document.getElementById(buona(w) ? 'forma-altezza' : 'forma-larghezza').focus();
+    return false;
+  }
+  const nome = campoNome.value.replace(/\s+/g, ' ').trim() || `${w} × ${h}`;
+  if (formeInScheda.some((f) => f.nome.toLocaleLowerCase('it') === nome.toLocaleLowerCase('it'))) {
+    erroreTimbro('Questo timbro ha già una forma con questo nome.');
+    campoNome.focus();
+    return false;
+  }
+  formeInScheda.push({ nome, w, h });
+  timbroErrore.hidden = true;
+  for (const id of ['forma-nome', 'forma-larghezza', 'forma-altezza']) document.getElementById(id).value = '';
+  disegnaFormeTimbro();
+  campoNome.focus();
+  return true;
+}
+document.getElementById('cmd-aggiungi-forma').addEventListener('click', aggiungiForma);
+// Invio in un campo della forma aggiunge la forma, non chiude la scheda
+document.querySelector('.nuova-forma').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); aggiungiForma(); }
+});
 
 function apriSchedaTimbro(t = null) {
   if (schedaTimbri.open) schedaTimbri.close();
   inScheda = t;
   cartellaInScheda = t ? t.cartella : null;
+  formeInScheda = t && t.forme ? t.forme.map((f) => ({ ...f })) : [];
+  for (const id of ['forma-nome', 'forma-larghezza', 'forma-altezza']) document.getElementById(id).value = '';
+  disegnaFormeTimbro();
   document.getElementById('timbro-titolo').textContent = t ? `Il timbro ${t.nome}` : 'Nuovo timbro';
   timbroNome.value = t ? t.nome : '';
   timbroErrore.hidden = true;
@@ -358,16 +414,20 @@ document.getElementById('modulo-timbro').addEventListener('submit', async (e) =>
     return;
   }
   if (!modoRidotto && !cartellaInScheda) { erroreTimbro('Scegli la cartella dove andranno le copie.'); return; }
+  // Una forma scritta ma non ancora aggiunta: la si aggiunge, se è giusta
+  const scritta = ['forma-nome', 'forma-larghezza', 'forma-altezza'].some((id) => document.getElementById(id).value.trim());
+  if (scritta && !aggiungiForma()) return;
   let t = inScheda;
   if (t) {
     t.nome = nome;
     t.cartella = cartellaInScheda;
+    t.forme = formeInScheda;
     await archivio.metti('timbri', t);
   } else {
     const usati = new Set(timbri.map((x) => x.inchiostro % INCHIOSTRI.length));
     let inchiostro = 0;
     while (usati.has(inchiostro % INCHIOSTRI.length) && inchiostro < INCHIOSTRI.length) inchiostro++;
-    t = { nome, cartella: cartellaInScheda, inchiostro };
+    t = { nome, cartella: cartellaInScheda, inchiostro, forme: formeInScheda };
     const id = await archivio.metti('timbri', t);
     t.id = id !== undefined ? id : `m${++soloInMemoria}`;
     timbri.push(t);

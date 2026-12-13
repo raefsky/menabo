@@ -221,7 +221,7 @@
   <figure class="pannello">
     <figcaption>Dopo</figcaption>
     <div class="cornice">
-      <span class="tela-dopo"><canvas id="dopo" role="img" aria-label="La foto come diventa"></canvas><span class="griglia" id="griglia" aria-hidden="true" hidden></span></span>
+      <span class="tela-dopo"><canvas id="dopo" role="img" aria-label="La foto come diventa"></canvas><span class="griglia" id="griglia" aria-hidden="true" hidden></span><span class="squadre" id="squadre" hidden><span class="taglio" id="taglio" tabindex="0" role="group" aria-roledescription="taglio" aria-describedby="aiuto-squadrette"><span class="squadra-l alto" data-angolo="alto" aria-hidden="true"></span><span class="squadra-l basso" data-angolo="basso" aria-hidden="true"></span></span></span></span>
     </div>
     <p class="avviso-taglio" id="avviso-taglio" hidden></p>
   </figure>
@@ -231,6 +231,12 @@
     <input type="range" id="gradi" min="-15" max="15" step="0.1" value="0">
     <span class="estremo" aria-hidden="true">+15°</span>
     <output id="gradi-detti" for="gradi">Diritta</output>
+  </div>
+  <div class="forme" id="forme" hidden>
+    <p class="solo-lettori" id="aiuto-squadrette">Le frecce spostano il taglio. Con il tasto delle maiuscole lo allargano o lo stringono.</p>
+    <span class="titolo-forme" id="titolo-forme">Forma</span>
+    <div class="elenco-forme" id="elenco-forme" role="radiogroup" aria-labelledby="titolo-forme"></div>
+    <output class="misura-taglio" id="misura-taglio"></output>
   </div>
   <div class="attrezzi" role="toolbar" aria-label="Attrezzi">
     <button type="button" class="comando attrezzo" id="cmd-ruota-sinistra" aria-label="Ruota a sinistra" data-nome="Ruota a sinistra">
@@ -266,6 +272,14 @@
         <rect class="fiala" x="17" y="20.5" width="14" height="7" rx="3.5" transform="rotate(-8 24 24)"/>
         <circle class="bolla" cx="24" cy="24" r="2.2"/>
         <path class="tacche" d="M21 21 V27 M27 21 V27" transform="rotate(-8 24 24)"/>
+      </svg>
+    </button>
+    <button type="button" class="comando attrezzo" id="cmd-squadrette" aria-label="Squadrette" data-nome="Squadrette" aria-pressed="false" aria-controls="forme">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <!-- due squadrette di cartone a L, su due angoli opposti -->
+        <path class="cartone" d="M6 6 H26 V12 H12 V26 H6 Z"/>
+        <path class="cartone" d="M42 42 H22 V36 H36 V22 H42 Z"/>
+        <path class="foto-sotto" d="M15 15 H33 V33 H15 Z"/>
       </svg>
     </button>
     <span class="separa" aria-hidden="true"></span>
@@ -356,7 +370,7 @@
 
 <dialog class="scheda timbro-scheda" id="scheda-timbro" aria-labelledby="timbro-titolo">
   <h2 id="timbro-titolo">Nuovo timbro</h2>
-  <form method="dialog" id="modulo-timbro">
+  <form method="dialog" id="modulo-timbro" novalidate>
     <label class="etichetta-campo" for="timbro-nome">Nome</label>
     <div class="campo-nome"><input type="text" id="timbro-nome" autocomplete="off" maxlength="24" placeholder="per esempio Blog"></div>
     <div id="scelta-cartella-timbro">
@@ -364,6 +378,21 @@
       <p class="cartella-timbro"><span id="timbro-cartella"></span></p>
       <button type="button" class="chiudi" id="cmd-timbro-cartella">Scegli la cartella</button>
     </div>
+    <fieldset class="forme-timbro">
+      <legend class="etichetta-campo">Forme</legend>
+      <ul class="elenco-forme-timbro" id="timbro-forme"></ul>
+      <div class="nuova-forma">
+        <label class="solo-lettori" for="forma-nome">Nome della forma</label>
+        <input type="text" id="forma-nome" autocomplete="off" maxlength="24" placeholder="Copertina">
+        <label class="solo-lettori" for="forma-larghezza">Larghezza in pixel</label>
+        <input type="number" id="forma-larghezza" min="16" max="10000" step="1" inputmode="numeric" placeholder="1400">
+        <span aria-hidden="true">×</span>
+        <label class="solo-lettori" for="forma-altezza">Altezza in pixel</label>
+        <input type="number" id="forma-altezza" min="16" max="10000" step="1" inputmode="numeric" placeholder="1400">
+        <button type="button" class="chiudi" id="cmd-aggiungi-forma">Aggiungi</button>
+      </div>
+      <p class="nota">Le misure della copia, in pixel. Sul banco le squadrette prendono queste proporzioni.</p>
+    </fieldset>
     <p class="nota" id="timbro-nota-ridotto" hidden>Su questo browser le copie vanno nella cartella dei Download, e i segni valgono finché la pagina resta aperta.</p>
     <p class="errore" id="timbro-errore" role="alert" hidden></p>
     <div class="scelte">
