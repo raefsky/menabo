@@ -242,12 +242,20 @@ controlla(await scelta() === 'y vaso.png', 'prima di aprire il timbro è scelta 
 await pagina.dblclick('#timbri .timbro:has(.nome:text-is("Blog"))');
 await pagina.waitForFunction(() => /Il timbro/.test(document.getElementById('nota-provino').textContent));
 let nomi = await pagina.evaluate(() => [...document.querySelectorAll('.miniatura')].sort((a, b) => a.dataset.indice - b.dataset.indice).map((m) => m.dataset.nome));
-controlla(JSON.stringify(nomi) === '["x faro.png","a mare.png","c sole.png"]', 'un doppio clic sul timbro mostra tutte le sue foto, da tutte e due le cartelle', JSON.stringify(nomi));
+controlla(JSON.stringify(nomi) === '["x faro.png","c sole.png"]', 'un doppio clic sul timbro mostra le sue foto da sistemare, da tutte e due le cartelle («a mare» ha già la sua copia)', JSON.stringify(nomi));
 const testoNota = await pagina.textContent('#nota-provino');
-controlla(testoNota.includes('3 foto da 2 cartelle') && testoNota.includes('torna alla cartella Altre'), 'la nota dice quante foto e da quante cartelle, e come tornare alla cartella', testoNota);
+controlla(testoNota.includes('2 foto da 2 cartelle') && testoNota.includes('torna alla cartella Altre'), 'la nota dice quante foto e da quante cartelle, e come tornare alla cartella', testoNota);
+const linguette = () => pagina.evaluate(() => [...document.querySelectorAll('.linguetta')].map((b) => b.textContent + (b.getAttribute('aria-pressed') === 'true' ? '*' : '')));
+controlla(JSON.stringify(await linguette()) === '["Da sistemare · 2*","Copie fatte · 1"]', 'due linguette: «Da sistemare» e «Copie fatte»', JSON.stringify(await linguette()));
 controlla(await pagina.evaluate(() => document.title) === 'Timbro Blog · Menabò', 'il titolo della pagina dice il timbro');
-await pagina.waitForFunction(() => document.querySelectorAll('.miniatura img').length === 3);
+await pagina.waitForFunction(() => document.querySelectorAll('.miniatura img').length === 2);
 if (cartellaFoto) await pagina.screenshot({ path: join(cartellaFoto, '5-provino-timbro.png') });
+await pagina.click('.linguetta:has-text("Copie fatte")');
+await pagina.waitForFunction(() => /Copie fatte · 1/.test(document.querySelector('.linguetta[aria-pressed="true"]')?.textContent || ''));
+nomi = await pagina.evaluate(() => [...document.querySelectorAll('.miniatura')].map((m) => m.dataset.nome));
+controlla(JSON.stringify(nomi) === '["a mare menabò.png"]', '«Copie fatte» mostra la copia salvata con il timbro Blog', JSON.stringify(nomi));
+await pagina.click('.linguetta:has-text("Da sistemare")');
+await pagina.waitForFunction(() => document.querySelectorAll('.miniatura').length === 2);
 await pagina.click('.torna-cartella');
 await pagina.waitForFunction(() => /Dalla cartella/.test(document.getElementById('nota-provino').textContent));
 segni = await segniSulProvino();
@@ -266,7 +274,7 @@ await pagina.click('#cmd-togli-segno');
 controlla(await pagina.locator('#cmd-togli-segno').isHidden() && (await segniFoto()).length === 0, 'tolto il timbro, la foto sparita non ha più segni');
 await pagina.keyboard.press('Escape');
 await pagina.dblclick('#timbri .timbro:has(.nome:text-is("Blog"))');
-await pagina.waitForFunction(() => document.querySelectorAll('.miniatura').length === 2);
+await pagina.waitForFunction(() => document.querySelectorAll('.miniatura').length === 1);
 controlla(true, 'riaprendo il timbro, la foto sparita non c\'è più');
 
 // ---------- 8. Il permesso dimenticato ----------
@@ -285,11 +293,11 @@ await pagina.waitForFunction(() => document.querySelector('.nota-matita .permess
 controlla(await pagina.locator('.torna-cartella').count() === 0, 'aperto un timbro dal tavolo vuoto, non c\'è una cartella a cui tornare');
 const permessi = await pagina.evaluate(() => [...document.querySelectorAll('.nota-matita .permesso')].map((p) => p.textContent));
 controlla(permessi.length === 1 && permessi[0].includes('Per vedere le foto di Foto serve il permesso'), 'senza permesso, la nota lo dice con un pulsante per la cartella', JSON.stringify(permessi));
-await pagina.waitForFunction(() => document.querySelectorAll('.miniatura .vuota').length === 2);
+await pagina.waitForFunction(() => document.querySelectorAll('.miniatura .vuota').length === 1);
 controlla(await pagina.textContent('.miniatura .vuota') === 'Serve il permesso', 'le miniature aspettano il permesso');
 if (cartellaFoto) await pagina.screenshot({ path: join(cartellaFoto, '6-permesso.png') });
 await pagina.click('.nota-matita .permesso button');
-await pagina.waitForFunction(() => !document.querySelector('.nota-matita .permesso') && document.querySelectorAll('.miniatura img').length === 2);
+await pagina.waitForFunction(() => !document.querySelector('.nota-matita .permesso') && document.querySelectorAll('.miniatura img').length === 1);
 controlla(true, 'dato il permesso, le foto si vedono');
 await pagina.evaluate(() => { const p = FileSystemHandle.prototype; p.queryPermission = window.__q; p.requestPermission = window.__r; });
 
@@ -301,7 +309,7 @@ await pagina.click('#modulo-timbro button[value="fatto"]');
 await pagina.waitForFunction(() => !document.getElementById('scheda-timbro').open);
 rack = await sulRack();
 controlla(rack[0].nome === 'Diario', 'il timbro cambia nome sul portatimbri');
-controlla(JSON.stringify(Object.values(await segniSulProvino())) === '[["Diario","Podcast"],["Diario"]]', 'e i segni sul provino prendono il nome nuovo', JSON.stringify(await segniSulProvino()));
+controlla(JSON.stringify(Object.values(await segniSulProvino())) === '[["Diario"]]', 'e i segni sul provino prendono il nome nuovo', JSON.stringify(await segniSulProvino()));
 await pagina.click('#cmd-sistema-timbri');
 const elenco = await pagina.evaluate(() => [...document.querySelectorAll('#elenco-timbri li')].map((l) => l.querySelector('span').textContent));
 controlla(JSON.stringify(elenco) === '["Diariova nella cartella Cartella blog","Podcastva nella cartella Cartella podcast"]', '«Sistema i timbri» li elenca con le loro cartelle', JSON.stringify(elenco));

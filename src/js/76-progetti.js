@@ -114,8 +114,9 @@ elencoFogli.addEventListener('dblclick', async (e) => {
 // ---------- Mettere una foto nel progetto ----------
 // Senza "soloAggiungi" il tasto P mette e toglie; trascinando si mette soltanto.
 function mettiNelProgetto(p, indice = indiceScelto(), soloAggiungi = false) {
-  if (!p) { diciMuro('Apri prima un progetto: fai clic su un foglio del muro.'); return false; }
   const voce = indice >= 0 ? stato.voci[indice] : null;
+  if (voce && voce.copia) { diciMuro('Nei progetti vanno le foto originali, non le copie.'); return false; }
+  if (!p) { diciMuro('Apri prima un progetto: fai clic su un foglio del muro.'); return false; }
   if (!voce) { diciMuro('Scegli prima una foto sul provino.'); return false; }
   const scheda = schedaDi(voce);
   const c = scheda.progetti.indexOf(p.id);

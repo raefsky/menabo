@@ -81,11 +81,13 @@ controlla(await etichetta.isHidden(), 'Esc nasconde il nome');
 // 3. Testo più grande, anche dopo una ricarica
 const misura = () => pagina.evaluate(() => parseFloat(getComputedStyle(document.documentElement).fontSize));
 const prima = await misura();
-await pagina.click('#cmd-testo');
+// Con la tastiera: con il mouse, il testo che cresce sposta i comandi, e sotto il mouse ne arriva un altro
+await pagina.focus('#cmd-testo');
+await pagina.keyboard.press('Enter');
 const dopo = await misura();
-controlla(dopo > prima * 1.2, 'un clic ingrandisce il testo', `${prima}px → ${dopo}px`);
+controlla(dopo > prima * 1.2, 'il comando ingrandisce il testo', `${prima}px → ${dopo}px`);
 controlla(await pagina.getAttribute('#cmd-testo', 'aria-pressed') === 'true', 'il comando risulta premuto');
-controlla(await etichetta.textContent() === 'Testo normale', 'il nome del comando diventa "Testo normale"');
+controlla(await etichetta.textContent() === 'Testo normale', 'il nome del comando diventa "Testo normale"', await etichetta.textContent());
 const testoInvito = await pagina.locator('.invito').evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
 controlla(testoInvito >= 21, 'anche le frasi del tavolo crescono', `${testoInvito}px`);
 const etichettaGrande = await etichetta.evaluate((e) => parseFloat(getComputedStyle(e).fontSize));

@@ -141,6 +141,14 @@ node strumenti/prova-squadrette.mjs
 
 Aggiunge le forme nella scheda di un timbro, con i loro errori. Sul banco trascina le squadre e il taglio, usa le frecce, annulla e ripete. Sceglie una forma, gira la foto, cambia forma. Salva la copia e controlla che abbia la misura della forma e la parte giusta della foto. Nessuna foto deve cambiare, byte per byte.
 
+Tappa 15, le copie:
+
+```
+node strumenti/prova-copie.mjs
+```
+
+Salva copie con un timbro e senza, e ne toglie una con «Annulla il salvataggio». Controlla il segno «fatta», le linguette «Da sistemare» e «Copie fatte», e «Copie» sul portatimbri, anche dopo aver ricaricato la pagina. Prova una copia cancellata fuori da Menabò e il permesso dimenticato. Le foto originali non devono cambiare, byte per byte.
+
 L'aggiornamento:
 
 ```
