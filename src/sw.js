@@ -7,7 +7,9 @@ const FILE_APP = @@file@@;
 self.addEventListener('install', (evento) => {
   evento.waitUntil(
     caches.open(CASSETTO)
-      .then((cassetto) => cassetto.addAll(FILE_APP))
+      // "reload": i file si prendono dalla rete, mai dalla memoria del browser,
+      // che potrebbe dare ancora quelli della versione vecchia
+      .then((cassetto) => cassetto.addAll(FILE_APP.map((f) => new Request(f, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });

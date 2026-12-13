@@ -1,7 +1,7 @@
-// Menabò, versione 0.13.0 (ab4754ac0ad3)
+// Menabò, versione 0.13.1 (925307b99462)
 // Tiene una copia dell'app nel browser, così funziona anche senza internet.
 // Non tocca mai le immagini: le immagini non passano di qui.
-const CASSETTO = 'menabo-ab4754ac0ad3';
+const CASSETTO = 'menabo-925307b99462';
 const FILE_APP = [
   "./",
   "index.html",
@@ -25,7 +25,9 @@ const FILE_APP = [
 self.addEventListener('install', (evento) => {
   evento.waitUntil(
     caches.open(CASSETTO)
-      .then((cassetto) => cassetto.addAll(FILE_APP))
+      // "reload": i file si prendono dalla rete, mai dalla memoria del browser,
+      // che potrebbe dare ancora quelli della versione vecchia
+      .then((cassetto) => cassetto.addAll(FILE_APP.map((f) => new Request(f, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });

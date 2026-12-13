@@ -141,6 +141,14 @@ node strumenti/prova-squadrette.mjs
 
 Aggiunge le forme nella scheda di un timbro, con i loro errori. Sul banco trascina le squadre e il taglio, usa le frecce, annulla e ripete. Sceglie una forma, gira la foto, cambia forma. Salva la copia e controlla che abbia la misura della forma e la parte giusta della foto. Nessuna foto deve cambiare, byte per byte.
 
+L'aggiornamento:
+
+```
+node strumenti/prova-aggiornamento.mjs
+```
+
+Un server che tiene i file nella memoria del browser per 10 minuti, come GitHub Pages, serve prima una versione vecchia e poi quella attuale. Alla seconda apertura deve vedersi la nuova.
+
 Per aprire l'app a mano sul proprio computer:
 
 ```bash
