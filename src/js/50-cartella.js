@@ -50,7 +50,7 @@ sceltaFile.addEventListener('change', () => {
   const tutti = [...sceltaFile.files];
   if (!tutti.length) return; // finestra chiusa senza scegliere
   // Con una cartella, ogni file ha il suo percorso: "Cartella/foto.jpg", "Cartella/sotto/foto.jpg".
-  // Come su Chrome ed Edge, si tengono solo i file che stanno direttamente nella cartella (decisione D13, provvisoria).
+  // Come su Chrome ed Edge, si tengono solo i file che stanno direttamente nella cartella (decisione D13).
   const percorso = (file) => (file.webkitRelativePath || '').split('/');
   const nomeCartella = percorso(tutti[0]).length > 1 ? percorso(tutti[0])[0] : '';
   const voci = tutti
