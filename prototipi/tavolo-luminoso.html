@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menabò · prototipo del tavolo luminoso</title>
+<style>
+@font-face { font-family: "Bodoni Moda"; src: url("../caratteri/bodoni-moda-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Oswald"; src: url("../caratteri/oswald-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Libre Franklin"; src: url("../caratteri/libre-franklin-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Libre Franklin"; src: url("../caratteri/libre-franklin-latin-700-normal.woff2") format("woff2"); font-weight: 700; }
+
+:root {
+  --muro: #1c1714;
+  --avorio: #efe6d2;
+  --avorio-spento: #b9ae98;
+  --grafite: #3b3833;
+  --lapis: #c0392b;
+  --ottone: #b8945a;
+  --cartone: #e9dfc9;
+  --titoli: "Bodoni Moda", Georgia, serif;
+  --comandi: "Oswald", "Arial Narrow", sans-serif;
+  --testi: "Libre Franklin", "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--testi); color: var(--avorio); overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 48%, rgba(255, 214, 150, .16), transparent 70%),
+    radial-gradient(ellipse at 50% -10%, #2c231d, var(--muro) 60%);
+}
+button, select, input { font: inherit; color: inherit; }
+.solo-lettori { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.stanza { height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) 17rem; grid-template-rows: auto 1fr auto; gap: 0 1.6rem; padding: 1.1rem 1.6rem 1rem; }
+
+/* La testata */
+.testa { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.3rem; margin-bottom: .9rem; }
+.nastro {
+  padding: .4rem 1rem .35rem; border: 0; cursor: pointer; rotate: -1.5deg;
+  background: #d9cdb0; color: #3b3328; font-family: var(--titoli); font-style: italic; font-size: 1.05rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
+}
+.nastro:hover, .nastro:focus-visible { rotate: -3deg; background: #e6dcc2; outline: none; }
+.titolo { margin: 0; font-family: var(--titoli); font-weight: 400; font-size: 1.9rem; letter-spacing: .01em; }
+.sotto { margin: 0; font-family: var(--comandi); font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--avorio-spento); }
+
+/* Il vetro del tavolo luminoso */
+.vetro {
+  position: relative; padding-top: 1.6rem; border-radius: 10px; display: grid; place-items: center; overflow: hidden;
+  background:
+    linear-gradient(rgba(140, 110, 60, .07) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(140, 110, 60, .07) 1px, transparent 1px) 0 0 / 40px 40px,
+    radial-gradient(ellipse at 50% 45%, #fffaf0, #f6ead0 60%, #e9d6ae);
+  box-shadow: 0 0 0 10px #2a221d, 0 0 0 11px #4a3b30, 0 0 70px 10px rgba(255, 220, 160, .22), inset 0 0 50px rgba(160, 120, 60, .25);
+}
+.vetro.acceso { animation: accendi 1.2s ease-out; }
+@keyframes accendi { from { filter: brightness(.35); } to { filter: brightness(1); } }
+
+/* Il foglio del collage, con i segni di taglio a matita */
+.foglio { position: relative; background: rgba(255, 255, 255, .35); box-shadow: 0 0 0 1px rgba(59, 56, 51, .15); }
+.foglio canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease; }
+.foglio canvas.visto { opacity: 1; }
+.foglio .segno { position: absolute; width: 18px; height: 18px; border-color: var(--lapis); border-style: solid; border-width: 0; opacity: .8; }
+.segno.a { left: -12px; top: -12px; border-left-width: 2px; border-top-width: 2px; }
+.segno.b { right: -12px; top: -12px; border-right-width: 2px; border-top-width: 2px; }
+.segno.c { left: -12px; bottom: -12px; border-left-width: 2px; border-bottom-width: 2px; }
+.segno.d { right: -12px; bottom: -12px; border-right-width: 2px; border-bottom-width: 2px; }
+.misura-foglio { position: absolute; left: 0; bottom: -1.9rem; font-family: var(--comandi); font-size: .78rem; letter-spacing: .16em; color: #7a6a52; }
+
+/* Le foto in volo, come diapositive che scivolano al loro posto */
+.volo { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-shadow: 0 6px 18px rgba(60, 40, 20, .35); outline: 2px dashed rgba(192, 57, 43, .0); transition: transform 1s cubic-bezier(.2, .8, .2, 1), opacity .9s, outline-color .4s; }
+.volo.posata { outline-color: rgba(192, 57, 43, .55); outline-offset: -2px; }
+.volo.svanisce { opacity: 0; }
+.interesse { position: absolute; border: 2px solid var(--lapis); border-radius: 50%; opacity: 0; transition: opacity .4s; pointer-events: none; }
+.interesse.volto { border-radius: 4px; border-style: dashed; }
+.interesse.visto { opacity: .85; }
+
+/* Il diario del lavoro, scritto a mano sul bordo del vetro */
+.diario { position: absolute; left: 0; right: 0; top: .9rem; margin: 0; padding: 0; list-style: none; display: flex; justify-content: center; gap: 1.3rem; font-family: var(--titoli); font-style: italic; font-size: .92rem; color: #8a7a62; white-space: nowrap; }
+.diario li { padding: .08rem 0 .08rem 1.4rem; position: relative; opacity: .45; transition: opacity .4s, color .4s; }
+.diario li.ora { opacity: 1; color: #3b3328; }
+.diario li.fatto { opacity: .9; color: #5e5242; }
+.diario li.fatto::before { content: "✓"; position: absolute; left: 0; color: var(--lapis); font-style: normal; }
+.diario li.ora::before { content: "●"; position: absolute; left: .15rem; font-size: .6rem; top: .45rem; color: var(--lapis); animation: pulsa 1s infinite; font-style: normal; }
+@keyframes pulsa { 50% { opacity: .2; } }
+
+/* La colonna di destra: il cartellino di lavoro */
+.cartellino {
+  grid-row: 2 / 4; grid-column: 2; align-self: start;
+  background: #f3ead6; color: var(--grafite); padding: 1.1rem 1.1rem 1.2rem; rotate: .6deg;
+  box-shadow: 0 1rem 1.6rem -.6rem rgba(0, 0, 0, .6);
+}
+.cartellino h2 { margin: 0 0 .9rem; font-family: var(--comandi); font-weight: 400; font-size: .85rem; letter-spacing: .22em; text-transform: uppercase; color: #8a3a2c; }
+.campo { margin: 0 0 1rem; }
+.campo > span { display: block; font-family: var(--comandi); font-size: .78rem; letter-spacing: .16em; text-transform: uppercase; color: #615c53; margin-bottom: .35rem; }
+select { width: 100%; padding: .45rem .5rem; border: 0; border-bottom: 1.5px solid #8a8478; background: #fbf7ee; font-size: .95rem; }
+.contatore-foto { display: flex; align-items: center; gap: .6rem; }
+.contatore-foto output { min-width: 2.2rem; text-align: center; font-family: var(--titoli); font-size: 1.7rem; }
+.tondo { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1.5px solid #8a8478; background: #fbf7ee; font-size: 1.2rem; cursor: pointer; }
+.tondo:hover, .tondo:focus-visible { background: #efe4cc; outline: 2px dashed #615c53; outline-offset: 2px; }
+.tondo:disabled { opacity: .35; cursor: default; }
+.nota { font-size: .84rem; line-height: 1.35; color: #615c53; margin: .2rem 0 1rem; }
+.azione { display: block; width: 100%; margin-top: .55rem; padding: .6rem .8rem; border: 1.5px solid #3b3833; background: none; cursor: pointer; font-family: var(--comandi); font-size: .92rem; letter-spacing: .14em; text-transform: uppercase; }
+.azione:hover, .azione:focus-visible { background: rgba(59, 56, 51, .08); outline: 2px dashed #615c53; outline-offset: 3px; }
+.azione.principale { background: #a3301f; border-color: #a3301f; color: #fbf1ea; }
+.azione.principale:hover, .azione.principale:focus-visible { background: #852519; }
+.azione:disabled { opacity: .4; cursor: default; }
+
+/* Le diapositive nei loro telaietti, in fila sul bordo del vetro */
+.serie { grid-column: 1; margin-top: 1.6rem; display: flex; align-items: center; gap: .7rem; }
+.serie .sotto { flex: none; width: 6.5rem; line-height: 1.4; }
+.telaietti { list-style: none; margin: 0; padding: .3rem .2rem .5rem; display: flex; gap: .55rem; overflow-x: auto; }
+.telaietto {
+  position: relative; flex: none; width: 4.4rem; height: 4.4rem; padding: .5rem; border: 0; cursor: pointer; border-radius: 4px;
+  background: linear-gradient(#f2eada, var(--cartone)); box-shadow: 0 3px 6px rgba(0, 0, 0, .45);
+  transition: translate .3s, opacity .3s;
+}
+.telaietto img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 2px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .2); }
+.telaietto .n { position: absolute; left: .25rem; bottom: .05rem; font-family: var(--comandi); font-size: .55rem; letter-spacing: .1em; color: #8a7a62; }
+.telaietto .spunta { position: absolute; right: -.35rem; top: -.55rem; font-size: 1.3rem; color: var(--lapis); opacity: 0; transition: opacity .3s; font-family: var(--titoli); }
+.telaietto.tenuta .spunta { opacity: 1; }
+.telaietto.fuori { opacity: .4; }
+.telaietto.fuori::after { content: ""; position: absolute; inset: 1.9rem .4rem auto; height: 2px; background: var(--lapis); rotate: -35deg; }
+.telaietto:hover, .telaietto:focus-visible { translate: 0 -4px; outline: none; }
+.telaietto:focus-visible { box-shadow: 0 0 0 2px var(--avorio), 0 3px 6px rgba(0, 0, 0, .45); }
+
+.istruzione { position: fixed; right: 1.6rem; top: 1.4rem; max-width: 17rem; margin: 0; font-size: .78rem; color: #8f8370; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+}
+</style>
+</head>
+<body>
+<div class="stanza">
+  <header class="testa">
+    <button class="nastro" type="button">← torna al tavolo</button>
+    <div>
+      <h1 class="titolo">Tavolo luminoso</h1>
+      <p class="sotto" id="sotto">Collage del progetto «Episodio uno»</p>
+    </div>
+  </header>
+
+  <main class="vetro" id="vetro" aria-label="Il collage">
+    <ol class="diario" id="diario" aria-live="polite">
+      <li>Scelgo le foto migliori</li>
+      <li>Cerco i volti e le parti importanti</li>
+      <li>Dispongo le foto sul foglio</li>
+      <li>Cucio dove si sovrappongono</li>
+      <li>Sfumo le cuciture</li>
+    </ol>
+    <div class="foglio" id="foglio">
+      <canvas id="tela" aria-hidden="true"></canvas>
+      <span class="segno a"></span><span class="segno b"></span><span class="segno c"></span><span class="segno d"></span>
+      <span class="misura-foglio" id="misura-foglio"></span>
+    </div>
+  </main>
+
+  <aside class="cartellino" aria-label="Il collage">
+    <h2>Il collage</h2>
+    <label class="campo"><span>Misura</span>
+      <select id="misura">
+        <optgroup label="Per lo schermo">
+          <option value="1440x900" selected>Questo schermo · 1440 × 900</option>
+          <option value="1920x1080">1920 × 1080</option>
+          <option value="3840x2160">3840 × 2160</option>
+        </optgroup>
+        <optgroup label="Per stampare">
+          <option value="1772x1181">10 × 15 cm, orizzontale</option>
+          <option value="1181x1772">10 × 15 cm, verticale</option>
+          <option value="2126x1535">13 × 18 cm, orizzontale</option>
+          <option value="3543x2362">20 × 30 cm, orizzontale</option>
+          <option value="3508x2480">A4, orizzontale</option>
+          <option value="2480x3508">A4, verticale</option>
+          <option value="4961x3508">A3, orizzontale</option>
+        </optgroup>
+        <optgroup label="Per il web">
+          <option value="2000x2000">Quadrata · 2000 × 2000</option>
+          <option value="2400x1350">Orizzontale · 2400 × 1350</option>
+          <option value="1600x2000">Verticale · 1600 × 2000</option>
+        </optgroup>
+        <optgroup label="Dai timbri">
+          <option value="1400x1400">Blog · Copertina · 1400 × 1400</option>
+        </optgroup>
+        <optgroup label="Altro">
+          <option value="libera">Libera…</option>
+        </optgroup>
+      </select>
+    </label>
+    <div class="campo"><span>Foto</span>
+      <div class="contatore-foto">
+        <button class="tondo" id="meno" type="button" aria-label="Meno foto">−</button>
+        <output id="quante">7</output>
+        <button class="tondo" id="piu" type="button" aria-label="Più foto">+</button>
+      </div>
+    </div>
+    <p class="nota" id="nota">Menabò ne ha scelte 7 su 14. Un clic su una diapositiva la tiene fuori, o la rimette.</p>
+    <button class="azione" id="altra" type="button">Un'altra disposizione</button>
+    <button class="azione principale" id="salva" type="button">Salva il collage</button>
+  </aside>
+
+  <section class="serie" aria-label="Le foto della serie">
+    <p class="sotto">La serie<br><span id="conta-serie">14 foto</span></p>
+    <ul class="telaietti" id="telaietti"></ul>
+  </section>
+</div>
+<p class="istruzione">Prototipo: le foto sono disegnate dal codice. I calcoli veri arrivano con la tappa 18.</p>
+
+<script>
+'use strict';
+const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const attendi = (ms) => new Promise((ok) => setTimeout(ok, calmo ? 0 : ms));
+
+// ---------- Quattordici foto disegnate dal codice ----------
+function caso(seme) { let s = seme * 9301 + 49297; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); }
+function disegnaFoto(i) {
+  const r = caso(i + 3);
+  const t = document.createElement('canvas'); t.width = 640; t.height = 480;
+  const g = t.getContext('2d');
+  const tipo = ['mare', 'colline', 'citta', 'ritratto', 'fiori', 'tramonto', 'ritratto', 'mare', 'citta', 'colline', 'fiori', 'ritratto', 'tramonto', 'colline'][i];
+  const cielo = g.createLinearGradient(0, 0, 0, 480);
+  if (tipo === 'tramonto') { cielo.addColorStop(0, '#3d2a5c'); cielo.addColorStop(.6, '#e0774a'); cielo.addColorStop(1, '#f3c27a'); }
+  else { cielo.addColorStop(0, `hsl(${200 + r() * 20}, 55%, ${48 + r() * 12}%)`); cielo.addColorStop(1, `hsl(${195 + r() * 20}, 45%, 82%)`); }
+  g.fillStyle = cielo; g.fillRect(0, 0, 640, 480);
+  if (tipo === 'mare' || tipo === 'tramonto') {
+    g.fillStyle = tipo === 'mare' ? '#fff3c4' : '#ffd27a'; g.beginPath(); g.arc(150 + r() * 340, 120 + r() * 80, 38, 0, 7); g.fill();
+    g.fillStyle = tipo === 'mare' ? '#2f6f8f' : '#5a3550'; g.fillRect(0, 300, 640, 180);
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 3;
+    for (let y = 320; y < 480; y += 22) { g.beginPath(); g.moveTo(0, y); for (let x = 0; x <= 640; x += 40) g.lineTo(x, y + Math.sin(x / 40 + y) * 4); g.stroke(); }
+    g.fillStyle = '#2a2a2a'; g.beginPath(); g.moveTo(380, 300); g.lineTo(470, 300); g.lineTo(450, 320); g.lineTo(400, 320); g.fill(); g.fillRect(420, 230, 4, 70);
+    g.fillStyle = '#f4efe6'; g.beginPath(); g.moveTo(424, 232); g.lineTo(470, 292); g.lineTo(424, 292); g.fill();
+  } else if (tipo === 'colline') {
+    for (let k = 0; k < 3; k++) {
+      g.fillStyle = `hsl(${95 + k * 15}, ${40 + k * 10}%, ${45 - k * 9}%)`;
+      g.beginPath(); g.moveTo(0, 480); for (let x = 0; x <= 640; x += 20) g.lineTo(x, 250 + k * 60 + Math.sin(x / (90 + k * 30) + r() * 6) * 40); g.lineTo(640, 480); g.fill();
+    }
+    g.fillStyle = '#8b2f23'; g.fillRect(300, 300, 70, 46); g.fillStyle = '#5c2a1d'; g.beginPath(); g.moveTo(292, 302); g.lineTo(335, 268); g.lineTo(378, 302); g.fill();
+    g.fillStyle = '#f2e6c8'; g.fillRect(325, 318, 16, 28);
+  } else if (tipo === 'citta') {
+    for (let k = 0; k < 14; k++) {
+      const w = 30 + r() * 50, h = 120 + r() * 260, x = k * 48 - 10;
+      g.fillStyle = `hsl(${20 + r() * 30}, ${15 + r() * 20}%, ${30 + r() * 30}%)`; g.fillRect(x, 480 - h, w, h);
+      g.fillStyle = 'rgba(255, 230, 160, .8)';
+      for (let y = 480 - h + 12; y < 470; y += 18) for (let xx = x + 6; xx < x + w - 8; xx += 12) if (r() > .45) g.fillRect(xx, y, 5, 8);
+    }
+  } else if (tipo === 'fiori') {
+    g.fillStyle = '#4f7d3a'; g.fillRect(0, 200, 640, 280);
+    for (let k = 0; k < 70; k++) {
+      const x = r() * 640, y = 220 + r() * 260, s = 6 + r() * 14;
+      g.fillStyle = `hsl(${[0, 45, 300, 330][k % 4]}, 75%, ${55 + r() * 15}%)`;
+      for (let p = 0; p < 5; p++) { g.beginPath(); g.arc(x + Math.cos(p * 1.26) * s, y + Math.sin(p * 1.26) * s, s * .7, 0, 7); g.fill(); }
+      g.fillStyle = '#f3d34a'; g.beginPath(); g.arc(x, y, s * .45, 0, 7); g.fill();
+    }
+  } else if (tipo === 'ritratto') {
+    g.fillStyle = `hsl(${30 + r() * 20}, 30%, ${55 + r() * 20}%)`; g.fillRect(0, 0, 640, 480);
+    const cx = 230 + r() * 180, cy = 210;
+    g.fillStyle = `hsl(${210 + r() * 120}, 35%, 35%)`; g.beginPath(); g.ellipse(cx, cy + 250, 170, 140, 0, 0, 7); g.fill();
+    g.fillStyle = `hsl(${22 + r() * 8}, 45%, ${58 + r() * 18}%)`; g.beginPath(); g.ellipse(cx, cy, 78, 98, 0, 0, 7); g.fill();
+    g.fillStyle = `hsl(${20 + r() * 20}, 40%, ${15 + r() * 25}%)`; g.beginPath(); g.ellipse(cx, cy - 62, 86, 52, 0, Math.PI, 0); g.fill();
+    g.fillStyle = '#2a2220'; g.beginPath(); g.arc(cx - 28, cy - 8, 7, 0, 7); g.arc(cx + 28, cy - 8, 7, 0, 7); g.fill();
+    g.strokeStyle = '#8a3b2e'; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy + 30, 24, .2, Math.PI - .2); g.stroke();
+    t.dataset.volto = JSON.stringify([cx - 85, cy - 115, 170, 220]);
+  }
+  return t;
+}
+const foto = Array.from({ length: 14 }, (_, i) => disegnaFoto(i));
+// Il punto importante di ogni foto: il volto, oppure una zona di dettagli
+const interesse = foto.map((t, i) => t.dataset.volto
+  ? { volto: true, r: JSON.parse(t.dataset.volto) }
+  : { volto: false, r: [[380, 210, 120, 120], [220, 220, 200, 180], [120, 150, 400, 250], null, [120, 220, 400, 230], [100, 60, 260, 300]][i % 6] || [160, 140, 320, 220] });
+
+// ---------- Le diapositive ----------
+const elenco = document.getElementById('telaietti');
+const fuori = new Set();
+let tenute = [];
+foto.forEach((t, i) => {
+  const li = document.createElement('li');
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'telaietto'; b.dataset.i = i;
+  b.setAttribute('aria-label', `Foto ${i + 1}`);
+  const img = document.createElement('img'); img.alt = ''; img.src = t.toDataURL('image/jpeg', .8);
+  b.append(img, Object.assign(document.createElement('span'), { className: 'n', textContent: String(i + 1).padStart(2, '0') }), Object.assign(document.createElement('span'), { className: 'spunta', textContent: '✓' }));
+  b.addEventListener('click', () => { fuori.has(i) ? fuori.delete(i) : fuori.add(i); componi(); });
+  li.append(b); elenco.append(li);
+});
+const telaietto = (i) => elenco.querySelector(`.telaietto[data-i="${i}"]`);
+
+// ---------- La misura del foglio sul vetro ----------
+const vetro = document.getElementById('vetro');
+const foglio = document.getElementById('foglio');
+const tela = document.getElementById('tela');
+let misura = [1440, 900];
+function adattaFoglio() {
+  const r = vetro.getBoundingClientRect();
+  const s = Math.min((r.width - 120) / misura[0], (r.height - 130) / misura[1]);
+  foglio.style.width = misura[0] * s + 'px';
+  foglio.style.height = misura[1] * s + 'px';
+  tela.width = Math.round(misura[0] * s * devicePixelRatio);
+  tela.height = Math.round(misura[1] * s * devicePixelRatio);
+  document.getElementById('misura-foglio').textContent = `${misura[0]} × ${misura[1]} pixel`;
+}
+
+// ---------- Il collage (nel prototipo: una disposizione semplice, sfumata ai bordi) ----------
+let quante = 7, giro = 0, lavoro = 0;
+function scegli() {
+  // Nel prototipo "le migliori" sono semplicemente le prime della serie, saltando quelle tenute fuori
+  const buone = [3, 0, 6, 4, 9, 11, 2, 5, 12, 1, 8, 7, 10, 13].filter((i) => !fuori.has(i));
+  return buone.slice(0, quante);
+}
+function disponi(n, w, h, seme) {
+  const r = caso(seme);
+  let celle = [[0, 0, w, h]];
+  while (celle.length < n) {
+    celle.sort((a, b) => b[2] * b[3] - a[2] * a[3]);
+    const [x, y, cw, ch] = celle.shift();
+    const t = .38 + r() * .24;
+    if (cw / w > ch / h) celle.push([x, y, cw * t, ch], [x + cw * t, y, cw * (1 - t), ch]);
+    else celle.push([x, y, cw, ch * t], [x, y + ch * t, cw, ch * (1 - t)]);
+  }
+  // Ogni foto si allarga un po' oltre la sua cella: le sovrapposizioni sono il posto delle cuciture
+  return celle.map(([x, y, cw, ch]) => { const m = .16; return [x - cw * m, y - ch * m, cw * (1 + 2 * m), ch * (1 + 2 * m)]; });
+}
+function copri(g, t, [x, y, w, h], centro) {
+  const s = Math.max(w / t.width, h / t.height);
+  let sw = w / s, sh = h / s;
+  let sx = Math.min(Math.max(0, centro[0] - sw / 2), t.width - sw), sy = Math.min(Math.max(0, centro[1] - sh / 2), t.height - sh);
+  g.drawImage(t, sx, sy, sw, sh, x, y, w, h);
+}
+function sfumata(t, rett, centro, sfuma, protetto) {
+  const [x, y, w, h] = rett;
+  const c = document.createElement('canvas'); c.width = tela.width; c.height = tela.height;
+  const g = c.getContext('2d');
+  copri(g, t, rett, centro);
+  const m = document.createElement('canvas'); m.width = c.width; m.height = c.height;
+  const gm = m.getContext('2d');
+  gm.filter = `blur(${sfuma}px)`; gm.fillStyle = '#000';
+  gm.fillRect(x + sfuma * 1.6, y + sfuma * 1.6, w - sfuma * 3.2, h - sfuma * 3.2);
+  if (protetto) { gm.filter = `blur(${sfuma / 3}px)`; gm.fillRect(...protetto); }
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0);
+  return c;
+}
+
+const diario = [...document.querySelectorAll('#diario li')];
+function fase(n) { diario.forEach((li, i) => { li.className = i < n ? 'fatto' : i === n ? 'ora' : ''; }); }
+
+async function componi() {
+  const mio = ++lavoro;
+  const vivo = () => mio === lavoro;
+  document.querySelectorAll('.volo, .interesse').forEach((e) => e.remove());
+  tela.classList.remove('visto');
+  document.querySelectorAll('.telaietto').forEach((b) => { b.classList.remove('tenuta'); b.classList.toggle('fuori', fuori.has(+b.dataset.i)); });
+  adattaFoglio();
+  const scelte = scegli();
+  document.getElementById('quante').textContent = scelte.length;
+  document.getElementById('nota').textContent = `Menabò ne ha scelte ${scelte.length} su ${14 - fuori.size}. Un clic su una diapositiva la tiene fuori, o la rimette.`;
+  document.getElementById('meno').disabled = quante <= 2;
+  document.getElementById('piu').disabled = quante >= Math.min(12, 14 - fuori.size);
+
+  // 1. Le foto migliori: una spunta rossa alla volta
+  fase(0);
+  for (const i of scelte) { await attendi(140); if (!vivo()) return; telaietto(i).classList.add('tenuta'); }
+  await attendi(300); if (!vivo()) return;
+
+  // 2. Le parti importanti, cerchiate sulla diapositiva
+  fase(1);
+  const fr = foglio.getBoundingClientRect();
+  const W = fr.width, H = fr.height;
+  const celle = disponi(scelte.length, W, H, 7 + giro * 13);
+  // Le foto con un volto prendono le celle meno allungate, così il volto ci sta intero
+  const allungata = (r) => Math.abs(Math.log((r[2] / r[3]) / (4 / 3)));
+  const libere = celle.slice().sort((a, b) => allungata(a) - allungata(b));
+  const posti = [];
+  scelte.filter((i) => interesse[i].volto).forEach((i) => { posti[scelte.indexOf(i)] = libere.shift(); });
+  scelte.forEach((i, n) => { if (!posti[n]) posti[n] = libere.shift(); });
+  const voli = scelte.map((i, k) => {
+    const tb = telaietto(i).getBoundingClientRect();
+    const im = new Image(); im.src = telaietto(i).querySelector('img').src; im.className = 'volo';
+    const [x, y, w, h] = posti[k];
+    im.style.width = w + 'px'; im.style.height = h + 'px'; im.style.objectFit = 'cover';
+    const c = interesse[i].r;
+    const sc = Math.max(w / 640, h / 480);
+    const sx = Math.min(Math.max(0, c[0] + c[2] / 2 - w / sc / 2), 640 - w / sc), sy = Math.min(Math.max(0, c[1] + c[3] / 2 - h / sc / 2), 480 - h / sc);
+    im.style.objectPosition = `${-sx * sc}px ${-sy * sc}px`;
+    im.style.transform = `translate(${tb.left - fr.left}px, ${tb.top - fr.top}px) scale(${tb.width / w}, ${tb.height / h})`;
+    foglio.append(im);
+    return { im, x, y, w, h, i };
+  });
+  await attendi(400); if (!vivo()) return;
+
+  // 3. Le foto volano al loro posto
+  fase(2);
+  for (const v of voli) {
+    v.im.style.transform = `translate(${v.x}px, ${v.y}px)`;
+    await attendi(260); if (!vivo()) return;
+    v.im.classList.add('posata');
+    const c = interesse[v.i].r;
+    const s = Math.max(v.w / 640, v.h / 480);
+    const sx = Math.min(Math.max(0, c[0] + c[2] / 2 - v.w / s / 2), 640 - v.w / s);
+    const sy = Math.min(Math.max(0, c[1] + c[3] / 2 - v.h / s / 2), 480 - v.h / s);
+    const ox = v.x - sx * s, oy = v.y - sy * s;
+    const cerchio = document.createElement('span');
+    cerchio.className = 'interesse' + (interesse[v.i].volto ? ' volto' : '');
+    Object.assign(cerchio.style, { left: ox + c[0] * s + 'px', top: oy + c[1] * s + 'px', width: c[2] * s + 'px', height: c[3] * s + 'px' });
+    foglio.append(cerchio);
+    requestAnimationFrame(() => cerchio.classList.add('visto'));
+  }
+  await attendi(900); if (!vivo()) return;
+
+  // 4 e 5. Le cuciture e la sfumatura: il collage vero compare sopra le foto posate
+  fase(3);
+  const g = tela.getContext('2d');
+  const k = tela.width / W;
+  g.clearRect(0, 0, tela.width, tela.height);
+  // Prima le foto più grandi, ultime quelle con un volto: i volti restano interi
+  const ordine = voli.slice().sort((a, b) => (interesse[a.i].volto - interesse[b.i].volto) || (b.w * b.h - a.w * a.h));
+  for (const v of ordine) {
+    const c = interesse[v.i].r;
+    // Il volto non si sfuma mai: nella maschera resta pieno
+    const s2 = Math.max(v.w / 640, v.h / 480);
+    const sx = Math.min(Math.max(0, c[0] + c[2] / 2 - v.w / s2 / 2), 640 - v.w / s2);
+    const sy = Math.min(Math.max(0, c[1] + c[3] / 2 - v.h / s2 / 2), 480 - v.h / s2);
+    const protetto = interesse[v.i].volto ? [(v.x + (c[0] - sx) * s2) * k, (v.y + (c[1] - sy) * s2) * k, c[2] * s2 * k, c[3] * s2 * k] : null;
+    g.drawImage(sfumata(foto[v.i], [v.x * k, v.y * k, v.w * k, v.h * k], [c[0] + c[2] / 2, c[1] + c[3] / 2], 14 * k, protetto), 0, 0);
+  }
+  await attendi(500); if (!vivo()) return;
+  fase(4);
+  tela.classList.add('visto');
+  voli.forEach((v) => v.im.classList.add('svanisce'));
+  document.querySelectorAll('.interesse').forEach((e) => e.classList.remove('visto'));
+  await attendi(1500); if (!vivo()) return;
+  fase(5);
+  voli.forEach((v) => v.im.remove());
+}
+
+document.getElementById('meno').addEventListener('click', () => { quante = Math.max(2, quante - 1); componi(); });
+document.getElementById('piu').addEventListener('click', () => { quante = Math.min(12, quante + 1); componi(); });
+document.getElementById('altra').addEventListener('click', () => { giro++; componi(); });
+document.getElementById('misura').addEventListener('change', (e) => {
+  if (e.target.value === 'libera') return;
+  misura = e.target.value.split('x').map(Number);
+  componi();
+});
+document.getElementById('salva').addEventListener('click', () => {
+  document.getElementById('nota').textContent = 'Nel prototipo non si salva. Nell\'app il collage diventerà una copia nuova, accanto alle foto.';
+});
+addEventListener('resize', () => componi());
+vetro.classList.add('acceso');
+setTimeout(componi, calmo ? 0 : 700);
+</script>
+</body>
+</html>
