@@ -1,28 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- L'icona di Menabò: il provino nel buio della camera oscura, con il fotogramma scelto cerchiato a matita rossa -->
   <defs>
-    <radialGradient id="luce" cx="78%" cy="12%" r="75%">
-      <stop offset="0" stop-color="#d23a2c" stop-opacity=".75"/>
-      <stop offset=".55" stop-color="#7a1d15" stop-opacity=".25"/>
+    <radialGradient id="luce" cx="80%" cy="8%" r="70%">
+      <stop offset="0" stop-color="#d23a2c" stop-opacity=".55"/>
       <stop offset="1" stop-color="#141111" stop-opacity="0"/>
     </radialGradient>
-    <pattern id="retino" width="16" height="16" patternUnits="userSpaceOnUse">
-      <circle cx="8" cy="8" r="2.4" fill="#efe6d2" opacity=".10"/>
-    </pattern>
   </defs>
   <rect width="512" height="512" rx="96" fill="#141111"/>
   <rect width="512" height="512" rx="96" fill="url(#luce)"/>
-  <rect width="512" height="512" rx="96" fill="url(#retino)"/>
-  <!-- il filo e una stampa appesa -->
-  <path d="M40 120 Q256 170 472 120" fill="none" stroke="#8a6a4a" stroke-width="8"/>
-  <g transform="rotate(-4 256 150)">
-    <rect x="128" y="140" width="256" height="300" fill="#efe6d2"/>
-    <rect x="148" y="160" width="216" height="216" fill="none" stroke="#3a2f26" stroke-opacity=".25" stroke-width="3"/>
-    <!-- una M fatta di linee, come un monogramma tipografico -->
-    <path d="M178 352 V184 L256 300 L334 184 V352" fill="none" stroke="#141111" stroke-width="26" stroke-linejoin="miter"/>
-    <path d="M160 352 H200 M312 352 H352" stroke="#141111" stroke-width="10"/>
-    <rect x="236" y="116" width="16" height="64" rx="5" fill="#a98458" stroke="#5d4630" stroke-width="3"/>
-    <rect x="256" y="116" width="16" height="64" rx="5" fill="#a98458" stroke="#5d4630" stroke-width="3"/>
-    <rect x="232" y="144" width="44" height="8" fill="#6f6a66"/>
+  <!-- una striscia di pellicola, un po' storta, con tre fotogrammi -->
+  <g transform="rotate(-8 256 270)">
+    <rect x="-20" y="170" width="552" height="200" fill="#0b0a0a"/>
+    <g fill="#efe6d2" opacity=".85">
+      <rect x="0" y="182" width="22" height="16" rx="3"/><rect x="48" y="182" width="22" height="16" rx="3"/><rect x="96" y="182" width="22" height="16" rx="3"/><rect x="144" y="182" width="22" height="16" rx="3"/><rect x="192" y="182" width="22" height="16" rx="3"/><rect x="240" y="182" width="22" height="16" rx="3"/><rect x="288" y="182" width="22" height="16" rx="3"/><rect x="336" y="182" width="22" height="16" rx="3"/><rect x="384" y="182" width="22" height="16" rx="3"/><rect x="432" y="182" width="22" height="16" rx="3"/><rect x="480" y="182" width="22" height="16" rx="3"/>
+      <rect x="0" y="342" width="22" height="16" rx="3"/><rect x="48" y="342" width="22" height="16" rx="3"/><rect x="96" y="342" width="22" height="16" rx="3"/><rect x="144" y="342" width="22" height="16" rx="3"/><rect x="192" y="342" width="22" height="16" rx="3"/><rect x="240" y="342" width="22" height="16" rx="3"/><rect x="288" y="342" width="22" height="16" rx="3"/><rect x="336" y="342" width="22" height="16" rx="3"/><rect x="384" y="342" width="22" height="16" rx="3"/><rect x="432" y="342" width="22" height="16" rx="3"/><rect x="480" y="342" width="22" height="16" rx="3"/>
+    </g>
+    <rect x="20" y="212" width="130" height="116" fill="#5d6b74"/>
+    <rect x="191" y="212" width="130" height="116" fill="#efe6d2"/>
+    <rect x="362" y="212" width="130" height="116" fill="#8a6a4a"/>
+    <!-- la M nel fotogramma scelto -->
+    <path d="M222 306 V234 L256 282 L290 234 V306" fill="none" stroke="#141111" stroke-width="13"/>
   </g>
-  <circle cx="420" cy="420" r="14" fill="#d23a2c"/>
+  <!-- il cerchio a matita rossa, fatto a mano -->
+  <path d="M180 206 C200 160 330 150 352 200 C372 250 350 340 268 352 C190 362 150 300 166 238 C172 214 196 190 232 184" fill="none" stroke="#d23a2c" stroke-width="14" stroke-linecap="round"/>
 </svg>

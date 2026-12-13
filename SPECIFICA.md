@@ -34,6 +34,7 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **Sottocartelle** (decisione D13, presa il 13 dicembre 2026): aprendo una cartella si vedono solo le immagini che stanno lì, non quelle delle cartelle interne.
 - **Immagini piccole** (decisione D14, presa il 13 dicembre 2026): si ingrandiscono fino a riempire la finestra. Quelle molto piccole, fino a 256 pixel di lato, si ingrandiscono a scatti interi (2, 3, 4 volte…) e restano nitide.
 - **Arrivati in fondo** (decisione D15, presa il 13 dicembre 2026): all'ultima foto la freccia destra non fa nulla e la manina destra si ritira. Non si ricomincia dalla prima.
+- **Icona dell'app** (scelta il 13 dicembre 2026, tra tre proposte): una striscia di pellicola nel buio, con il fotogramma della M cerchiato a matita rossa, come nel provino. Il file è `icone/icona.svg`; è il logo riservato dalla licenza.
 - **Caratteri** (decisione D8, presa l'11 dicembre 2026): Bodoni Moda per i titoli, Oswald per i comandi, Libre Franklin per le frasi. Tutti con licenza SIL Open Font License 1.1 e inclusi nell'app.
 
 ## 3. Principi

@@ -12,10 +12,10 @@ const browser = await chromium.launch();
 const pagina = await browser.newPage({ deviceScaleFactor: 1 });
 
 async function disegna(lato, nome, mascherabile = false) {
-  // L'icona mascherabile ha più margine e il fondo pieno fino ai bordi
-  const contenuto = mascherabile
-    ? `<div style="width:${lato}px;height:${lato}px;background:#141111;display:grid;place-items:center"><div style="width:${lato * 0.8}px;height:${lato * 0.8}px">${svg}</div></div>`
-    : `<div style="width:${lato}px;height:${lato}px">${svg}</div>`;
+  // L'icona mascherabile ha il fondo pieno fino ai bordi, senza angoli arrotondati:
+  // il sistema la ritaglia a modo suo. Il disegno importante sta già nel cerchio centrale.
+  const disegno = mascherabile ? svg.replaceAll('rx="96"', 'rx="0"') : svg;
+  const contenuto = `<div style="width:${lato}px;height:${lato}px">${disegno}</div>`;
   await pagina.setViewportSize({ width: lato, height: lato });
   await pagina.setContent(`<style>html,body{margin:0;background:transparent}svg{width:100%;height:100%;display:block}</style>${contenuto}`);
   await pagina.screenshot({ path: join(radice, 'icone', nome), omitBackground: !mascherabile });
