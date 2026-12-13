@@ -270,6 +270,7 @@ body.guardando .tavolo, body.sistemando .tavolo { visibility: hidden; }
   user-select: none; -webkit-user-drag: none;
 }
 .foto[hidden] { display: none; }
+.foto.nitida { image-rendering: pixelated; }
 .foto.ingrandita { cursor: grab; }
 .foto.ingrandita.trascino { cursor: grabbing; }
 /* La scheda al posto di un'immagine che non si apre */

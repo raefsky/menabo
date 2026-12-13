@@ -29,6 +29,11 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **Conferme** (decisione D11, presa l'11 dicembre 2026): solo dove si può perdere qualcosa. Prima di lasciare una foto con modifiche non salvate, prima di ricaricare o chiudere la pagina con modifiche non salvate, prima di togliere una copia appena salvata. Salvare non chiede conferma, ma alla fine c'è sempre un messaggio con nome e cartella.
 - **Aspetto: due stanze** (decisione D19, presa l'11 dicembre 2026, guardando il prototipo `prototipi/aspetto.html`): il tavolo, di carta chiara, con il muro dei progetti, il provino segnato a matita rossa e i timbri; la camera oscura, buia con la luce rossa, con le squadrette, «Al suo posto» e gli attrezzi come oggetti sul bancone.
 - **Aprire una cartella** (decisione D20, presa l'11 dicembre 2026): si vede il provino sul tavolo, con tutte le foto piccole. Un doppio clic porta una foto grande in camera oscura, dove si scorre con le frecce. Prima si sceglie, poi si sistema.
+- **Licenza** (decisione D1, presa il 13 dicembre 2026): PolyForm Noncommercial 1.0.0, nel file `LICENSE.md`. Il nome «Menabò» e il logo restano dell'autore: chi modifica l'app e la ridistribuisce usa un altro nome e un altro logo. Lo dicono il README e la scheda «Informazioni».
+- **Ordine delle foto** (decisione D12, presa il 13 dicembre 2026): per nome, con i numeri in ordine naturale. Nessun ordine per data, per ora.
+- **Sottocartelle** (decisione D13, presa il 13 dicembre 2026): aprendo una cartella si vedono solo le immagini che stanno lì, non quelle delle cartelle interne.
+- **Immagini piccole** (decisione D14, presa il 13 dicembre 2026): si ingrandiscono fino a riempire la finestra. Quelle molto piccole, fino a 256 pixel di lato, si ingrandiscono a scatti interi (2, 3, 4 volte…) e restano nitide.
+- **Arrivati in fondo** (decisione D15, presa il 13 dicembre 2026): all'ultima foto la freccia destra non fa nulla e la manina destra si ritira. Non si ricomincia dalla prima.
 - **Caratteri** (decisione D8, presa l'11 dicembre 2026): Bodoni Moda per i titoli, Oswald per i comandi, Libre Franklin per le frasi. Tutti con licenza SIL Open Font License 1.1 e inclusi nell'app.
 
 ## 3. Principi
@@ -55,7 +60,7 @@ L'app ha quattro parti, costruite in quest'ordine: Guardare, Sistemare, Ritrovar
 
 - **Aprire.** Un solo comando apre una cartella. Le immagini compaiono sul tavolo, nel provino, in ordine di nome, con i numeri in ordine naturale (foto 2 prima di foto 10). I file che non sono immagini vengono ignorati senza avvisi.
 - **Il provino.** Sul tavolo, le foto della cartella stanno su un foglio di pellicola nera, piccole e numerate, come un provino a contatto. Le frecce spostano la scelta; un doppio clic o Invio porta la foto in camera oscura (D20).
-- **La foto grande.** In camera oscura occupa tutto lo spazio, adattata alla finestra. Si può ingrandire e spostare; un comando la riporta adattata.
+- **La foto grande.** In camera oscura occupa tutto lo spazio, adattata alla finestra. Le immagini molto piccole si ingrandiscono a scatti interi e restano nitide (D14). Si può ingrandire e spostare; un comando la riporta adattata.
 - **Le frecce.** Destra e sinistra passano da una foto all'altra. Inizio e Fine portano alla prima e all'ultima. Esc riporta al tavolo, o esce dallo schermo intero.
 - **Il cartellino.** Al passaggio del mouse sulla foto compare un cartellino con nome, formato, misure in pixel, peso del file e data. Niente di più, salvo richiesta.
 - **Schermo intero.** Un comando mostra solo la foto, su fondo scuro neutro.
@@ -190,7 +195,7 @@ Questa sezione è per chi sviluppa.
 
 Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché non arriva il via libera. Le decisioni prese restano qui con la data, e compaiono anche tra le scelte fatte.
 
-**D1. Licenza.** Proposta: PolyForm Noncommercial 1.0.0, con il nome "Menabò" e il logo riservati all'autore: chi modifica l'app e la ridistribuisce deve usare un altro nome e un altro logo. *Raccomando* questa scelta, con una nota chiara nel README e nella finestra delle informazioni. Da verificare: che le librerie incluse (per esempio il decodificatore HEIC) abbiano licenze compatibili, e che il loro testo sia nell'app.
+**D1. Licenza.** Decisa il 13 dicembre 2026: PolyForm Noncommercial 1.0.0, con il nome "Menabò" e il logo riservati all'autore. Le uniche cose incluse da altri sono i tre caratteri, con licenza SIL Open Font License 1.1: è compatibile, e i loro testi sono nell'app. Ora è tra le scelte fatte.
 
 **D2. HEIC su Chrome ed Edge.** Decisa l'11 dicembre 2026: nessun lettore aggiunto. HEIC lo usa soprattutto l'iPhone, e per fumetti, disegni, grafica, blog e copertine conta poco. Le foto HEIC si aprono dove il browser sa farlo da solo, cioè su Safari; altrove compare una scheda che lo dice. La tappa 4 è tolta dal piano. Ora è tra le scelte fatte.
 
@@ -212,13 +217,13 @@ Ogni decisione ha una proposta e una raccomandazione. Nessuna è presa finché n
 
 **D11. Conferme.** Decisa l'11 dicembre 2026: si chiede conferma prima di lasciare una foto con modifiche non salvate, prima di ricaricare o chiudere la pagina con modifiche non salvate, e prima di togliere una copia appena salvata (D5). Salvare una copia non chiede conferma, perché non distrugge nulla, ma mostra sempre il messaggio finale con nome e cartella. Le conferme per i timbri si decideranno con la loro tappa.
 
-**D12. Ordine delle immagini.** Proposta: per nome, con i numeri in ordine naturale. Un comando sul filo permette di ordinarle per data. *Raccomando* di aggiungere l'ordine per data solo se serve.
+**D12. Ordine delle immagini.** Decisa il 13 dicembre 2026: per nome, con i numeri in ordine naturale. L'ordine per data si aggiungerà solo se serve. Ora è tra le scelte fatte.
 
-**D13. Sottocartelle.** Quando apri una cartella, Menabò mostra solo le immagini che stanno direttamente lì, non quelle nelle cartelle interne. Opzione A: restare così. Opzione B: includere anche le sottocartelle, una dopo l'altra. *Raccomando A* per ora: è prevedibile, ed è veloce anche con cartelle grandi. Le sottocartelle si potranno raggiungere dal filo, in una tappa successiva. Nella tappa 2 l'app fa così in via provvisoria.
+**D13. Sottocartelle.** Decisa il 13 dicembre 2026: opzione A. Si vedono solo le immagini che stanno direttamente nella cartella aperta. Ora è tra le scelte fatte.
 
-**D14. Immagini più piccole della finestra.** Opzione A: si ingrandiscono fino a occupare la finestra, come dice la sezione 4.1. Opzione B: si mostrano alla loro misura vera, al centro. Per disegni piccoli e icone l'ingrandimento può sfocarle. *Raccomando A*, con un'eccezione da provare nella tappa 3: le immagini molto piccole si ingrandiscono a scatti interi e restano nitide. Nella tappa 2 l'app ingrandisce sempre.
+**D14. Immagini più piccole della finestra.** Decisa il 13 dicembre 2026: opzione A, con l'eccezione. Le immagini si ingrandiscono fino a riempire la finestra; quelle fino a 256 pixel di lato si ingrandiscono a scatti interi e restano nitide. Ora è tra le scelte fatte.
 
-**D15. Arrivati in fondo.** Opzione A: all'ultima foto la freccia destra non fa nulla, e la manina destra si ritira. Opzione B: si ricomincia dalla prima. *Raccomando A*: si capisce sempre dove si è. Nella tappa 2 l'app fa così in via provvisoria.
+**D15. Arrivati in fondo.** Decisa il 13 dicembre 2026: opzione A. All'ultima foto la freccia destra non fa nulla. Ora è tra le scelte fatte.
 
 **D16. Capovolgere.** Decisa l'11 dicembre 2026: un solo attrezzo, "Specchia", che scambia destra e sinistra. Il capovolgimento dall'alto in basso si ottiene specchiando e ruotando due volte. Ora è tra le scelte fatte.
 

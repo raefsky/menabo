@@ -4,8 +4,14 @@ const cmdLente = document.getElementById('cmd-lente');
 const MARGINE = 16;
 const vista = { w: 0, h: 0, scala: 1, x: 0, y: 0, adattata: true };
 
+// Le immagini molto piccole, come icone e disegni a quadretti, si ingrandiscono
+// a scatti interi (2, 3, 4 volte…) e senza sfumare i bordi: così restano nitide.
+const LATO_PICCOLO = 256;
+const ePiccola = () => Math.max(vista.w, vista.h) <= LATO_PICCOLO;
+
 function scalaAdatta() {
-  return Math.min((window.innerWidth - 2 * MARGINE) / vista.w, (window.innerHeight - 2 * MARGINE) / vista.h);
+  const s = Math.min((window.innerWidth - 2 * MARGINE) / vista.w, (window.innerHeight - 2 * MARGINE) / vista.h);
+  return ePiccola() && s >= 1 ? Math.floor(s) : s;
 }
 const scalaMinima = () => Math.min(scalaAdatta(), 1);
 const scalaMassima = () => Math.max(scalaAdatta(), 8);
@@ -18,6 +24,7 @@ function applica() {
   foto.style.transform = `translate(${vista.x}px, ${vista.y}px)`;
   const piuGrandeDellaFinestra = vista.w * vista.scala > window.innerWidth || vista.h * vista.scala > window.innerHeight;
   foto.classList.toggle('ingrandita', piuGrandeDellaFinestra);
+  foto.classList.toggle('nitida', ePiccola() && vista.scala >= 2);
   const adattata = eAdattata();
   vista.adattata = adattata;
   const nome = adattata ? 'Misura vera' : 'Adatta alla finestra';
