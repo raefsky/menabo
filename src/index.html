@@ -238,6 +238,15 @@
     <span class="titolo-forme" id="titolo-forme">Forma</span>
     <div class="elenco-forme" id="elenco-forme" role="radiogroup" aria-labelledby="titolo-forme"></div>
     <output class="misura-taglio" id="misura-taglio"></output>
+    <span class="altri-attrezzi-forme">
+      <button type="button" class="nastro-forme" id="cmd-proposte" aria-pressed="false" aria-controls="proposte">Proposte</button>
+      <button type="button" class="nastro-forme" id="cmd-al-suo-posto" aria-haspopup="dialog">Al suo posto</button>
+    </span>
+  </div>
+  <div class="proposte" id="proposte" hidden>
+    <p class="titolo-proposte" id="titolo-proposte">Tagli proposti</p>
+    <div class="elenco-proposte" id="elenco-proposte" role="group" aria-labelledby="titolo-proposte"></div>
+    <p class="nessuna-proposta">Non trovo tagli da proporre per questa foto.</p>
   </div>
   <div class="attrezzi" role="toolbar" aria-label="Attrezzi">
     <button type="button" class="comando attrezzo" id="cmd-ruota-sinistra" aria-label="Ruota a sinistra" data-nome="Ruota a sinistra">
@@ -461,6 +470,19 @@
   <form method="dialog" class="scelte">
     <button class="chiudi principale" value="tieni" autofocus>Tieni il progetto</button>
     <button class="chiudi" value="togli">Togli il progetto</button>
+  </form>
+</dialog>
+
+<dialog class="scheda al-suo-posto" id="scheda-al-suo-posto" aria-labelledby="titolo-al-suo-posto">
+  <h2 id="titolo-al-suo-posto">Al suo posto</h2>
+  <p class="nota">Così la vedrà chi la guarda.</p>
+  <div class="tre-misure">
+    <figure id="al-posto-vera"><canvas role="img" aria-label="La foto alla sua misura"></canvas><figcaption></figcaption></figure>
+    <figure id="al-posto-pagina"><canvas role="img" aria-label="La foto in una pagina web"></canvas><figcaption></figcaption></figure>
+    <figure id="al-posto-telefono" class="sul-telefono"><span class="riga-telefono"><canvas role="img" aria-label="La foto nell'elenco di un telefono"></canvas><span class="righe-finte" aria-hidden="true"><span></span><span></span></span></span><figcaption></figcaption></figure>
+  </div>
+  <form method="dialog" class="scelte">
+    <button class="chiudi principale" id="cmd-chiudi-al-suo-posto" value="chiudi">Chiudi</button>
   </form>
 </dialog>
 

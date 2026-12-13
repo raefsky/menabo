@@ -149,6 +149,14 @@ node strumenti/prova-copie.mjs
 
 Salva copie con un timbro e senza, e ne toglie una con «Annulla il salvataggio». Controlla il segno «fatta», le linguette «Da sistemare» e «Copie fatte», e «Copie» sul portatimbri, anche dopo aver ricaricato la pagina. Prova una copia cancellata fuori da Menabò e il permesso dimenticato. Le foto originali non devono cambiare, byte per byte.
 
+Tappa 16, le proposte:
+
+```
+node strumenti/prova-proposte.mjs
+```
+
+Una foto con un fondo uniforme e un soggetto pieno di dettagli in un angolo. Ogni proposta deve contenere il soggetto, con «Libera» e con una forma, anche girando la foto. Controlla che una proposta scelta sia un passo che si annulla, e le tre misure di «Al suo posto». La foto originale non deve cambiare, byte per byte.
+
 L'aggiornamento:
 
 ```

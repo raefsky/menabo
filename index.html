@@ -901,7 +901,8 @@ body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }
 .squadra-l.alto { left: 0; top: 0; cursor: nwse-resize; }
 .squadra-l.basso { right: 0; bottom: 0; cursor: nwse-resize; rotate: 180deg; }
 .forme {
-  position: absolute; left: 50%; bottom: 7.2rem; translate: -50% 0;
+  /* Centrata con i margini, non con "left: 50%": così può usare tutta la larghezza e non va a capo */
+  position: absolute; left: 0; right: 0; margin-inline: auto; width: max-content; bottom: 7.2rem;
   display: flex; align-items: center; gap: .8rem; max-width: calc(100% - 3rem);
   padding: .45rem 1.1rem .4rem;
   background: #d9cdb0; color: #3b3328;
@@ -913,12 +914,48 @@ body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }
 .titolo-forme { font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: #9e2f24; }
 .elenco-forme { display: flex; flex-wrap: wrap; gap: .3rem; }
 .forma {
+  white-space: nowrap;
   padding: .2rem .65rem; border: 1px solid rgba(59, 51, 40, .45); border-radius: 0; cursor: pointer;
   background: transparent; color: #3b3328; font-family: var(--comandi); font-size: .85rem; letter-spacing: .04em;
 }
 .forma[aria-checked="true"] { background: #3b3328; color: #efe6d2; border-color: #3b3328; }
 .forma:focus-visible { outline: 2px dashed #3b3328; outline-offset: 2px; }
 .misura-taglio { min-width: 8rem; font-family: var(--titoli); font-style: italic; font-size: 1rem; }
+/* Proposte e «Al suo posto» (D35): due nastri in fondo alla fila delle forme */
+.altri-attrezzi-forme { display: flex; gap: .3rem; padding-left: .8rem; border-left: 1px solid rgba(59, 51, 40, .3); }
+.nastro-forme {
+  white-space: nowrap;
+  padding: .2rem .65rem; border: 1px dashed rgba(59, 51, 40, .55); border-radius: 0; cursor: pointer;
+  background: transparent; color: #3b3328; font-family: var(--comandi); font-size: .85rem; letter-spacing: .04em;
+}
+.nastro-forme[aria-pressed="true"] { background: #9e2f24; border-style: solid; border-color: #9e2f24; color: #efe6d2; }
+.nastro-forme:focus-visible { outline: 2px dashed #3b3328; outline-offset: 2px; }
+.proposte {
+  position: absolute; left: 0; right: 0; margin-inline: auto; width: max-content; bottom: 10.8rem;
+  display: flex; align-items: center; gap: .8rem; max-width: calc(100% - 3rem);
+  padding: .5rem .9rem; background: rgba(20, 16, 14, .9); border: 1px solid rgba(239, 230, 210, .18);
+}
+.proposte[hidden] { display: none; }
+.banco-lavoro:has(.proposte:not([hidden])) { padding-bottom: 19rem; }
+body:has(#proposte:not([hidden])) .biglietto { bottom: 19.2rem; }
+.titolo-proposte { margin: 0; writing-mode: vertical-rl; rotate: 180deg; font-family: var(--comandi); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--avorio-spento); }
+.elenco-proposte { display: flex; gap: .6rem; overflow-x: auto; }
+.proposta { padding: 0; border: 2px solid transparent; background: none; cursor: pointer; line-height: 0; }
+.proposta canvas { height: 5rem; width: auto; box-shadow: 0 .15rem .4rem rgba(0, 0, 0, .6); }
+.proposta:hover, .proposta:focus-visible { border-color: rgba(239, 230, 210, .6); outline: none; }
+.proposta[aria-pressed="true"] { border-color: var(--rosso); }
+.nessuna-proposta { display: none; margin: 0; font-family: var(--titoli); font-style: italic; color: var(--avorio-spento); }
+.proposte.vuoto .nessuna-proposta { display: block; }
+.al-suo-posto { width: auto; max-width: 92vw; }
+.tre-misure { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.6rem; margin-top: 1rem; }
+.tre-misure figure { margin: 0; display: flex; flex-direction: column; gap: .4rem; }
+.tre-misure canvas { display: block; box-shadow: 0 .1rem .35rem rgba(0, 0, 0, .3); }
+.tre-misure figcaption { font-family: var(--titoli); font-style: italic; font-size: .95rem; color: var(--grafite-chiara); }
+.riga-telefono { display: flex; align-items: center; gap: .6rem; width: 15rem; padding: .5rem; background: #fff; border: 1px solid rgba(59, 56, 51, .2); border-radius: .6rem; }
+.riga-telefono canvas { border-radius: .3rem; }
+.righe-finte { flex: 1; display: flex; flex-direction: column; gap: .35rem; }
+.righe-finte span { height: .45rem; border-radius: .2rem; background: rgba(59, 56, 51, .25); }
+.righe-finte span + span { width: 60%; background: rgba(59, 56, 51, .14); }
 .forme-timbro { margin: 1.2rem 0 0; padding: 0; border: 0; }
 .elenco-forme-timbro { list-style: none; margin: 0 0 .5rem; padding: 0; display: flex; flex-direction: column; gap: .2rem; }
 .elenco-forme-timbro[hidden] { display: none; }
@@ -1157,6 +1194,15 @@ body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }
     <span class="titolo-forme" id="titolo-forme">Forma</span>
     <div class="elenco-forme" id="elenco-forme" role="radiogroup" aria-labelledby="titolo-forme"></div>
     <output class="misura-taglio" id="misura-taglio"></output>
+    <span class="altri-attrezzi-forme">
+      <button type="button" class="nastro-forme" id="cmd-proposte" aria-pressed="false" aria-controls="proposte">Proposte</button>
+      <button type="button" class="nastro-forme" id="cmd-al-suo-posto" aria-haspopup="dialog">Al suo posto</button>
+    </span>
+  </div>
+  <div class="proposte" id="proposte" hidden>
+    <p class="titolo-proposte" id="titolo-proposte">Tagli proposti</p>
+    <div class="elenco-proposte" id="elenco-proposte" role="group" aria-labelledby="titolo-proposte"></div>
+    <p class="nessuna-proposta">Non trovo tagli da proporre per questa foto.</p>
   </div>
   <div class="attrezzi" role="toolbar" aria-label="Attrezzi">
     <button type="button" class="comando attrezzo" id="cmd-ruota-sinistra" aria-label="Ruota a sinistra" data-nome="Ruota a sinistra">
@@ -1383,6 +1429,19 @@ body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }
   </form>
 </dialog>
 
+<dialog class="scheda al-suo-posto" id="scheda-al-suo-posto" aria-labelledby="titolo-al-suo-posto">
+  <h2 id="titolo-al-suo-posto">Al suo posto</h2>
+  <p class="nota">Così la vedrà chi la guarda.</p>
+  <div class="tre-misure">
+    <figure id="al-posto-vera"><canvas role="img" aria-label="La foto alla sua misura"></canvas><figcaption></figcaption></figure>
+    <figure id="al-posto-pagina"><canvas role="img" aria-label="La foto in una pagina web"></canvas><figcaption></figcaption></figure>
+    <figure id="al-posto-telefono" class="sul-telefono"><span class="riga-telefono"><canvas role="img" aria-label="La foto nell'elenco di un telefono"></canvas><span class="righe-finte" aria-hidden="true"><span></span><span></span></span></span><figcaption></figcaption></figure>
+  </div>
+  <form method="dialog" class="scelte">
+    <button class="chiudi principale" id="cmd-chiudi-al-suo-posto" value="chiudi">Chiudi</button>
+  </form>
+</dialog>
+
 <dialog class="scheda conferma" id="conferma-togli" aria-labelledby="togli-titolo">
   <h2 id="togli-titolo">Togli la copia?</h2>
   <p id="togli-testo"></p>
@@ -1414,7 +1473,7 @@ body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }
 
 <dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
   <h2 id="scheda-titolo">Menabò</h2>
-  <p class="versione">Versione 0.14.0</p>
+  <p class="versione">Versione 0.15.0</p>
   <p>Le tue immagini restano sul tuo computer. Menabò non invia nulla a nessuno, e dopo la prima apertura funziona anche senza internet.</p>
   <h3>Caratteri</h3>
   <ul class="crediti">
@@ -2510,7 +2569,7 @@ function disegnaDopo() {
   dopo.dataset.gradi = o.gradi;
   dopo.dataset.larghezzaFinale = finali.w;
   dopo.dataset.altezzaFinale = finali.h;
-  if (squadrando) posizionaSquadre(o);
+  if (squadrando) { posizionaSquadre(o); aggiornaProposte(); }
   // Il righello segue la storia, anche quando si annulla
   if (!anteprima) gradi.value = o.gradi;
   gradiDetti.textContent = gradiInParole(o.gradi);
@@ -2669,6 +2728,7 @@ const LIBERA = Object.freeze({ nome: 'Libera' });
 
 function apriSquadrette(aperto) {
   if (aperto && !righello.hidden) apriRighello(false);
+  if (!aperto && proposteAperte) { proposteAperte = false; cmdProposte.setAttribute('aria-pressed', 'false'); fogliettoProposte.hidden = true; }
   squadrando = aperto;
   squadre.hidden = !aperto;
   formeEl.hidden = !aperto;
@@ -3333,6 +3393,251 @@ document.addEventListener('keydown', (e) => {
 window.addEventListener('beforeunload', (e) => {
   if (!bancoLavoro.hidden && daSalvare()) { e.preventDefault(); e.returnValue = ''; }
 });
+
+// ---- 73-proposte.js
+// Le proposte di taglio e «Al suo posto» (decisioni D18, D35).
+// Menabò guarda la foto girata, piccola, e misura dove ci sono dettagli e colori diversi dal resto.
+// Poi cerca tre o quattro tagli con le proporzioni della forma che tengono dentro il più possibile
+// di quell'interesse, senza tagliare a metà quello che c'è sui bordi. Tutto qui, nel browser.
+// «Al suo posto» mostra la foto tagliata in tre grandezze: vera, in una pagina, su un telefono.
+const cmdProposte = document.getElementById('cmd-proposte');
+const fogliettoProposte = document.getElementById('proposte');
+const elencoProposte = document.getElementById('elenco-proposte');
+const cmdAlSuoPosto = document.getElementById('cmd-al-suo-posto');
+const schedaAlSuoPosto = document.getElementById('scheda-al-suo-posto');
+
+const LATO_MAPPA = 160;     // il lato lungo della foto piccola su cui si misura l'interesse
+const LATO_PROVINI = 420;   // il lato lungo della foto da cui si ritagliano le miniature
+let proposteAperte = false;
+let proposteDi = null;      // { chiave, tagli: [{ x, y, w, h }] }
+
+// ---------- La mappa dell'interesse ----------
+// Per ogni punto: quanto cambia la luce intorno (i dettagli) e quanto il colore si stacca da quello medio.
+function mappaInteresse(o) {
+  const vista = { ...o, taglio: null, forma: null };
+  const m = misureOrientate(foto.naturalWidth, foto.naturalHeight, vista);
+  const scala = Math.min(1, LATO_MAPPA / Math.max(m.w, m.h));
+  const tela = disegnaGirata(foto, foto.naturalWidth, foto.naturalHeight, vista, scala);
+  const w = tela.width, h = tela.height;
+  const px = tela.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+  const luce = new Float32Array(w * h);
+  let mr = 0, mg = 0, mb = 0;
+  for (let i = 0; i < w * h; i++) {
+    const r = px[i * 4], g = px[i * 4 + 1], b = px[i * 4 + 2];
+    luce[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+    mr += r; mg += g; mb += b;
+  }
+  mr /= w * h; mg /= w * h; mb /= w * h;
+  const interesse = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x;
+      // I dettagli: la differenza di luce con i vicini (Sobel)
+      const l = (dx, dy) => luce[Math.min(h - 1, Math.max(0, y + dy)) * w + Math.min(w - 1, Math.max(0, x + dx))];
+      const gx = l(1, -1) + 2 * l(1, 0) + l(1, 1) - l(-1, -1) - 2 * l(-1, 0) - l(-1, 1);
+      const gy = l(-1, 1) + 2 * l(0, 1) + l(1, 1) - l(-1, -1) - 2 * l(0, -1) - l(1, -1);
+      const dettaglio = Math.hypot(gx, gy) / 1442; // da 0 a 1
+      // Il colore che si stacca dalla media della foto
+      const r = px[i * 4] - mr, g = px[i * 4 + 1] - mg, b = px[i * 4 + 2] - mb;
+      const colore = Math.hypot(r, g, b) / 441;
+      interesse[i] = dettaglio + 0.6 * colore * colore;
+    }
+  }
+  const morbido = sfoca(interesse, w, h, Math.max(1, Math.round(Math.min(w, h) / 40)));
+  // Anche le somme pesate per x e per y: danno il baricentro dell'interesse dentro un taglio
+  const perX = new Float32Array(w * h), perY = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) { perX[i] = morbido[i] * ((i % w) + 0.5); perY[i] = morbido[i] * (Math.floor(i / w) + 0.5); }
+  return { w, h, somme: sommeCumulate(morbido, w, h), sommeX: sommeCumulate(perX, w, h), sommeY: sommeCumulate(perY, w, h) };
+}
+
+// Una sfocatura a scatola, così l'interesse si allarga un poco intorno ai dettagli
+function sfoca(v, w, h, raggio) {
+  const s = sommeCumulate(v, w, h);
+  const out = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.max(0, x - raggio), x1 = Math.min(w, x + raggio + 1);
+      const y0 = Math.max(0, y - raggio), y1 = Math.min(h, y + raggio + 1);
+      out[y * w + x] = sommaIn(s, w, x0, y0, x1, y1) / ((x1 - x0) * (y1 - y0));
+    }
+  }
+  return out;
+}
+// Le somme cumulate: la somma di un rettangolo qualsiasi costa quattro letture
+function sommeCumulate(v, w, h) {
+  const s = new Float64Array((w + 1) * (h + 1));
+  for (let y = 0; y < h; y++) {
+    let riga = 0;
+    for (let x = 0; x < w; x++) {
+      riga += v[y * w + x];
+      s[(y + 1) * (w + 1) + x + 1] = s[y * (w + 1) + x + 1] + riga;
+    }
+  }
+  return s;
+}
+const sommaIn = (s, w, x0, y0, x1, y1) => s[y1 * (w + 1) + x1] - s[y0 * (w + 1) + x1] - s[y1 * (w + 1) + x0] + s[y0 * (w + 1) + x0];
+
+// ---------- I tagli proposti ----------
+// k: il rapporto larghezza su altezza del taglio, in frazioni della foto girata
+function cercaTagli(mappa, k) {
+  const { w, h, somme, sommeX, sommeY } = mappa;
+  const tutto = sommaIn(somme, w, 0, 0, w, h) || 1;
+  let lw = Math.min(1, k), lh = lw / k;
+  if (lh > 1) { lh = 1; lw = k; }
+  const intera = lw > 0.999 && lh > 0.999;
+  const misure = intera ? [0.84, 0.68, 0.54] : [1, 0.8, 0.62];
+  const passo = Math.max(1, Math.round(Math.max(w, h) / 48));
+  const candidati = [];
+  for (const s of misure) {
+    const cw = Math.max(2, Math.round(lw * s * w)), ch = Math.max(2, Math.round(lh * s * h));
+    const bordo = Math.max(1, Math.round(Math.min(cw, ch) * 0.06));
+    const migliori = [];
+    for (let y = 0; y + ch <= h; y += passo) {
+      for (let x = 0; x + cw <= w; x += passo) {
+        const dentro = sommaIn(somme, w, x, y, x + cw, y + ch);
+        const nucleo = sommaIn(somme, w, x + bordo, y + bordo, x + cw - bordo, y + ch - bordo);
+        // Dentro tanto interesse; sul bordo poco, così non si taglia a metà quello che conta
+        const densitaBordo = (dentro - nucleo) / Math.max(1, cw * ch - (cw - 2 * bordo) * (ch - 2 * bordo));
+        const densitaMedia = tutto / (w * h);
+        // Quello che conta sta meglio vicino al centro del taglio che schiacciato in un angolo
+        const cx = dentro > 0 ? sommaIn(sommeX, w, x, y, x + cw, y + ch) / dentro : x + cw / 2;
+        const cy = dentro > 0 ? sommaIn(sommeY, w, x, y, x + cw, y + ch) / dentro : y + ch / 2;
+        const fuoriCentro = Math.hypot((cx - (x + cw / 2)) / cw, (cy - (y + ch / 2)) / ch);
+        const voto = dentro / tutto - 0.12 * s * (densitaBordo / densitaMedia) - 0.25 * fuoriCentro;
+        migliori.push({ x: x / w, y: y / h, w: cw / w, h: ch / h, voto });
+      }
+    }
+    migliori.sort((a, b) => b.voto - a.voto);
+    candidati.push(...migliori.slice(0, 12).map((c) => ({ ...c, s })));
+  }
+  // Tre o quattro tagli diversi tra loro: uno per grandezza, poi il migliore che resta
+  const scelti = [];
+  for (const s of misure) {
+    const c = candidati.find((d) => d.s === s && scelti.every((e) => sovrapposti(d, e) < 0.8));
+    if (c) scelti.push(c);
+  }
+  // Il quarto: della grandezza di mezzo, spostato rispetto agli altri
+  const altro = candidati.filter((d) => d.s === misure[1] && scelti.every((e) => sovrapposti(d, e) < 0.7)).sort((a, b) => b.voto - a.voto)[0];
+  if (altro) scelti.push(altro);
+  // Le frazioni si allineano esattamente alla foto, e alle proporzioni della forma
+  return scelti.slice(0, 4).map((c) => {
+    const cw = Math.min(1, c.w), ch = Math.min(1, cw / k);
+    return { x: stringi(c.x, 0, 1 - cw), y: stringi(c.y, 0, 1 - ch), w: cw, h: ch };
+  });
+}
+// Quanto due tagli si coprono: l'area in comune sull'area che coprono insieme
+function sovrapposti(a, b) {
+  const w = Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x));
+  const h = Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  return (w * h) / (a.w * a.h + b.w * b.h - w * h);
+}
+
+// Le proporzioni da tenere: quelle della forma, o con «Libera» quelle della foto
+function rapportoDelleProposte(o) {
+  return rapportoInFrazioni(o) || 1;
+}
+const chiaveProposte = (o) => [foto.currentSrc || foto.src, o.quarti, o.specchio, o.gradi, rapportoDelleProposte(o).toFixed(5)].join('|');
+
+// ---------- Il foglietto delle proposte ----------
+function apriProposte(aperte) {
+  proposteAperte = aperte;
+  cmdProposte.setAttribute('aria-pressed', String(aperte));
+  fogliettoProposte.hidden = !aperte;
+  if (aperte) aggiornaProposte();
+  if (!bancoLavoro.hidden) disegnaDopo();
+}
+cmdProposte.addEventListener('click', () => {
+  apriProposte(!proposteAperte);
+  if (proposteAperte) {
+    const n = proposteDi ? proposteDi.tagli.length : 0;
+    annuncio.textContent = n ? `${n === 1 ? 'Una proposta' : `${n} proposte`} di taglio, sotto la foto.` : 'Non trovo tagli da proporre per questa foto.';
+  } else annuncio.textContent = 'Proposte messe via.';
+});
+
+// Si chiama a ogni disegno del banco: ricalcola solo se è cambiata la foto, il verso o la forma
+function aggiornaProposte() {
+  if (!proposteAperte || !squadrando || anteprima) return;
+  const o = attuale();
+  const chiave = chiaveProposte(o);
+  if (!proposteDi || proposteDi.chiave !== chiave) {
+    const k = rapportoDelleProposte(o);
+    proposteDi = { chiave, tagli: cercaTagli(mappaInteresse(o), k) };
+    disegnaProposte(o);
+  }
+  for (const b of elencoProposte.querySelectorAll('.proposta')) {
+    b.setAttribute('aria-pressed', String(stessoTaglio(proposteDi.tagli[Number(b.dataset.n)], o.taglio)));
+  }
+}
+
+function disegnaProposte(o) {
+  elencoProposte.textContent = '';
+  const vista = { ...o, taglio: null, forma: null };
+  const m = misureOrientate(foto.naturalWidth, foto.naturalHeight, vista);
+  const sorgente = disegnaGirata(foto, foto.naturalWidth, foto.naturalHeight, vista, Math.min(1, LATO_PROVINI / Math.max(m.w, m.h)));
+  const alta = 80 * Math.min(2, window.devicePixelRatio || 1); // le miniature sono alte 5 rem
+  proposteDi.tagli.forEach((t, n) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'proposta';
+    b.dataset.n = n;
+    const tela = document.createElement('canvas');
+    tela.height = alta;
+    tela.width = Math.max(1, Math.round(alta * (t.w * m.w) / (t.h * m.h)));
+    const g = tela.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(sorgente, t.x * sorgente.width, t.y * sorgente.height, t.w * sorgente.width, t.h * sorgente.height, 0, 0, tela.width, tela.height);
+    const finali = misureFinali(foto.naturalWidth, foto.naturalHeight, { ...o, taglio: t });
+    b.setAttribute('aria-label', `Proposta ${n + 1}: ${numeroIntero.format(finali.w)} × ${numeroIntero.format(finali.h)} pixel`);
+    b.append(tela);
+    b.addEventListener('click', () => scegliProposta(t, n));
+    elencoProposte.append(b);
+  });
+  fogliettoProposte.classList.toggle('vuoto', !proposteDi.tagli.length);
+}
+
+function scegliProposta(t, n) {
+  const o = attuale();
+  if (!stessoTaglio(t, o.taglio)) faiPasso('taglia', { taglio: tieni({ ...t }), forma: o.forma });
+  annuncio.textContent = `Proposta ${n + 1}: ${misuraTaglio.textContent}.`;
+  elencoProposte.querySelector(`.proposta[data-n="${n}"]`)?.focus({ preventScroll: true });
+}
+
+// ---------- Al suo posto ----------
+const ALTA_SUL_TELEFONO = 56;   // come una copertina nell'elenco di un telefono
+const LARGA_IN_PAGINA = 320;    // come un'immagine nella colonna di una pagina web
+
+function apriAlSuoPosto() {
+  const tela = telaDellaCopia();
+  const w = tela.width, h = tela.height;
+  const parole = `${numeroIntero.format(w)} × ${numeroIntero.format(h)} pixel`;
+  // Alla sua misura vera, se ci sta; altrimenti ridotta, e lo dice
+  const spazio = { w: window.innerWidth * 0.5, h: window.innerHeight * 0.5 };
+  const vera = Math.min(1, spazio.w / w, spazio.h / h);
+  const misure = [
+    { id: 'al-posto-vera', scala: vera, frase: vera < 1 ? `Alla sua misura, ${parole}: qui ridotta, per stare nello schermo.` : `Alla sua misura, ${parole}.` },
+    { id: 'al-posto-pagina', scala: Math.min(1, LARGA_IN_PAGINA / w), frase: 'In una pagina web.' },
+    { id: 'al-posto-telefono', scala: Math.min(1, ALTA_SUL_TELEFONO / h), frase: 'Nell\'elenco di un telefono.' },
+  ];
+  const densita = window.devicePixelRatio || 1;
+  for (const m of misure) {
+    const fig = document.getElementById(m.id);
+    const t = fig.querySelector('canvas');
+    t.width = Math.max(1, Math.round(w * m.scala * densita));
+    t.height = Math.max(1, Math.round(h * m.scala * densita));
+    t.style.width = `${Math.max(1, Math.round(w * m.scala))}px`;
+    t.style.height = `${Math.max(1, Math.round(h * m.scala))}px`;
+    const g = t.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(tela, 0, 0, t.width, t.height);
+    fig.querySelector('figcaption').textContent = m.frase;
+  }
+  schedaAlSuoPosto.showModal();
+  document.getElementById('cmd-chiudi-al-suo-posto').focus({ focusVisible: false });
+}
+cmdAlSuoPosto.addEventListener('click', apriAlSuoPosto);
+// Un clic fuori dalla scheda la chiude
+schedaAlSuoPosto.addEventListener('click', (e) => { if (e.target === schedaAlSuoPosto) schedaAlSuoPosto.close(); });
+schedaAlSuoPosto.addEventListener('close', () => cmdAlSuoPosto.focus({ focusVisible: false }));
 
 // ---- 74-timbri.js
 // I timbri (decisioni D17, D21, D22, D23). Il timbro dice dove va ogni foto: «Blog», «Podcast».
