@@ -1,0 +1,502 @@
+// Il tavolo luminoso: la stanza del collage (tappa 18, decisioni D36–D42).
+// Prima parte (18a): si entra, si guardano le foto, si scelgono le migliori, si decide la misura.
+// La disposizione vera, le cuciture e il salvataggio arrivano nelle parti seguenti.
+const luminoso = document.getElementById('luminoso');
+const cmdCollage = document.getElementById('cmd-collage');
+const vetro = document.getElementById('vetro');
+const foglioCollage = document.getElementById('foglio-collage');
+const scelteCollage = document.getElementById('scelte-collage');
+const statoDiario = document.getElementById('stato-diario');
+const selectMisura = document.getElementById('misura-collage');
+const misuraLibera = document.getElementById('misura-libera');
+const liberaW = document.getElementById('libera-w');
+const liberaH = document.getElementById('libera-h');
+const quanteCollage = document.getElementById('quante-collage');
+const cmdMenoFoto = document.getElementById('cmd-meno-foto');
+const cmdPiuFoto = document.getElementById('cmd-piu-foto');
+const notaCollage = document.getElementById('nota-collage');
+const telaietti = document.getElementById('telaietti');
+
+const SERIE_MASSIMA = 100;   // oltre, si guardano 100 foto prese da tutta la serie
+const FOTO_MINIME = 2;
+const FOTO_MASSIME = 12;     // D38
+
+// Tutto quello che il tavolo luminoso sa, finché è aperto
+const lum = {
+  aperto: false,
+  giro: 0,            // cresce a ogni apertura: i risultati di un giro vecchio si buttano
+  voci: [],           // le foto guardate
+  esame: [],          // per ogni foto: null finché non è guardata, poi { url, w, h, ... } o { errore }
+  fuori: new Set(),   // le foto tenute fuori con un clic
+  quante: null,       // null: le sceglie Menabò secondo la misura
+  scelte: [],
+  misura: [0, 0],
+  apertoDa: null,     // da dove si è entrati, per tornarci
+  lavoratore: null,
+};
+
+// ---------- Il comando sul tavolo: compare quando il provino ha almeno due foto ----------
+function aggiornaCmdCollage() {
+  const provinoVisibile = !document.getElementById('provino-zona').hidden;
+  cmdCollage.hidden = !(provinoVisibile && stato.voci.length >= FOTO_MINIME && !disponendo);
+}
+
+// Il nome della serie, come lo dice il sottotitolo
+function nomeDellaSerie() {
+  const t = tavoloMostra;
+  if (t.tipo === 'cartella') return `Collage dalla cartella «${t.nome}»`;
+  if (t.tipo === 'progetto') return `Collage del progetto «${t.oggetto.nome}»`;
+  if (t.tipo === 'timbro') return `Collage dal timbro «${t.oggetto.nome}»`;
+  if (t.tipo === 'copie') return 'Collage dalle copie';
+  return 'Collage';
+}
+
+cmdCollage.addEventListener('click', () => apriLuminoso(stato.voci.slice(), nomeDellaSerie(), cmdCollage));
+
+// ---------- Le misure del foglio (D39) ----------
+function misureDelCollage() {
+  const dpr = window.devicePixelRatio || 1;
+  const sw = Math.round(screen.width * dpr), sh = Math.round(screen.height * dpr);
+  const stampa = (nome, a, b) => [
+    [`${nome}, orizzontale`, b, a],
+    [`${nome}, verticale`, a, b],
+  ];
+  const gruppi = [
+    ['Per lo schermo', [['Questo schermo', sw, sh], ['1920 × 1080', 1920, 1080], ['3840 × 2160', 3840, 2160]]],
+    // in stampa, 300 punti per pollice
+    ['Per stampare', [
+      ...stampa('10 × 15 cm', 1181, 1772), ...stampa('13 × 18 cm', 1535, 2126), ...stampa('20 × 30 cm', 2362, 3543),
+      ...stampa('A4', 2480, 3508), ...stampa('A3', 3508, 4961),
+    ]],
+    ['Per il web', [['Quadrata · 2000 × 2000', 2000, 2000], ['Orizzontale · 2400 × 1350', 2400, 1350], ['Verticale · 1600 × 2000', 1600, 2000]]],
+  ];
+  const dalleForme = [];
+  for (const t of timbri) for (const f of t.forme || []) dalleForme.push([`${t.nome} · ${f.nome} · ${f.w} × ${f.h}`, f.w, f.h]);
+  if (dalleForme.length) gruppi.push(['Dai timbri', dalleForme]);
+  return gruppi;
+}
+
+function preparaMisure() {
+  selectMisura.textContent = '';
+  for (const [etichetta, misure] of misureDelCollage()) {
+    const g = document.createElement('optgroup');
+    g.label = etichetta;
+    for (const [nome, w, h] of misure) g.append(new Option(nome, `${w}x${h}`));
+    selectMisura.append(g);
+  }
+  const altro = document.createElement('optgroup');
+  altro.label = 'Altro';
+  altro.append(new Option('Libera…', 'libera'));
+  selectMisura.append(altro);
+  selectMisura.selectedIndex = 0; // si parte dalla misura dello schermo
+  misuraLibera.hidden = true;
+  lum.misura = selectMisura.value.split('x').map(Number);
+}
+
+const limitaLato = (n) => Math.min(12000, Math.max(200, Math.round(Number(n) || 0)));
+
+selectMisura.addEventListener('change', () => {
+  if (selectMisura.value === 'libera') {
+    misuraLibera.hidden = false;
+    liberaW.value = lum.misura[0];
+    liberaH.value = lum.misura[1];
+    liberaW.focus();
+    return;
+  }
+  misuraLibera.hidden = true;
+  cambiaMisura(selectMisura.value.split('x').map(Number));
+});
+for (const campo of [liberaW, liberaH]) {
+  campo.addEventListener('change', () => {
+    liberaW.value = limitaLato(liberaW.value);
+    liberaH.value = limitaLato(liberaH.value);
+    cambiaMisura([Number(liberaW.value), Number(liberaH.value)]);
+  });
+}
+
+function cambiaMisura(m) {
+  lum.misura = m;
+  adattaFoglioCollage();
+  scegliLeFoto();
+}
+
+// Quante foto, se le sceglie Menabò: più grande il foglio, più foto (da 5 a 9, D38)
+function quanteAutomatiche() {
+  const mp = (lum.misura[0] * lum.misura[1]) / 1e6;
+  return Math.min(9, Math.max(5, Math.round(5 + 2 * Math.log2(mp / 1.3))));
+}
+
+// Il foglio occupa il vetro, con la sua forma
+function adattaFoglioCollage() {
+  const r = vetro.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const s = Math.min((r.width - 120) / lum.misura[0], (r.height - 150) / lum.misura[1]);
+  foglioCollage.style.width = Math.max(40, lum.misura[0] * s) + 'px';
+  foglioCollage.style.height = Math.max(40, lum.misura[1] * s) + 'px';
+  document.getElementById('misura-foglio-collage').textContent = `${lum.misura[0]} × ${lum.misura[1]} pixel`;
+  appoggiaLeScelte();
+}
+
+// ---------- Entrare e uscire ----------
+function apriLuminoso(voci, sottotitolo, apertoDa) {
+  if (lum.aperto || voci.length < FOTO_MINIME) return;
+  nascondiEtichetta();
+  lum.aperto = true;
+  lum.giro++;
+  lum.fuori = new Set();
+  lum.quante = null;
+  lum.scelte = [];
+  lum.guardate = false;
+  lum.disponibili = 0;
+  lum.apertoDa = apertoDa;
+  // Una serie molto lunga: si guardano 100 foto, prese a intervalli regolari
+  lum.voci = voci.length <= SERIE_MASSIMA ? voci : Array.from({ length: SERIE_MASSIMA }, (_, i) => voci[Math.floor(i * voci.length / SERIE_MASSIMA)]);
+  lum.tutte = voci.length;
+  lum.esame = lum.voci.map(() => null);
+  document.getElementById('luminoso-sotto').textContent = sottotitolo;
+  document.getElementById('conta-serie').textContent = voci.length === lum.voci.length ? `${voci.length} foto` : `${lum.voci.length} di ${voci.length} foto`;
+  preparaMisure();
+  preparaTelaietti();
+  faseDiario(0);
+  scelteCollage.textContent = '';
+  notaCollage.textContent = '';
+  aggiornaContatoreCollage();
+
+  document.body.classList.add('luminoso');
+  tavolo.inert = true;
+  document.getElementById('portatimbri').inert = true;
+  luminoso.hidden = false;
+  coloreBarra.content = '#1c1714';
+  lum.titoloPrima = document.title;
+  document.title = 'Tavolo luminoso · Menabò';
+  vetro.classList.remove('acceso');
+  void vetro.offsetWidth;
+  vetro.classList.add('acceso');
+  adattaFoglioCollage();
+  document.getElementById('cmd-esci-luminoso').focus({ focusVisible: daTastiera });
+  annuncio.textContent = `Tavolo luminoso. Guardo ${lum.voci.length} foto per scegliere le migliori.`;
+  guardaLeFoto(lum.giro);
+}
+
+function chiudiLuminoso() {
+  if (!lum.aperto) return;
+  lum.aperto = false;
+  lum.giro++;
+  if (lum.lavoratore) { lum.lavoratore.terminate(); lum.lavoratore = null; }
+  for (const e of lum.esame) if (e && e.url) URL.revokeObjectURL(e.url);
+  lum.esame = [];
+  lum.voci = [];
+  telaietti.textContent = '';
+  scelteCollage.textContent = '';
+  luminoso.hidden = true;
+  document.body.classList.remove('luminoso');
+  tavolo.inert = false;
+  document.getElementById('portatimbri').inert = false;
+  coloreBarra.content = '#f1eadb';
+  document.title = lum.titoloPrima || 'Menabò';
+  annuncio.textContent = 'Di nuovo al tavolo.';
+  // il fuoco torna a chi ha aperto: il comando, o il bottone del progetto (il muro può essere stato ridisegnato)
+  const da = lum.apertoDa;
+  const bersaglio = da && da.isConnected ? da : (da && da.dataset && da.dataset.id ? elencoFogli.querySelector(`.collage-foglio[data-id="${da.dataset.id}"]`) : null);
+  (bersaglio && !bersaglio.hidden ? bersaglio : document.getElementById('cmd-apri')).focus({ focusVisible: daTastiera });
+}
+
+document.getElementById('cmd-esci-luminoso').addEventListener('click', chiudiLuminoso);
+
+// Finché il tavolo luminoso è aperto, i tasti del tavolo (timbri, progetti, provino) non devono agire di nascosto
+document.addEventListener('keydown', (e) => {
+  if (!lum.aperto || document.querySelector('dialog[open]')) return;
+  e.stopPropagation();
+  if (e.key === 'Escape') {
+    nascondiEtichetta();
+    // Esc in un campo della misura libera chiude solo il campo
+    if (!misuraLibera.hidden && misuraLibera.contains(e.target)) { selectMisura.focus(); return; }
+    e.preventDefault();
+    chiudiLuminoso();
+  }
+}, true);
+
+window.addEventListener('resize', () => { if (lum.aperto) adattaFoglioCollage(); });
+
+// ---------- Il diario sul bordo del vetro ----------
+// Con «ferma» vero le fasi fatte restano segnate, ma nessuna è in corso
+function faseDiario(n, ferma = false) {
+  document.querySelectorAll('#diario li').forEach((li, i) => {
+    li.className = i < n ? 'fatto' : i === n && !ferma ? 'ora' : '';
+  });
+}
+
+// ---------- Le diapositive della serie ----------
+function preparaTelaietti() {
+  telaietti.textContent = '';
+  lum.voci.forEach((voce, i) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'telaietto';
+    b.dataset.i = i;
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', `Tieni fuori ${voce.nome}`);
+    b.innerHTML = '<span class="finestra-telaietto" aria-hidden="true"></span><span class="n" aria-hidden="true"></span><span class="spunta" aria-hidden="true">✓</span>';
+    b.querySelector('.n').textContent = String(i + 1).padStart(2, '0');
+    li.append(b);
+    telaietti.append(li);
+  });
+}
+const telaiettoDi = (i) => telaietti.querySelector(`.telaietto[data-i="${i}"]`);
+
+telaietti.addEventListener('click', (e) => {
+  const b = e.target.closest('.telaietto');
+  if (!b || b.disabled) return;
+  const i = Number(b.dataset.i);
+  const nome = lum.voci[i].nome;
+  if (lum.fuori.has(i)) { lum.fuori.delete(i); annuncio.textContent = `${nome} torna tra le foto da scegliere.`; }
+  else { lum.fuori.add(i); annuncio.textContent = `${nome} resta fuori dal collage.`; }
+  b.setAttribute('aria-pressed', String(lum.fuori.has(i)));
+  scegliLeFoto();
+});
+
+// ---------- Guardare le foto: un lavoratore a parte, così la pagina non si blocca ----------
+// Per ogni foto calcola una miniatura e qualche misura semplice:
+// la nitidezza (quanto cambiano i pixel vicini), il dettaglio, la luce, e una piccola impronta
+// per riconoscere le foto quasi uguali.
+function codiceAnalisi() {
+  self.onmessage = async (e) => {
+    const { id, giro, file } = e.data;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const w = bitmap.width, h = bitmap.height;
+      // la miniatura per le diapositive e per il foglio
+      const sm = Math.min(1, 480 / Math.max(w, h));
+      const tm = new OffscreenCanvas(Math.max(1, Math.round(w * sm)), Math.max(1, Math.round(h * sm)));
+      tm.getContext('2d').drawImage(bitmap, 0, 0, tm.width, tm.height);
+      // una copia piccola per le misure
+      const sa = Math.min(1, 256 / Math.max(w, h));
+      const aw = Math.max(3, Math.round(w * sa)), ah = Math.max(3, Math.round(h * sa));
+      const ta = new OffscreenCanvas(aw, ah);
+      const ga = ta.getContext('2d', { willReadFrequently: true });
+      ga.drawImage(bitmap, 0, 0, aw, ah);
+      bitmap.close();
+      const px = ga.getImageData(0, 0, aw, ah).data;
+      const grigio = new Float32Array(aw * ah);
+      const colori = new Float32Array(27);
+      let somma = 0, buio = 0, bruciato = 0;
+      for (let k = 0, p = 0; k < grigio.length; k++, p += 4) {
+        const r = px[p], g = px[p + 1], b = px[p + 2];
+        const y = 0.299 * r + 0.587 * g + 0.114 * b;
+        grigio[k] = y;
+        somma += y;
+        if (y < 8) buio++;
+        if (y > 247) bruciato++;
+        colori[Math.min(2, (r / 86) | 0) * 9 + Math.min(2, (g / 86) | 0) * 3 + Math.min(2, (b / 86) | 0)]++;
+      }
+      const n = grigio.length;
+      // nitidezza: la varianza del laplaciano; dettaglio: la pendenza media
+      let sl = 0, sl2 = 0, sg = 0, m = 0;
+      for (let y = 1; y < ah - 1; y++) {
+        for (let x = 1; x < aw - 1; x++) {
+          const k = y * aw + x;
+          const c = grigio[k];
+          const l = grigio[k - 1] + grigio[k + 1] + grigio[k - aw] + grigio[k + aw] - 4 * c;
+          sl += l; sl2 += l * l;
+          sg += Math.abs(grigio[k + 1] - c) + Math.abs(grigio[k + aw] - c);
+          m++;
+        }
+      }
+      const media = sl / m;
+      // l'impronta: la foto ridotta a 8 × 8 grigi, centrata e normalizzata
+      const firma = new Float32Array(64);
+      for (let y = 0; y < ah; y++) for (let x = 0; x < aw; x++) firma[((y * 8 / ah) | 0) * 8 + ((x * 8 / aw) | 0)] += grigio[y * aw + x];
+      let mf = 0;
+      for (let k = 0; k < 64; k++) mf += firma[k] / 64;
+      let nf = 0;
+      for (let k = 0; k < 64; k++) { firma[k] -= mf; nf += firma[k] * firma[k]; }
+      nf = Math.sqrt(nf) || 1;
+      for (let k = 0; k < 64; k++) firma[k] /= nf;
+      for (let k = 0; k < 27; k++) colori[k] /= n;
+      const blob = await tm.convertToBlob({ type: 'image/webp', quality: 0.82 });
+      self.postMessage({
+        id, giro, blob, w, h,
+        nitidezza: sl2 / m - media * media,
+        dettaglio: sg / m,
+        luce: somma / n / 255,
+        buio: buio / n,
+        bruciato: bruciato / n,
+        firma, colori,
+      });
+    } catch {
+      self.postMessage({ id, giro, errore: true });
+    }
+  };
+}
+
+function lavoratoreAnalisi() {
+  if (lum.lavoratore) return lum.lavoratore;
+  if (!('OffscreenCanvas' in window) || !('createImageBitmap' in window)) return null;
+  const url = URL.createObjectURL(new Blob([`(${codiceAnalisi})()`], { type: 'text/javascript' }));
+  lum.lavoratore = new Worker(url);
+  URL.revokeObjectURL(url);
+  return lum.lavoratore;
+}
+
+// Una foto alla volta: il lavoratore risponde, e si passa alla seguente
+function esaminaFoto(l, i, giro) {
+  return new Promise((ok) => {
+    const voce = lum.voci[i];
+    const finito = (r) => { l.removeEventListener('message', risposta); ok(r); };
+    const risposta = (e) => { if (e.data.id === i && e.data.giro === giro) finito(e.data); };
+    l.addEventListener('message', risposta);
+    voce.prendi().then((file) => l.postMessage({ id: i, giro, file }), () => finito({ errore: true }));
+  });
+}
+
+async function guardaLeFoto(giro) {
+  const l = lavoratoreAnalisi();
+  const totale = lum.voci.length;
+  if (!l) {
+    statoDiario.textContent = 'Questo browser non sa guardare le foto per il collage.';
+    return;
+  }
+  if (lum.tutte > totale) notaCollage.textContent = `La serie ha ${lum.tutte} foto: ne guardo ${totale}, prese da tutta la serie.`;
+  for (let i = 0; i < totale; i++) {
+    statoDiario.textContent = `Guardo le foto: ${i + 1} di ${totale}`;
+    const r = await esaminaFoto(l, i, giro);
+    if (giro !== lum.giro) return;
+    const b = telaiettoDi(i);
+    if (r.errore) {
+      lum.esame[i] = { errore: true };
+      b.disabled = true;
+      b.classList.add('illeggibile');
+      b.setAttribute('aria-label', `${lum.voci[i].nome}: non si apre`);
+      continue;
+    }
+    const url = URL.createObjectURL(r.blob);
+    lum.esame[i] = { ...r, blob: null, url };
+    const img = document.createElement('img');
+    img.alt = '';
+    img.src = url;
+    b.querySelector('.finestra-telaietto').append(img);
+  }
+  if (giro !== lum.giro) return;
+  lum.guardate = true;
+  faseDiario(1, true);
+  statoDiario.textContent = 'Per ora le foto sono solo appoggiate sul foglio.';
+  scegliLeFoto();
+  annuncio.textContent = `Ho scelto ${lum.scelte.length} foto su ${lum.voci.length}.`;
+}
+
+// ---------- Scegliere le migliori ----------
+// Ogni foto ha un punteggio: nitida e ricca di dettagli sale, troppo buia o bruciata scende.
+// Poi si sceglie una alla volta la migliore, ma scartando le quasi uguali
+// e preferendo quelle diverse da quelle già prese.
+function punteggiCollage(indici) {
+  const zeta = (valori) => {
+    const m = valori.reduce((a, b) => a + b, 0) / valori.length;
+    const d = Math.sqrt(valori.reduce((a, b) => a + (b - m) ** 2, 0) / valori.length) || 1;
+    return valori.map((v) => (v - m) / d);
+  };
+  const es = indici.map((i) => lum.esame[i]);
+  const zn = zeta(es.map((e) => Math.log1p(e.nitidezza)));
+  const zd = zeta(es.map((e) => e.dettaglio));
+  const p = new Map();
+  indici.forEach((i, k) => {
+    const e = es[k];
+    const luce = Math.max(0, Math.abs(e.luce - 0.47) - 0.2) * 4 + (e.buio + e.bruciato) * 3;
+    const piccola = Math.max(e.w, e.h) < 800 ? 1 : 0;
+    p.set(i, zn[k] + 0.5 * zd[k] - luce - piccola);
+  });
+  return p;
+}
+
+function somiglianza(a, b) {
+  const ea = lum.esame[a], eb = lum.esame[b];
+  let forma = 0, colore = 0;
+  for (let k = 0; k < 64; k++) forma += ea.firma[k] * eb.firma[k];
+  for (let k = 0; k < 27; k++) colore += Math.min(ea.colori[k], eb.colori[k]);
+  return { forma, colore, quasiUguali: forma > 0.92 && colore > 0.8 };
+}
+
+function scegliLeFoto() {
+  if (!lum.aperto || !lum.guardate) return;
+  const buone = lum.voci.map((_, i) => i).filter((i) => lum.esame[i] && !lum.esame[i].errore);
+  const disponibili = buone.filter((i) => !lum.fuori.has(i));
+  const massimo = Math.min(FOTO_MASSIME, disponibili.length);
+  if (lum.quante !== null) lum.quante = Math.min(Math.max(FOTO_MINIME, lum.quante), Math.max(FOTO_MINIME, massimo));
+  const quante = Math.min(lum.quante !== null ? lum.quante : quanteAutomatiche(), massimo);
+  const punti = disponibili.length ? punteggiCollage(disponibili) : new Map();
+  const scelte = [];
+  const restano = new Set(disponibili);
+  // Due giri: nel primo le quasi uguali sono escluse; nel secondo, solo se mancano foto, si riprendono
+  for (const permetti of [false, true]) {
+    while (scelte.length < quante && restano.size) {
+      let meglio = -1, valore = -Infinity;
+      for (const i of restano) {
+        let vicina = 0, doppia = false;
+        for (const s of scelte) {
+          const sim = somiglianza(i, s);
+          if (sim.quasiUguali) doppia = true;
+          vicina = Math.max(vicina, 0.6 * Math.max(0, sim.forma) + 0.4 * sim.colore);
+        }
+        if (doppia && !permetti) continue;
+        const v = punti.get(i) - 3 * Math.max(0, vicina - 0.6) / 0.4;
+        if (v > valore) { valore = v; meglio = i; }
+      }
+      if (meglio < 0) break;
+      scelte.push(meglio);
+      restano.delete(meglio);
+    }
+  }
+  lum.scelte = scelte;
+  lum.disponibili = disponibili.length;
+  for (const b of telaietti.querySelectorAll('.telaietto')) {
+    const i = Number(b.dataset.i);
+    b.classList.toggle('tenuta', scelte.includes(i));
+    b.classList.toggle('fuori', lum.fuori.has(i));
+  }
+  const parole = scelte.length === 1 ? 'una' : String(scelte.length);
+  notaCollage.textContent = `Menabò ne ha scelte ${parole} su ${disponibili.length}. Un clic su una diapositiva la tiene fuori, o la rimette.`;
+  if (lum.tutte > lum.voci.length) notaCollage.textContent += ` La serie ha ${lum.tutte} foto: ne ho guardate ${lum.voci.length}, prese da tutta la serie.`;
+  if (disponibili.length < FOTO_MINIME) notaCollage.textContent = 'Per un collage servono almeno due foto. Rimetti dentro qualche diapositiva.';
+  aggiornaContatoreCollage();
+  appoggiaLeScelte();
+}
+
+function aggiornaContatoreCollage() {
+  const n = lum.scelte.length;
+  quanteCollage.textContent = String(n);
+  const pronte = lum.guardate && lum.aperto;
+  cmdMenoFoto.disabled = !pronte || n <= FOTO_MINIME;
+  cmdPiuFoto.disabled = !pronte || n >= Math.min(FOTO_MASSIME, lum.disponibili || 0);
+}
+
+cmdMenoFoto.addEventListener('click', () => {
+  lum.quante = Math.max(FOTO_MINIME, lum.scelte.length - 1);
+  scegliLeFoto();
+  if (cmdMenoFoto.disabled) cmdPiuFoto.focus({ focusVisible: daTastiera });
+});
+cmdPiuFoto.addEventListener('click', () => {
+  lum.quante = Math.min(FOTO_MASSIME, lum.scelte.length + 1);
+  scegliLeFoto();
+  if (cmdPiuFoto.disabled) cmdMenoFoto.focus({ focusVisible: daTastiera });
+});
+
+// Per ora le foto scelte si appoggiano sul foglio in righe semplici:
+// la disposizione vera arriva con la parte seguente
+function appoggiaLeScelte() {
+  scelteCollage.textContent = '';
+  const n = lum.scelte.length;
+  if (!n) return;
+  const forma = lum.misura[0] / lum.misura[1];
+  const colonne = Math.max(1, Math.min(n, Math.round(Math.sqrt(n * forma / 1.3))));
+  scelteCollage.style.setProperty('--colonne', colonne);
+  scelteCollage.style.setProperty('--righe', Math.ceil(n / colonne));
+  for (const i of lum.scelte) {
+    const li = document.createElement('li');
+    const img = document.createElement('img');
+    img.alt = '';
+    img.src = lum.esame[i].url;
+    li.dataset.i = i;
+    li.append(img);
+    scelteCollage.append(li);
+  }
+}

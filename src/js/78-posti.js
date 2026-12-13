@@ -66,6 +66,7 @@ function apriDisponi(p) {
   document.getElementById('cmd-chiudi-disponi').textContent = primaDiDisporre.provino ? '← torna al provino' : '← torna al tavolo';
   disegnaDisponi();
   disegnaMuro();
+  aggiornaCmdCollage();
   notaDisponi.textContent = '';
   if (progetti.length) notaMuro.textContent = '';
   annuncio.textContent = `Il foglio del progetto ${p.nome} è aperto sul tavolo.`;
@@ -85,6 +86,7 @@ function chiudiDisponi({ fuoco = true, ridisegna = true } = {}) {
   cmdOscura.hidden = !prima.oscura;
   primaDiDisporre = null;
   disegnaMuro();
+  aggiornaCmdCollage();
   if (prima.provino && ridisegna) {
     rimisuraProvino();
     ridisegnaSegniVisibili();

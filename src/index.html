@@ -59,6 +59,19 @@
       <rect class="piano" x="5" y="38" width="38" height="4" rx="1"/>
     </svg>
   </button>
+  <button type="button" class="comando solo-tavolo" id="cmd-collage" aria-label="Fai un collage" data-nome="Fai un collage" hidden>
+    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <!-- le forbici e il barattolo di colla, con il pennello dentro -->
+      <circle class="anello" cx="9" cy="38" r="4.5"/>
+      <circle class="anello" cx="19" cy="41" r="4.5"/>
+      <path class="lama" d="M12 34.5 L27 9 M16.5 37.5 L30 14"/>
+      <circle class="perno" cx="17.5" cy="27" r="1"/>
+      <rect class="barattolo" x="28" y="27" width="15" height="15" rx="2"/>
+      <path class="orlo" d="M27 27 H44"/>
+      <path class="pennello" d="M37 27 L41 9"/>
+      <path class="setole" d="M40.2 12.5 L42.6 6.5"/>
+    </svg>
+  </button>
   <button type="button" class="comando" id="cmd-testo" aria-label="Testo più grande" aria-pressed="false" data-nome="Testo più grande">
     <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
       <!-- due caratteri di piombo, uno grande e uno piccolo -->
@@ -213,6 +226,54 @@
   <button type="button" class="comando freccia avanti" id="cmd-successiva" aria-label="Foto successiva" data-nome="Foto successiva" data-tasto="→">
     <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="manina"><use href="#manina"/></svg>
   </button>
+</section>
+<section class="luminoso" id="luminoso" aria-labelledby="luminoso-titolo" hidden>
+  <header class="testa-luminoso">
+    <button type="button" class="nastro" id="cmd-esci-luminoso">← torna al tavolo</button>
+    <div>
+      <h2 class="titolo-luminoso" id="luminoso-titolo">Tavolo luminoso</h2>
+      <p class="sotto-luminoso" id="luminoso-sotto"></p>
+    </div>
+  </header>
+  <div class="vetro" id="vetro">
+    <ol class="diario" id="diario">
+      <li>Scelgo le foto migliori</li>
+      <li>Cerco i volti e le parti importanti</li>
+      <li>Dispongo le foto sul foglio</li>
+      <li>Cucio dove si sovrappongono</li>
+      <li>Sfumo le cuciture</li>
+    </ol>
+    <p class="stato-diario" id="stato-diario" aria-live="polite"></p>
+    <div class="foglio-collage" id="foglio-collage" role="img" aria-label="Il foglio del collage">
+      <ul class="scelte-collage" id="scelte-collage" aria-hidden="true"></ul>
+      <span class="taglio-segno a" aria-hidden="true"></span><span class="taglio-segno b" aria-hidden="true"></span><span class="taglio-segno c" aria-hidden="true"></span><span class="taglio-segno d" aria-hidden="true"></span>
+      <span class="misura-foglio" id="misura-foglio-collage" aria-hidden="true"></span>
+    </div>
+  </div>
+  <aside class="cartellino-collage" aria-labelledby="cartellino-collage-titolo">
+    <h3 id="cartellino-collage-titolo">Il collage</h3>
+    <label class="campo-collage"><span>Misura</span>
+      <select id="misura-collage"></select>
+    </label>
+    <div class="misura-libera" id="misura-libera" hidden>
+      <label><span class="solo-lettori">Larghezza in pixel</span><input id="libera-w" type="number" min="200" max="12000" step="1" inputmode="numeric"></label>
+      <span aria-hidden="true">×</span>
+      <label><span class="solo-lettori">Altezza in pixel</span><input id="libera-h" type="number" min="200" max="12000" step="1" inputmode="numeric"></label>
+      <span class="unita">pixel</span>
+    </div>
+    <div class="campo-collage"><span id="foto-collage-nome">Foto</span>
+      <div class="contatore-collage" role="group" aria-labelledby="foto-collage-nome">
+        <button type="button" class="tondo" id="cmd-meno-foto" aria-label="Meno foto">−</button>
+        <output id="quante-collage" aria-live="polite">0</output>
+        <button type="button" class="tondo" id="cmd-piu-foto" aria-label="Più foto">+</button>
+      </div>
+    </div>
+    <p class="nota-collage" id="nota-collage"></p>
+  </aside>
+  <section class="serie-collage" aria-labelledby="serie-collage-nome">
+    <p class="sotto-luminoso" id="serie-collage-nome">La serie<br><span id="conta-serie"></span></p>
+    <ul class="telaietti" id="telaietti"></ul>
+  </section>
 </section>
 <section class="banco-lavoro" id="banco-lavoro" aria-label="Sistemare la foto" hidden>
   <figure class="pannello">
