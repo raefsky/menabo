@@ -1022,14 +1022,20 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
 .taglio-segno.c { left: -12px; bottom: -12px; border-left-width: 2px; border-bottom-width: 2px; }
 .taglio-segno.d { right: -12px; bottom: -12px; border-right-width: 2px; border-bottom-width: 2px; }
 .misura-foglio { position: absolute; left: 0; bottom: -1.9rem; font-family: var(--comandi); font-size: .78rem; letter-spacing: .16em; color: #5e5242; white-space: nowrap; }
-/* Per ora le foto scelte sono solo appoggiate, in righe */
-.scelte-collage {
-  position: absolute; inset: 0; margin: 0; padding: 6px; list-style: none;
-  display: grid; gap: 6px; grid-template-columns: repeat(var(--colonne, 3), minmax(0, 1fr)); grid-template-rows: repeat(var(--righe, 2), minmax(0, 1fr));
+/* Le foto al loro posto, ognuna nella sua casella (18b) */
+.scelte-collage { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.casella-collage {
+  position: absolute; overflow: hidden; transform-origin: 0 0;
+  box-shadow: 0 0 0 1px rgba(251, 248, 240, .7);
+  transition: transform .9s cubic-bezier(.2, .8, .2, 1), box-shadow .4s;
 }
-.scelte-collage li { min-width: 0; min-height: 0; box-shadow: 0 4px 10px rgba(60, 40, 20, .3); animation: posa-foto .5s ease-out both; }
-.scelte-collage img { width: 100%; height: 100%; object-fit: cover; display: block; }
-@keyframes posa-foto { from { opacity: 0; translate: 0 12px; } }
+.casella-collage.in-volo { transition: none; z-index: 2; box-shadow: 0 6px 18px rgba(60, 40, 20, .35); }
+.casella-collage img { position: absolute; display: block; max-width: none; }
+.segno-volto, .segno-parte { position: absolute; border: 2px solid var(--lapis); opacity: 0; transition: opacity .4s; pointer-events: none; }
+.segno-volto { border-style: dashed; border-radius: 4px; }
+.segno-parte { border-radius: 50%; }
+.casella-collage.posata .segno-volto, .casella-collage.posata .segno-parte { opacity: .85; }
+.foglio-collage[data-composto] .segno-volto, .foglio-collage[data-composto] .segno-parte { opacity: .45; }
 
 /* Il cartellino di lavoro, a destra */
 .cartellino-collage {

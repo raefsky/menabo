@@ -130,7 +130,7 @@ const originali = await impronte();
 // Quello che si vede sul tavolo luminoso
 const leggi = () => pagina.evaluate(() => {
   const nomi = [...document.querySelectorAll('.telaietto')].map((b) => b.getAttribute('aria-label').replace(/^Tieni fuori /, ''));
-  const scelte = [...document.querySelectorAll('#scelte-collage li')].map((li) => nomi[Number(li.dataset.i)]);
+  const scelte = [...document.querySelectorAll('.telaietto.tenuta')].map((b) => nomi[Number(b.dataset.i)]);
   const f = document.getElementById('foglio-collage').getBoundingClientRect();
   return {
     scelte,
@@ -173,10 +173,10 @@ controlla(entrata.serie === '10 foto' && entrata.telaietti === 10, 'la serie ha 
 controlla(entrata.fuoco === 'cmd-esci-luminoso', 'il fuoco va su «torna al tavolo»');
 controlla(entrata.titolo === 'Tavolo luminoso · Menabò', 'il titolo della pagina cambia', entrata.titolo);
 
-await pagina.waitForFunction(() => document.querySelector('#diario li').classList.contains('fatto'), null, { timeout: 30000 });
+await pagina.waitForFunction(() => document.getElementById('foglio-collage').dataset.composto, null, { timeout: 60000 });
 let v = await leggi();
 const fasi = await pagina.$$eval('#diario li', (l) => l.map((li) => li.className));
-controlla(fasi[0] === 'fatto' && fasi.slice(1).every((c) => c === ''), 'il diario segna la prima fase come fatta, e nessun\'altra in corso', fasi.join(','));
+controlla(fasi.join(',') === 'fatto,fatto,fatto,,', 'il diario segna fatte le prime tre fasi, e nessun\'altra in corso', fasi.join(','));
 controlla(await pagina.$$eval('.telaietto img', (l) => l.filter((i) => i.complete && i.naturalWidth > 0).length) === 10, 'ogni diapositiva mostra la sua foto');
 
 // ---------- 3. La scelta delle migliori ----------
