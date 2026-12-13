@@ -38,8 +38,152 @@ function codiceCuciture() {
     return a;
   }
 
+  // I due pesi di una foto, sulla sua parte di foglio: 1 dove il punto è suo, sfumati in una fascia larga
+  // e in una stretta. Verso il bordo della foto il peso scende a zero: dove la foto finisce non c'è un gradino.
+  function pesiDello(s, k, di, W, H, rLarga, rStretta) {
+    const m = s.w * s.h;
+    const maschera = new Float32Array(m);
+    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) maschera[y * s.w + x] = di[(s.y0 + y) * W + s.x0 + x] === k ? 1 : 0;
+    const larga = sfoca(maschera, s.w, s.h, rLarga), stretta = sfoca(maschera, s.w, s.h, rStretta);
+    for (let y = 0; y < s.h; y++) {
+      for (let x = 0; x < s.w; x++) {
+        let d = Infinity;
+        if (s.x0 > 0) d = Math.min(d, x); if (s.x1 < W) d = Math.min(d, s.w - 1 - x);
+        if (s.y0 > 0) d = Math.min(d, y); if (s.y1 < H) d = Math.min(d, s.h - 1 - y);
+        const ra = Math.min(1, (d + 0.5) / rLarga), i = y * s.w + x;
+        larga[i] *= ra; stretta[i] *= ra;
+      }
+    }
+    return { larga, stretta };
+  }
+
+  // Un valore fra quattro punti vicini
+  function bilineare(v, w, h, x, y) {
+    x = Math.min(w - 1, Math.max(0, x)); y = Math.min(h - 1, Math.max(0, y));
+    const x0 = Math.floor(x), y0 = Math.floor(y), x1 = Math.min(w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1);
+    const fx = x - x0, fy = y - y0;
+    const a = v[y0 * w + x0] + (v[y0 * w + x1] - v[y0 * w + x0]) * fx;
+    const b = v[y1 * w + x0] + (v[y1 * w + x1] - v[y1 * w + x0]) * fx;
+    return a + (b - a) * fy;
+  }
+
+  // Alla misura piena. Le cuciture e tutto quello che cambia piano si calcolano sulla misura di lavoro;
+  // alla misura piena servono solo i dettagli fini, presi dalle foto vere.
+  // Il collage è: la parte morbida, ingrandita, più i pixel di ogni foto per il suo peso stretto, ingrandito.
+  // Si fa a strisce, così la memoria resta poca anche per i fogli grandi.
+  async function allaMisuraPiena(strati, di, W, H, rLarga, rStretta, posti, finale, numero) {
+    const n = strati.length;
+    const pesoFondo = new Float32Array(W * H), pesoDettagli = new Float32Array(W * H);
+    const pesi = strati.map((s, k) => {
+      const p = pesiDello(s, k, di, W, H, rLarga, rStretta);
+      for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
+        const i = y * s.w + x, g = (s.y0 + y) * W + s.x0 + x;
+        pesoFondo[g] += p.larga[i]; pesoDettagli[g] += p.stretta[i];
+      }
+      return p;
+    });
+    // la parte morbida: per ogni foto, la sua sfocatura per (peso largo − peso stretto)
+    const morbida = new Float32Array(3 * W * H);
+    const strette = [];
+    for (let k = 0; k < n; k++) {
+      const s = strati[k], m = s.w * s.h, { larga, stretta } = pesi[k];
+      for (let c = 0; c < 3; c++) {
+        const v = new Float32Array(m);
+        for (let i = 0; i < m; i++) v[i] = s.px[i * 4 + c];
+        const basso = sfoca(v, s.w, s.h, rLarga);
+        for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
+          const i = y * s.w + x, g = (s.y0 + y) * W + s.x0 + x;
+          const a = larga[i] / (pesoFondo[g] || 1), b = stretta[i] / (pesoDettagli[g] || 1);
+          morbida[c * W * H + g] += (a - b) * basso[i];
+        }
+      }
+      for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
+        const i = y * s.w + x;
+        stretta[i] /= pesoDettagli[(s.y0 + y) * W + s.x0 + x] || 1;
+      }
+      strette.push(stretta);
+      s.px = null;
+      pesi[k] = null;
+    }
+    // le foto vere, già alla misura che serve: ogni striscia ne copia un pezzo
+    const Wf = finale.W, Hf = finale.H, fx = Wf / W, fy = Hf / H;
+    const foto = [];
+    for (let k = 0; k < n; k++) {
+      const p = posti[k], s = strati[k];
+      const pw = Math.max(1, Math.round(p.posa.w * finale.scala)), ph = Math.max(1, Math.round(p.posa.h * finale.scala));
+      const riduci = pw < p.naturale[0] ? { resizeWidth: pw, resizeHeight: ph, resizeQuality: 'high' } : {};
+      const bitmap = await createImageBitmap(p.immagine, riduci);
+      foto.push({
+        bitmap, px: p.posa.x * finale.scala, py: p.posa.y * finale.scala, pw, ph,
+        X0: Math.floor(s.x0 * fx), X1: Math.min(Wf, Math.ceil(s.x1 * fx)), Y0: Math.floor(s.y0 * fy), Y1: Math.min(Hf, Math.ceil(s.y1 * fy)),
+      });
+    }
+    const tela = new OffscreenCanvas(Wf, Hf);
+    const g = tela.getContext('2d');
+    const ALTA = 128;
+    const pezzo = new OffscreenCanvas(Wf, ALTA);
+    const gp = pezzo.getContext('2d', { willReadFrequently: true });
+    gp.imageSmoothingQuality = 'high';
+    const canaliMorbidi = [0, 1, 2].map((c) => morbida.subarray(c * W * H, (c + 1) * W * H));
+    const colA = new Int32Array(Wf), colB = new Int32Array(Wf), colT = new Float32Array(Wf);
+    for (let X = 0; X < Wf; X++) {
+      const lx = Math.min(W - 1, Math.max(0, (X + 0.5) / fx - 0.5));
+      colA[X] = Math.floor(lx); colB[X] = Math.min(W - 1, colA[X] + 1); colT[X] = lx - colA[X];
+    }
+    let ultimo = 0;
+    for (let Y0 = 0; Y0 < Hf; Y0 += ALTA) {
+      const hs = Math.min(ALTA, Hf - Y0);
+      const somma = new Float32Array(3 * Wf * hs);
+      // la parte morbida, ingrandita
+      for (let y = 0; y < hs; y++) {
+        const ly = Math.min(H - 1, Math.max(0, (Y0 + y + 0.5) / fy - 0.5));
+        const ya = Math.floor(ly), yb = Math.min(H - 1, ya + 1), ty = ly - ya;
+        for (let X = 0; X < Wf; X++) {
+          const xa = colA[X], xb = colB[X], tx = colT[X], o = y * Wf + X;
+          for (let c = 0; c < 3; c++) {
+            const v = canaliMorbidi[c];
+            const a = v[ya * W + xa] + (v[ya * W + xb] - v[ya * W + xa]) * tx;
+            const b = v[yb * W + xa] + (v[yb * W + xb] - v[yb * W + xa]) * tx;
+            somma[c * Wf * hs + o] = a + (b - a) * ty;
+          }
+        }
+      }
+      // i pixel delle foto, per il loro peso stretto
+      for (let k = 0; k < n; k++) {
+        const f = foto[k], s = strati[k];
+        const ya = Math.max(Y0, f.Y0), yb = Math.min(Y0 + hs, f.Y1);
+        if (ya >= yb) continue;
+        const rw = f.X1 - f.X0;
+        gp.clearRect(0, 0, rw, hs);
+        gp.drawImage(f.bitmap, f.px - f.X0, f.py - Y0, f.pw, f.ph);
+        const dati = gp.getImageData(0, 0, rw, hs).data;
+        for (let Y = ya; Y < yb; Y++) {
+          const ly = (Y + 0.5) / fy - 0.5 - s.y0, y = Y - Y0;
+          for (let X = f.X0; X < f.X1; X++) {
+            const b = bilineare(strette[k], s.w, s.h, (X + 0.5) / fx - 0.5 - s.x0, ly);
+            if (b <= 0) continue;
+            const q = (y * rw + X - f.X0) * 4, o = y * Wf + X;
+            somma[o] += b * dati[q];
+            somma[Wf * hs + o] += b * dati[q + 1];
+            somma[2 * Wf * hs + o] += b * dati[q + 2];
+          }
+        }
+      }
+      const uscita = new ImageData(Wf, hs);
+      for (let o = 0; o < Wf * hs; o++) {
+        for (let c = 0; c < 3; c++) uscita.data[o * 4 + c] = somma[c * Wf * hs + o];
+        uscita.data[o * 4 + 3] = 255;
+      }
+      g.putImageData(uscita, 0, Y0);
+      const quota = Math.floor(((Y0 + hs) / Hf) * 100);
+      if (quota >= ultimo + 5 || Y0 + hs >= Hf) { ultimo = quota; self.postMessage({ numero, fase: 'avanzamento', quota }); }
+    }
+    for (const f of foto) f.bitmap.close();
+    return tela;
+  }
+
   self.onmessage = async (e) => {
-    const { numero, W, H, scala, posti, tagli } = e.data;
+    const { numero, W, H, scala, posti, tagli, finale } = e.data;
     try {
       const n = posti.length;
       const px = (v) => Math.round(v * scala);
@@ -50,6 +194,7 @@ function codiceCuciture() {
         const x1 = Math.min(W, px(p.espansa.x + p.espansa.w)), y1 = Math.min(H, px(p.espansa.y + p.espansa.h));
         const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
         const bitmap = await createImageBitmap(p.immagine);
+        if (finale) p.naturale = [bitmap.width, bitmap.height];
         const tela = new OffscreenCanvas(w, h);
         const g = tela.getContext('2d', { willReadFrequently: true });
         g.imageSmoothingQuality = 'high';
@@ -175,28 +320,27 @@ function codiceCuciture() {
       }
       self.postMessage({ numero, fase: 'cuciture', cuciture });
 
+      const misure = { costoCuciture: costoCuciture / Math.max(1, puntiCuciture), costoFasce: costoFasce / Math.max(1, puntiFasce), costoTaglio: costoTaglio / Math.max(1, puntiTaglio), rLarga };
+      if (finale && finale.W > W) {
+        // ---------- Il collage alla misura piena (18d) ----------
+        const tela = await allaMisuraPiena(strati, di, W, H, rLarga, rStretta, posti, finale, numero);
+        const blob = await tela.convertToBlob({ type: finale.tipo, quality: finale.qualita });
+        self.postMessage({ numero, fase: 'fatto', blob, misure });
+        return;
+      }
+
       // ---------- La sfumatura, in due bande ----------
       const fondo = new Float32Array(3 * W * H), pesoFondo = new Float32Array(W * H);
       const dettagli = new Float32Array(3 * W * H), pesoDettagli = new Float32Array(W * H);
       for (let k = 0; k < n; k++) {
         const s = strati[k], m = s.w * s.h;
-        // la maschera: 1 dove il punto è di questa foto
-        const maschera = new Float32Array(m);
-        for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) maschera[y * s.w + x] = di[(s.y0 + y) * W + s.x0 + x] === k ? 1 : 0;
-        const larga = sfoca(maschera, s.w, s.h, rLarga), stretta = sfoca(maschera, s.w, s.h, rStretta);
-        // verso il bordo della foto il suo peso scende a zero, così non c'è un gradino dove la foto finisce
-        const rampa = (x, y) => {
-          let d = Infinity;
-          if (s.x0 > 0) d = Math.min(d, x); if (s.x1 < W) d = Math.min(d, s.w - 1 - x);
-          if (s.y0 > 0) d = Math.min(d, y); if (s.y1 < H) d = Math.min(d, s.h - 1 - y);
-          return Math.min(1, (d + 0.5) / rLarga);
-        };
+        const { larga, stretta } = pesiDello(s, k, di, W, H, rLarga, rStretta);
         const canali = [0, 1, 2].map((c) => { const v = new Float32Array(m); for (let i = 0; i < m; i++) v[i] = s.px[i * 4 + c]; return v; });
         const bassi = canali.map((v) => sfoca(v, s.w, s.h, rLarga));
         for (let y = 0; y < s.h; y++) {
           for (let x = 0; x < s.w; x++) {
             const i = y * s.w + x, g = (s.y0 + y) * W + s.x0 + x;
-            const ra = rampa(x, y), wl = larga[i] * ra, ws = stretta[i] * ra;
+            const wl = larga[i], ws = stretta[i];
             if (wl > 0) { pesoFondo[g] += wl; for (let c = 0; c < 3; c++) fondo[c * W * H + g] += wl * bassi[c][i]; }
             if (ws > 0) { pesoDettagli[g] += ws; for (let c = 0; c < 3; c++) dettagli[c * W * H + g] += ws * (canali[c][i] - bassi[c][i]); }
           }
@@ -211,11 +355,13 @@ function codiceCuciture() {
       }
       const tela = new OffscreenCanvas(W, H);
       tela.getContext('2d').putImageData(uscita, 0, 0);
+      if (finale) {
+        const blob = await tela.convertToBlob({ type: finale.tipo, quality: finale.qualita });
+        self.postMessage({ numero, fase: 'fatto', blob, misure });
+        return;
+      }
       const immagine = tela.transferToImageBitmap();
-      self.postMessage({
-        numero, fase: 'fatto', immagine,
-        misure: { costoCuciture: costoCuciture / Math.max(1, puntiCuciture), costoFasce: costoFasce / Math.max(1, puntiFasce), costoTaglio: costoTaglio / Math.max(1, puntiTaglio), rLarga },
-      }, [immagine]);
+      self.postMessage({ numero, fase: 'fatto', immagine, misure }, [immagine]);
     } catch (errore) {
       self.postMessage({ numero, fase: 'errore', messaggio: String(errore && errore.message) });
     }
@@ -223,7 +369,7 @@ function codiceCuciture() {
 }
 
 // Un lavoratore per ogni composizione: se ne parte una nuova, quella vecchia si ferma subito
-const cuc = { lavoratore: null };
+const cuc = { lavoratore: null, finale: null, fineFinale: null };
 function cuciCollage(dati, suCuciture) {
   if (cuc.lavoratore) cuc.lavoratore.terminate();
   if (!('OffscreenCanvas' in window)) return Promise.resolve(null);
@@ -241,6 +387,29 @@ function cuciCollage(dati, suCuciture) {
     l.onerror = () => { l.terminate(); ok(null); };
     l.postMessage(dati);
   });
+}
+// Il collage alla misura piena, per salvarlo: un lavoratore suo, che la composizione non ferma
+function cuciFinale(dati, suAvanzamento) {
+  if (cuc.finale) cuc.finale.terminate();
+  if (!('OffscreenCanvas' in window)) return Promise.resolve(null);
+  const url = URL.createObjectURL(new Blob([`(${codiceCuciture})()`], { type: 'text/javascript' }));
+  const l = new Worker(url);
+  URL.revokeObjectURL(url);
+  cuc.finale = l;
+  return new Promise((ok) => {
+    const fine = (r) => { l.terminate(); if (cuc.finale === l) cuc.finale = null; ok(r); };
+    cuc.fineFinale = () => fine(null);
+    l.onmessage = (e) => {
+      if (e.data.fase === 'avanzamento') { suAvanzamento(e.data.quota); return; }
+      if (e.data.fase === 'cuciture') return;
+      fine(e.data.fase === 'fatto' ? e.data : null);
+    };
+    l.onerror = () => fine(null);
+    l.postMessage(dati);
+  });
+}
+function fermaFinale() {
+  if (cuc.finale && cuc.fineFinale) cuc.fineFinale();
 }
 function fermaCuciture() {
   if (cuc.lavoratore) cuc.lavoratore.terminate();

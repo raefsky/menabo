@@ -1063,6 +1063,11 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
 .tondo { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1.5px solid #8a8478; background: #fbf7ee; color: var(--grafite); font-size: 1.2rem; line-height: 1; cursor: pointer; }
 .tondo:hover, .tondo:focus-visible { background: #efe4cc; outline: 2px dashed var(--grafite-chiara); outline-offset: 2px; }
 .tondo:disabled { opacity: .35; cursor: default; }
+.azioni-collage { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.azioni-collage .chiudi { margin: 0; padding: .4rem .9rem; font-size: .92rem; }
+.azioni-collage .chiudi:disabled { opacity: .45; cursor: default; }
+.fatto-collage { font-size: .84rem; line-height: 1.35; margin: .7rem 0 0; color: var(--grafite); }
+.fatto-collage:empty, #collage-avanzamento:empty { display: none; }
 .nota-collage { font-size: .84rem; line-height: 1.35; color: var(--grafite-chiara); margin: .2rem 0 0; }
 
 /* Le diapositive nei loro telaietti, in fila sotto il vetro */

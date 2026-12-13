@@ -1077,6 +1077,11 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
 .tondo { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1.5px solid #8a8478; background: #fbf7ee; color: var(--grafite); font-size: 1.2rem; line-height: 1; cursor: pointer; }
 .tondo:hover, .tondo:focus-visible { background: #efe4cc; outline: 2px dashed var(--grafite-chiara); outline-offset: 2px; }
 .tondo:disabled { opacity: .35; cursor: default; }
+.azioni-collage { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.azioni-collage .chiudi { margin: 0; padding: .4rem .9rem; font-size: .92rem; }
+.azioni-collage .chiudi:disabled { opacity: .45; cursor: default; }
+.fatto-collage { font-size: .84rem; line-height: 1.35; margin: .7rem 0 0; color: var(--grafite); }
+.fatto-collage:empty, #collage-avanzamento:empty { display: none; }
 .nota-collage { font-size: .84rem; line-height: 1.35; color: var(--grafite-chiara); margin: .2rem 0 0; }
 
 /* Le diapositive nei loro telaietti, in fila sotto il vetro */
@@ -1371,6 +1376,11 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
       </div>
     </div>
     <p class="nota-collage" id="nota-collage"></p>
+    <div class="azioni-collage">
+      <button type="button" class="chiudi" id="cmd-altra-disposizione" disabled>Un'altra disposizione</button>
+      <button type="button" class="chiudi principale" id="cmd-salva-collage" disabled aria-haspopup="dialog">Salva il collage</button>
+    </div>
+    <p class="fatto-collage" id="fatto-collage" role="status"></p>
   </aside>
   <section class="serie-collage" aria-labelledby="serie-collage-nome">
     <p class="sotto-luminoso" id="serie-collage-nome">La serie<br><span id="conta-serie"></span></p>
@@ -1541,6 +1551,41 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
   </form>
 </dialog>
 
+<dialog class="scheda salva" id="scheda-collage" aria-labelledby="collage-salva-titolo">
+  <h2 id="collage-salva-titolo">Salva il collage</h2>
+  <form method="dialog" id="modulo-collage">
+    <label class="etichetta-campo" for="collage-nome">Nome</label>
+    <div class="campo-nome">
+      <input type="text" id="collage-nome" autocomplete="off" spellcheck="false" maxlength="120">
+      <span id="collage-estensione">.jpg</span>
+    </div>
+    <fieldset class="scelta-parole" id="collage-destino" hidden>
+      <legend>Cartella</legend>
+    </fieldset>
+    <fieldset class="scelta-parole">
+      <legend>Formato</legend>
+      <label><input type="radio" name="formato-collage" value="jpg" checked><span>JPG</span></label>
+      <label><input type="radio" name="formato-collage" value="png"><span>PNG</span></label>
+      <label><input type="radio" name="formato-collage" value="webp" id="collage-webp"><span>WebP</span></label>
+    </fieldset>
+    <fieldset class="scelta-parole" id="collage-qualita">
+      <legend>Qualità</legend>
+      <label><input type="radio" name="qualita-collage" value="leggera"><span>Leggera</span></label>
+      <label><input type="radio" name="qualita-collage" value="buona" checked><span>Buona</span></label>
+      <label><input type="radio" name="qualita-collage" value="massima"><span>Massima</span></label>
+    </fieldset>
+    <p class="dove" id="collage-dove"></p>
+    <p class="peso" id="collage-avanzamento" aria-live="polite"></p>
+    <p class="nota">Il collage è un file nuovo. Le foto da cui nasce restano com'erano.</p>
+    <p class="errore" id="collage-errore" role="alert" hidden></p>
+    <div class="scelte">
+      <button class="chiudi principale" id="cmd-salva-collage-ora" value="salva">Salva il collage</button>
+      <button type="button" class="chiudi" id="cmd-collage-altra-cartella" hidden>Scegli un'altra cartella</button>
+      <button class="chiudi" value="lascia">Lascia stare</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog class="scheda timbro-scheda" id="scheda-timbro" aria-labelledby="timbro-titolo">
   <h2 id="timbro-titolo">Nuovo timbro</h2>
   <form method="dialog" id="modulo-timbro" novalidate>
@@ -1680,7 +1725,7 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
 
 <dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
   <h2 id="scheda-titolo">Menabò</h2>
-  <p class="versione">Versione 0.16.4</p>
+  <p class="versione">Versione 0.16.5</p>
   <p>Le tue immagini restano sul tuo computer. Menabò non invia nulla a nessuno, e dopo la prima apertura funziona anche senza internet.</p>
   <h3>Installare</h3>
   <p>Menabò si può installare, così ha la sua icona e si apre nella sua finestra. Su Chrome ed Edge clicca l'icona «Installa» nella barra dell'indirizzo. Su Safari, sul Mac: menu «File», poi «Aggiungi al Dock».</p>
@@ -4025,12 +4070,15 @@ function impronta(t, nuova = false) {
   return i;
 }
 
+// Da dove viene una copia: da una foto, o un collage da più foto
+const daDove = (c) => (c.collage ? `collage di ${c.nomeOrigine}` : `copia di ${c.nomeOrigine}`);
+
 function disegnaSegni(el, voce, nuovo = null) {
   el.querySelector('.segni')?.remove();
   // Una copia porta il segno del suo timbro, che non si toglie: è la strada che ha fatto
   if (voce.copia) {
     const t = timbri.find((x) => x.id === voce.copia.timbro);
-    el.setAttribute('aria-label', `${voce.nome}, copia di ${voce.copia.nomeOrigine}${t ? `, timbro ${t.nome}` : ''}`);
+    el.setAttribute('aria-label', `${voce.nome}, ${daDove(voce.copia)}${t ? `, timbro ${t.nome}` : ''}`);
     if (!t) return;
     const box = document.createElement('span');
     box.className = 'segni';
@@ -4067,7 +4115,7 @@ function disegnaSegniFoto(nuovo = null) {
     if (t) segniFoto.append(impronta(t));
     const di = document.createElement('span');
     di.className = 'in-progetto';
-    di.textContent = `copia di ${voce.copia.nomeOrigine}`;
+    di.textContent = daDove(voce.copia);
     segniFoto.append(di);
     return;
   }
@@ -5120,8 +5168,152 @@ function codiceCuciture() {
     return a;
   }
 
+  // I due pesi di una foto, sulla sua parte di foglio: 1 dove il punto è suo, sfumati in una fascia larga
+  // e in una stretta. Verso il bordo della foto il peso scende a zero: dove la foto finisce non c'è un gradino.
+  function pesiDello(s, k, di, W, H, rLarga, rStretta) {
+    const m = s.w * s.h;
+    const maschera = new Float32Array(m);
+    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) maschera[y * s.w + x] = di[(s.y0 + y) * W + s.x0 + x] === k ? 1 : 0;
+    const larga = sfoca(maschera, s.w, s.h, rLarga), stretta = sfoca(maschera, s.w, s.h, rStretta);
+    for (let y = 0; y < s.h; y++) {
+      for (let x = 0; x < s.w; x++) {
+        let d = Infinity;
+        if (s.x0 > 0) d = Math.min(d, x); if (s.x1 < W) d = Math.min(d, s.w - 1 - x);
+        if (s.y0 > 0) d = Math.min(d, y); if (s.y1 < H) d = Math.min(d, s.h - 1 - y);
+        const ra = Math.min(1, (d + 0.5) / rLarga), i = y * s.w + x;
+        larga[i] *= ra; stretta[i] *= ra;
+      }
+    }
+    return { larga, stretta };
+  }
+
+  // Un valore fra quattro punti vicini
+  function bilineare(v, w, h, x, y) {
+    x = Math.min(w - 1, Math.max(0, x)); y = Math.min(h - 1, Math.max(0, y));
+    const x0 = Math.floor(x), y0 = Math.floor(y), x1 = Math.min(w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1);
+    const fx = x - x0, fy = y - y0;
+    const a = v[y0 * w + x0] + (v[y0 * w + x1] - v[y0 * w + x0]) * fx;
+    const b = v[y1 * w + x0] + (v[y1 * w + x1] - v[y1 * w + x0]) * fx;
+    return a + (b - a) * fy;
+  }
+
+  // Alla misura piena. Le cuciture e tutto quello che cambia piano si calcolano sulla misura di lavoro;
+  // alla misura piena servono solo i dettagli fini, presi dalle foto vere.
+  // Il collage è: la parte morbida, ingrandita, più i pixel di ogni foto per il suo peso stretto, ingrandito.
+  // Si fa a strisce, così la memoria resta poca anche per i fogli grandi.
+  async function allaMisuraPiena(strati, di, W, H, rLarga, rStretta, posti, finale, numero) {
+    const n = strati.length;
+    const pesoFondo = new Float32Array(W * H), pesoDettagli = new Float32Array(W * H);
+    const pesi = strati.map((s, k) => {
+      const p = pesiDello(s, k, di, W, H, rLarga, rStretta);
+      for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
+        const i = y * s.w + x, g = (s.y0 + y) * W + s.x0 + x;
+        pesoFondo[g] += p.larga[i]; pesoDettagli[g] += p.stretta[i];
+      }
+      return p;
+    });
+    // la parte morbida: per ogni foto, la sua sfocatura per (peso largo − peso stretto)
+    const morbida = new Float32Array(3 * W * H);
+    const strette = [];
+    for (let k = 0; k < n; k++) {
+      const s = strati[k], m = s.w * s.h, { larga, stretta } = pesi[k];
+      for (let c = 0; c < 3; c++) {
+        const v = new Float32Array(m);
+        for (let i = 0; i < m; i++) v[i] = s.px[i * 4 + c];
+        const basso = sfoca(v, s.w, s.h, rLarga);
+        for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
+          const i = y * s.w + x, g = (s.y0 + y) * W + s.x0 + x;
+          const a = larga[i] / (pesoFondo[g] || 1), b = stretta[i] / (pesoDettagli[g] || 1);
+          morbida[c * W * H + g] += (a - b) * basso[i];
+        }
+      }
+      for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
+        const i = y * s.w + x;
+        stretta[i] /= pesoDettagli[(s.y0 + y) * W + s.x0 + x] || 1;
+      }
+      strette.push(stretta);
+      s.px = null;
+      pesi[k] = null;
+    }
+    // le foto vere, già alla misura che serve: ogni striscia ne copia un pezzo
+    const Wf = finale.W, Hf = finale.H, fx = Wf / W, fy = Hf / H;
+    const foto = [];
+    for (let k = 0; k < n; k++) {
+      const p = posti[k], s = strati[k];
+      const pw = Math.max(1, Math.round(p.posa.w * finale.scala)), ph = Math.max(1, Math.round(p.posa.h * finale.scala));
+      const riduci = pw < p.naturale[0] ? { resizeWidth: pw, resizeHeight: ph, resizeQuality: 'high' } : {};
+      const bitmap = await createImageBitmap(p.immagine, riduci);
+      foto.push({
+        bitmap, px: p.posa.x * finale.scala, py: p.posa.y * finale.scala, pw, ph,
+        X0: Math.floor(s.x0 * fx), X1: Math.min(Wf, Math.ceil(s.x1 * fx)), Y0: Math.floor(s.y0 * fy), Y1: Math.min(Hf, Math.ceil(s.y1 * fy)),
+      });
+    }
+    const tela = new OffscreenCanvas(Wf, Hf);
+    const g = tela.getContext('2d');
+    const ALTA = 128;
+    const pezzo = new OffscreenCanvas(Wf, ALTA);
+    const gp = pezzo.getContext('2d', { willReadFrequently: true });
+    gp.imageSmoothingQuality = 'high';
+    const canaliMorbidi = [0, 1, 2].map((c) => morbida.subarray(c * W * H, (c + 1) * W * H));
+    const colA = new Int32Array(Wf), colB = new Int32Array(Wf), colT = new Float32Array(Wf);
+    for (let X = 0; X < Wf; X++) {
+      const lx = Math.min(W - 1, Math.max(0, (X + 0.5) / fx - 0.5));
+      colA[X] = Math.floor(lx); colB[X] = Math.min(W - 1, colA[X] + 1); colT[X] = lx - colA[X];
+    }
+    let ultimo = 0;
+    for (let Y0 = 0; Y0 < Hf; Y0 += ALTA) {
+      const hs = Math.min(ALTA, Hf - Y0);
+      const somma = new Float32Array(3 * Wf * hs);
+      // la parte morbida, ingrandita
+      for (let y = 0; y < hs; y++) {
+        const ly = Math.min(H - 1, Math.max(0, (Y0 + y + 0.5) / fy - 0.5));
+        const ya = Math.floor(ly), yb = Math.min(H - 1, ya + 1), ty = ly - ya;
+        for (let X = 0; X < Wf; X++) {
+          const xa = colA[X], xb = colB[X], tx = colT[X], o = y * Wf + X;
+          for (let c = 0; c < 3; c++) {
+            const v = canaliMorbidi[c];
+            const a = v[ya * W + xa] + (v[ya * W + xb] - v[ya * W + xa]) * tx;
+            const b = v[yb * W + xa] + (v[yb * W + xb] - v[yb * W + xa]) * tx;
+            somma[c * Wf * hs + o] = a + (b - a) * ty;
+          }
+        }
+      }
+      // i pixel delle foto, per il loro peso stretto
+      for (let k = 0; k < n; k++) {
+        const f = foto[k], s = strati[k];
+        const ya = Math.max(Y0, f.Y0), yb = Math.min(Y0 + hs, f.Y1);
+        if (ya >= yb) continue;
+        const rw = f.X1 - f.X0;
+        gp.clearRect(0, 0, rw, hs);
+        gp.drawImage(f.bitmap, f.px - f.X0, f.py - Y0, f.pw, f.ph);
+        const dati = gp.getImageData(0, 0, rw, hs).data;
+        for (let Y = ya; Y < yb; Y++) {
+          const ly = (Y + 0.5) / fy - 0.5 - s.y0, y = Y - Y0;
+          for (let X = f.X0; X < f.X1; X++) {
+            const b = bilineare(strette[k], s.w, s.h, (X + 0.5) / fx - 0.5 - s.x0, ly);
+            if (b <= 0) continue;
+            const q = (y * rw + X - f.X0) * 4, o = y * Wf + X;
+            somma[o] += b * dati[q];
+            somma[Wf * hs + o] += b * dati[q + 1];
+            somma[2 * Wf * hs + o] += b * dati[q + 2];
+          }
+        }
+      }
+      const uscita = new ImageData(Wf, hs);
+      for (let o = 0; o < Wf * hs; o++) {
+        for (let c = 0; c < 3; c++) uscita.data[o * 4 + c] = somma[c * Wf * hs + o];
+        uscita.data[o * 4 + 3] = 255;
+      }
+      g.putImageData(uscita, 0, Y0);
+      const quota = Math.floor(((Y0 + hs) / Hf) * 100);
+      if (quota >= ultimo + 5 || Y0 + hs >= Hf) { ultimo = quota; self.postMessage({ numero, fase: 'avanzamento', quota }); }
+    }
+    for (const f of foto) f.bitmap.close();
+    return tela;
+  }
+
   self.onmessage = async (e) => {
-    const { numero, W, H, scala, posti, tagli } = e.data;
+    const { numero, W, H, scala, posti, tagli, finale } = e.data;
     try {
       const n = posti.length;
       const px = (v) => Math.round(v * scala);
@@ -5132,6 +5324,7 @@ function codiceCuciture() {
         const x1 = Math.min(W, px(p.espansa.x + p.espansa.w)), y1 = Math.min(H, px(p.espansa.y + p.espansa.h));
         const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
         const bitmap = await createImageBitmap(p.immagine);
+        if (finale) p.naturale = [bitmap.width, bitmap.height];
         const tela = new OffscreenCanvas(w, h);
         const g = tela.getContext('2d', { willReadFrequently: true });
         g.imageSmoothingQuality = 'high';
@@ -5257,28 +5450,27 @@ function codiceCuciture() {
       }
       self.postMessage({ numero, fase: 'cuciture', cuciture });
 
+      const misure = { costoCuciture: costoCuciture / Math.max(1, puntiCuciture), costoFasce: costoFasce / Math.max(1, puntiFasce), costoTaglio: costoTaglio / Math.max(1, puntiTaglio), rLarga };
+      if (finale && finale.W > W) {
+        // ---------- Il collage alla misura piena (18d) ----------
+        const tela = await allaMisuraPiena(strati, di, W, H, rLarga, rStretta, posti, finale, numero);
+        const blob = await tela.convertToBlob({ type: finale.tipo, quality: finale.qualita });
+        self.postMessage({ numero, fase: 'fatto', blob, misure });
+        return;
+      }
+
       // ---------- La sfumatura, in due bande ----------
       const fondo = new Float32Array(3 * W * H), pesoFondo = new Float32Array(W * H);
       const dettagli = new Float32Array(3 * W * H), pesoDettagli = new Float32Array(W * H);
       for (let k = 0; k < n; k++) {
         const s = strati[k], m = s.w * s.h;
-        // la maschera: 1 dove il punto è di questa foto
-        const maschera = new Float32Array(m);
-        for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) maschera[y * s.w + x] = di[(s.y0 + y) * W + s.x0 + x] === k ? 1 : 0;
-        const larga = sfoca(maschera, s.w, s.h, rLarga), stretta = sfoca(maschera, s.w, s.h, rStretta);
-        // verso il bordo della foto il suo peso scende a zero, così non c'è un gradino dove la foto finisce
-        const rampa = (x, y) => {
-          let d = Infinity;
-          if (s.x0 > 0) d = Math.min(d, x); if (s.x1 < W) d = Math.min(d, s.w - 1 - x);
-          if (s.y0 > 0) d = Math.min(d, y); if (s.y1 < H) d = Math.min(d, s.h - 1 - y);
-          return Math.min(1, (d + 0.5) / rLarga);
-        };
+        const { larga, stretta } = pesiDello(s, k, di, W, H, rLarga, rStretta);
         const canali = [0, 1, 2].map((c) => { const v = new Float32Array(m); for (let i = 0; i < m; i++) v[i] = s.px[i * 4 + c]; return v; });
         const bassi = canali.map((v) => sfoca(v, s.w, s.h, rLarga));
         for (let y = 0; y < s.h; y++) {
           for (let x = 0; x < s.w; x++) {
             const i = y * s.w + x, g = (s.y0 + y) * W + s.x0 + x;
-            const ra = rampa(x, y), wl = larga[i] * ra, ws = stretta[i] * ra;
+            const wl = larga[i], ws = stretta[i];
             if (wl > 0) { pesoFondo[g] += wl; for (let c = 0; c < 3; c++) fondo[c * W * H + g] += wl * bassi[c][i]; }
             if (ws > 0) { pesoDettagli[g] += ws; for (let c = 0; c < 3; c++) dettagli[c * W * H + g] += ws * (canali[c][i] - bassi[c][i]); }
           }
@@ -5293,11 +5485,13 @@ function codiceCuciture() {
       }
       const tela = new OffscreenCanvas(W, H);
       tela.getContext('2d').putImageData(uscita, 0, 0);
+      if (finale) {
+        const blob = await tela.convertToBlob({ type: finale.tipo, quality: finale.qualita });
+        self.postMessage({ numero, fase: 'fatto', blob, misure });
+        return;
+      }
       const immagine = tela.transferToImageBitmap();
-      self.postMessage({
-        numero, fase: 'fatto', immagine,
-        misure: { costoCuciture: costoCuciture / Math.max(1, puntiCuciture), costoFasce: costoFasce / Math.max(1, puntiFasce), costoTaglio: costoTaglio / Math.max(1, puntiTaglio), rLarga },
-      }, [immagine]);
+      self.postMessage({ numero, fase: 'fatto', immagine, misure }, [immagine]);
     } catch (errore) {
       self.postMessage({ numero, fase: 'errore', messaggio: String(errore && errore.message) });
     }
@@ -5305,7 +5499,7 @@ function codiceCuciture() {
 }
 
 // Un lavoratore per ogni composizione: se ne parte una nuova, quella vecchia si ferma subito
-const cuc = { lavoratore: null };
+const cuc = { lavoratore: null, finale: null, fineFinale: null };
 function cuciCollage(dati, suCuciture) {
   if (cuc.lavoratore) cuc.lavoratore.terminate();
   if (!('OffscreenCanvas' in window)) return Promise.resolve(null);
@@ -5323,6 +5517,29 @@ function cuciCollage(dati, suCuciture) {
     l.onerror = () => { l.terminate(); ok(null); };
     l.postMessage(dati);
   });
+}
+// Il collage alla misura piena, per salvarlo: un lavoratore suo, che la composizione non ferma
+function cuciFinale(dati, suAvanzamento) {
+  if (cuc.finale) cuc.finale.terminate();
+  if (!('OffscreenCanvas' in window)) return Promise.resolve(null);
+  const url = URL.createObjectURL(new Blob([`(${codiceCuciture})()`], { type: 'text/javascript' }));
+  const l = new Worker(url);
+  URL.revokeObjectURL(url);
+  cuc.finale = l;
+  return new Promise((ok) => {
+    const fine = (r) => { l.terminate(); if (cuc.finale === l) cuc.finale = null; ok(r); };
+    cuc.fineFinale = () => fine(null);
+    l.onmessage = (e) => {
+      if (e.data.fase === 'avanzamento') { suAvanzamento(e.data.quota); return; }
+      if (e.data.fase === 'cuciture') return;
+      fine(e.data.fase === 'fatto' ? e.data : null);
+    };
+    l.onerror = () => fine(null);
+    l.postMessage(dati);
+  });
+}
+function fermaFinale() {
+  if (cuc.finale && cuc.fineFinale) cuc.fineFinale();
 }
 function fermaCuciture() {
   if (cuc.lavoratore) cuc.lavoratore.terminate();
@@ -5419,11 +5636,19 @@ function posaNellaCasella(f, c, W, H) {
   };
 }
 
-function disponiCollage(foto, W, H, seme = 1) {
+// L'impronta di una disposizione: dove sta ogni foto, a grandi linee. Due disposizioni con la stessa impronta
+// si vedono uguali.
+function improntaDisposizione(posti, W, H) {
+  const q = (v, t) => Math.round((v / t) * 12);
+  return posti.map((p) => `${p.i}:${q(p.cella.x, W)},${q(p.cella.y, H)},${q(p.cella.w, W)},${q(p.cella.h, H)}`).sort().join(' ');
+}
+
+// «evita»: le impronte delle disposizioni già viste. Se ce n'è una diversa, vince la migliore fra quelle diverse.
+function disponiCollage(foto, W, H, seme = 1, evita = []) {
   const r = casoDisposizione(seme);
   const formaFoto = (f) => Math.log(f.w / f.h);
   const ordinate = foto.slice().sort((a, b) => formaFoto(a) - formaFoto(b));
-  let meglio = null;
+  let meglio = null, meglioNuova = null;
   for (let prova = 0; prova < PROVE_DISPOSIZIONE; prova++) {
     const { caselle, tagli } = tagliaFoglio(foto.length, W, H, r);
     // le foto più larghe nelle caselle più larghe
@@ -5450,8 +5675,11 @@ function disponiCollage(foto, W, H, seme = 1) {
     const media = aree.reduce((a, b) => a + b, 0) / aree.length;
     costo += 0.8 * Math.sqrt(aree.reduce((a, b) => a + (b - media) ** 2, 0) / aree.length);
     if (!meglio || costo < meglio.costo) meglio = { costo, posti, tagli };
+    if (evita.length && (!meglioNuova || costo < meglioNuova.costo) && !evita.includes(improntaDisposizione(posti, W, H))) meglioNuova = { costo, posti, tagli };
   }
-  return meglio;
+  const scelta = evita.length && meglioNuova ? meglioNuova : meglio;
+  scelta.impronta = improntaDisposizione(scelta.posti, W, H);
+  return scelta;
 }
 
 // ---- 77-luminoso.js
@@ -5459,7 +5687,7 @@ function disponiCollage(foto, W, H, seme = 1) {
 // 18a: si entra, si guardano le foto, si scelgono le migliori, si decide la misura.
 // 18b: i volti, la parte importante di ogni foto e la disposizione, che si vede comporre.
 // 18c: le cuciture e la sfumatura, prima in anteprima e poi alla misura dello schermo.
-// Il salvataggio arriva con la 18d.
+// 18d: un'altra disposizione e il salvataggio (in 77-stampa.js).
 const luminoso = document.getElementById('luminoso');
 const cmdCollage = document.getElementById('cmd-collage');
 const vetro = document.getElementById('vetro');
@@ -5494,7 +5722,8 @@ const lum = {
   apertoDa: null,     // da dove si è entrati, per tornarci
   lavoratore: null,
   composizione: 0,    // cresce a ogni nuova composizione: quella vecchia si ferma
-  disposizione: 0,    // quale disposizione: «Un'altra disposizione» (18d) la cambierà
+  disposizione: 0,    // quale disposizione: «Un'altra disposizione» la cambia
+  viste: [],          // le impronte delle disposizioni già mostrate per queste foto
   senzaModello: false,
 };
 
@@ -5611,6 +5840,8 @@ function apriLuminoso(voci, sottotitolo, apertoDa) {
   lum.guardate = false;
   lum.senzaModello = false;
   lum.disponibili = 0;
+  lum.disposizione = 0;
+  lum.viste = [];
   lum.apertoDa = apertoDa;
   // Una serie molto lunga: si guardano 100 foto, prese a intervalli regolari
   lum.voci = voci.length <= SERIE_MASSIMA ? voci : Array.from({ length: SERIE_MASSIMA }, (_, i) => voci[Math.floor(i * voci.length / SERIE_MASSIMA)]);
@@ -5623,6 +5854,14 @@ function apriLuminoso(voci, sottotitolo, apertoDa) {
   faseDiario(0);
   scelteCollage.textContent = '';
   notaCollage.textContent = '';
+  // niente del collage di prima: si ricomincia da un foglio bianco
+  delete foglioCollage.dataset.composto;
+  delete foglioCollage.dataset.affinato;
+  document.getElementById('tela-collage').classList.remove('vista');
+  foglioCollage.classList.remove('sfumato');
+  cmdSalvaCollage.disabled = true;
+  cmdAltraDisposizione.disabled = true;
+  fattoCollage.textContent = '';
   aggiornaContatoreCollage();
 
   document.body.classList.add('luminoso');
@@ -5951,7 +6190,7 @@ cmdPiuFoto.addEventListener('click', () => {
 const calmoCollage = matchMedia('(prefers-reduced-motion: reduce)');
 const attesaCollage = (ms) => new Promise((ok) => setTimeout(ok, calmoCollage.matches ? 0 : ms));
 
-async function componiCollage() {
+async function componiCollage(altra = false) {
   const mio = ++lum.composizione;
   const vivo = () => lum.aperto && mio === lum.composizione;
   const scelte = lum.scelte.slice();
@@ -5963,6 +6202,9 @@ async function componiCollage() {
   document.getElementById('cuciture-collage').classList.remove('vista');
   document.getElementById('cuciture-collage').textContent = '';
   foglioCollage.classList.remove('sfumato');
+  cmdSalvaCollage.disabled = true;
+  fattoCollage.textContent = '';
+  cmdAltraDisposizione.disabled = scelte.length < FOTO_MINIME;
   if (scelte.length < FOTO_MINIME) { faseDiario(1, true); statoDiario.textContent = ''; return; }
 
   // 1. I volti e la parte importante, una foto alla volta, nel lavoratore
@@ -5990,7 +6232,9 @@ async function componiCollage() {
   statoDiario.textContent = 'Dispongo le foto sul foglio';
   const [W, H] = lum.misura;
   const foto = scelte.map((i) => ({ i, w: lum.esame[i].w, h: lum.esame[i].h, volti: lum.esame[i].volti, parte: lum.esame[i].parte }));
-  const { posti, tagli } = disponiCollage(foto, W, H, 1 + lum.disposizione);
+  const { posti, tagli, impronta } = disponiCollage(foto, W, H, 1 + lum.disposizione, altra ? lum.viste : []);
+  // le disposizioni già viste si ricordano finché si chiede «Un'altra»; finite quelle diverse, si ricomincia
+  lum.viste = altra && !lum.viste.includes(impronta) ? [...lum.viste, impronta] : [impronta];
   lum.posti = posti;
   lum.tagli = tagli;
   const pc = (v, tot) => `${(v / tot) * 100}%`;
@@ -6083,9 +6327,12 @@ async function componiCollage() {
   annuncio.textContent = `${frase} Le cuciture sono sfumate: ora lo rifinisco.`;
   // la stessa composizione, alla misura dello schermo e dalle foto vere: si affina
   const dpr = window.devicePixelRatio || 1;
-  const rifinito = await cuciCollage(await lavoro(Math.min(W, largo * dpr, 2400), true), () => {});
+  const datiRifiniti = await lavoro(Math.min(W, largo * dpr, 2400), true);
+  const rifinito = await cuciCollage(datiRifiniti, () => {});
   if (!vivo()) return;
   if (rifinito) mostraTela(rifinito);
+  lum.larghezzaRifinita = datiRifiniti.W; // il collage salvato avrà le stesse cuciture
+  cmdSalvaCollage.disabled = false;
   faseDiario(5);
   statoDiario.textContent = 'Il collage è pronto.';
   foglioCollage.dataset.affinato = 'si';
@@ -6115,6 +6362,233 @@ function mostraTela(r) {
   document.getElementById('cuciture-collage').classList.remove('vista');
   foglioCollage.classList.add('sfumato');
 }
+
+// ---- 77-stampa.js
+// Il collage si salva (tappa 18d, decisione D42).
+// Nella cartella da dove vengono le foto, nella sua sottocartella «Menabò», come le altre copie.
+// Se le foto vengono da più cartelle, si propone quella che ne ha date di più: la scheda lo dice e si può cambiare.
+// Il collage si rifà alla misura piena, nel lavoratore delle cuciture; poi si scrive, e Menabò lo ricorda tra le copie.
+const schedaCollage = document.getElementById('scheda-collage');
+const collageNome = document.getElementById('collage-nome');
+const collageEstensione = document.getElementById('collage-estensione');
+const collageDestino = document.getElementById('collage-destino');
+const collageQualita = document.getElementById('collage-qualita');
+const collageDove = document.getElementById('collage-dove');
+const collageAvanzamento = document.getElementById('collage-avanzamento');
+const collageErrore = document.getElementById('collage-errore');
+const cmdSalvaCollage = document.getElementById('cmd-salva-collage');
+const cmdSalvaCollageOra = document.getElementById('cmd-salva-collage-ora');
+const cmdCollageAltraCartella = document.getElementById('cmd-collage-altra-cartella');
+const cmdAltraDisposizione = document.getElementById('cmd-altra-disposizione');
+const fattoCollage = document.getElementById('fatto-collage');
+
+const stampa = { destini: [], altra: null, salvando: false };
+
+if (!scriveWebP) document.getElementById('collage-webp').closest('label').remove();
+const sceltaCollage = (nome) => schedaCollage.querySelector(`input[name="${nome}"]:checked`).value;
+
+// Il nome proposto: «collage» e il nome del progetto o della cartella
+function nomeDelCollage() {
+  const m = /«(.+)»/.exec(document.getElementById('luminoso-sotto').textContent);
+  return m ? `collage ${m[1]}` : 'collage';
+}
+
+// Le cartelle da cui vengono le foto del collage, dalla più usata
+async function cartelleDelCollage() {
+  const gruppi = [];
+  for (const p of lum.posti) {
+    const c = lum.voci[p.i].cartella;
+    if (!c) continue;
+    let g = null;
+    for (const x of gruppi) {
+      try { if (x.radice === c || await x.radice.isSameEntry(c)) { g = x; break; } } catch { /* si conta a parte */ }
+    }
+    if (g) g.quante++;
+    else gruppi.push({ radice: c, sotto: CARTELLA_COPIE, quante: 1 });
+  }
+  return gruppi.sort((a, b) => b.quante - a.quante);
+}
+
+function destinoCollage() {
+  if (stampa.altra) return { radice: stampa.altra, sotto: null };
+  const r = collageDestino.querySelector('input:checked');
+  return stampa.destini[r ? Number(r.value) : 0] || { radice: null, sotto: null };
+}
+
+function diciDoveCollage() {
+  const d = destinoCollage();
+  const [W, H] = lum.misura;
+  collageDove.textContent = (d.radice ? `Nasce ${doveInParole(d)}.` : 'Il browser lo mette nella cartella dei Download.') + ` Misura ${W} × ${H} pixel.`;
+}
+
+function erroreCollage(frase, conAltraCartella) {
+  collageErrore.textContent = frase;
+  collageErrore.hidden = !frase;
+  cmdCollageAltraCartella.hidden = !conAltraCartella;
+}
+
+function aggiornaFormatoCollage() {
+  const uscita = USCITE[sceltaCollage('formato-collage')];
+  collageEstensione.textContent = '.' + uscita.estensione;
+  collageQualita.hidden = !uscita.qualita;
+}
+
+async function apriSchedaCollage() {
+  if (!lum.aperto || !foglioCollage.dataset.affinato || schedaCollage.open) return;
+  stampa.altra = null;
+  stampa.destini = await cartelleDelCollage();
+  collageDestino.querySelectorAll('label').forEach((l) => l.remove());
+  stampa.destini.forEach((d, i) => {
+    const l = document.createElement('label');
+    const r = document.createElement('input');
+    r.type = 'radio'; r.name = 'destino-collage'; r.value = i; r.checked = i === 0;
+    const parola = document.createElement('span');
+    parola.textContent = `${d.radice.name} · ${d.quante === 1 ? 'una foto' : `${d.quante} foto`}`;
+    l.append(r, parola);
+    collageDestino.append(l);
+  });
+  collageDestino.hidden = stampa.destini.length < 2;
+  collageNome.value = nomeDelCollage();
+  // si riparte sempre da JPG, buona qualità: per un collage di foto è la scelta giusta
+  schedaCollage.querySelector('input[name="formato-collage"][value="jpg"]').checked = true;
+  schedaCollage.querySelector('input[name="qualita-collage"][value="buona"]').checked = true;
+  aggiornaFormatoCollage();
+  diciDoveCollage();
+  erroreCollage('', false);
+  collageAvanzamento.textContent = '';
+  cmdSalvaCollageOra.disabled = false;
+  schedaCollage.showModal();
+  collageNome.focus();
+  collageNome.select();
+}
+cmdSalvaCollage.addEventListener('click', apriSchedaCollage);
+
+schedaCollage.addEventListener('change', (e) => {
+  if (e.target.name === 'destino-collage') { diciDoveCollage(); erroreCollage('', false); }
+  if (e.target.name === 'formato-collage') aggiornaFormatoCollage();
+});
+// Chiudere la scheda ferma il lavoro a metà: non resta nessun file
+schedaCollage.addEventListener('close', () => {
+  fermaFinale();
+  if (lum.aperto) cmdSalvaCollage.focus({ focusVisible: daTastiera });
+});
+document.getElementById('modulo-collage').addEventListener('submit', (e) => {
+  if (e.submitter && e.submitter.value === 'lascia') return;
+  e.preventDefault();
+  salvaCollage();
+});
+cmdCollageAltraCartella.addEventListener('click', async () => {
+  let scelta;
+  try {
+    scelta = await window.showDirectoryPicker({ id: 'menabo-copie', mode: 'readwrite' });
+  } catch (errore) {
+    if (errore && errore.name === 'AbortError') return;
+    erroreCollage('Non riesco ad aprire quella cartella. Prova a sceglierne un\'altra.', true);
+    return;
+  }
+  stampa.altra = scelta;
+  diciDoveCollage();
+  salvaCollage();
+});
+
+// Il collage alla misura piena: le stesse cuciture viste sullo schermo, e i dettagli dalle foto vere
+async function collageAllaMisuraPiena(formato, qualita) {
+  const uscita = USCITE[formato];
+  const [W, H] = lum.misura;
+  const Wl = lum.larghezzaRifinita, scala = Wl / W;
+  const posti = [];
+  for (const p of lum.posti) posti.push({ immagine: await lum.voci[p.i].prendi(), posa: p.posa, espansa: p.espansa, protetto: p.protetto, cella: p.cella });
+  const dati = {
+    numero: 0, W: Wl, H: Math.max(16, Math.round(H * scala)), scala, posti, tagli: lum.tagli,
+    finale: { W, H, scala: 1, tipo: uscita.tipo, qualita: uscita.qualita ? QUALITA[qualita] : undefined },
+  };
+  collageAvanzamento.textContent = 'Preparo il collage alla misura piena…';
+  const r = await cuciFinale(dati, (quota) => { collageAvanzamento.textContent = `Preparo il collage alla misura piena: ${quota}%`; });
+  if (!r || !r.blob) return null;
+  if (r.blob.type !== uscita.tipo) throw new ProblemaSalvando('codifica');
+  return r.blob; // il collage nasce nuovo dai pixel: non porta dati della fotocamera
+}
+
+async function salvaCollage() {
+  if (stampa.salvando) return;
+  const formato = sceltaCollage('formato-collage');
+  const uscita = USCITE[formato];
+  const base = pulisciNome(collageNome.value, uscita.estensione) || 'collage';
+  collageNome.value = base;
+  stampa.salvando = true;
+  cmdSalvaCollageOra.disabled = true;
+  erroreCollage('', false);
+  // il permesso si chiede subito, finché il clic è fresco
+  const destino = destinoCollage();
+  const permesso = destino.radice ? permessoDiScrivere(destino.radice).catch(() => false) : null;
+  try {
+    let blob;
+    try { blob = await collageAllaMisuraPiena(formato, sceltaCollage('qualita-collage')); } catch (errore) {
+      if (errore instanceof ProblemaSalvando) throw errore;
+      throw new ProblemaSalvando('codifica');
+    }
+    if (!schedaCollage.open) return; // «Lascia stare» mentre lavorava
+    if (!blob) throw new ProblemaSalvando('grande');
+    if (permesso && !(await permesso)) throw new ProblemaSalvando('permesso');
+    collageAvanzamento.textContent = '';
+    if (!destino.radice) {
+      const nome = `${base}.${uscita.estensione}`;
+      scarica(nome, blob);
+      schedaCollage.close();
+      fattoCollage.textContent = `Fatto. Il file ${nome} è nella cartella dei Download.`;
+      return;
+    }
+    const scritta = await scriviCopia(base, uscita.estensione, blob, destino);
+    await registraCollage(scritta);
+    schedaCollage.close();
+    fattoCollage.textContent = `Fatto. Il file ${scritta.nome} è ${doveInParole(destino)}.`;
+  } catch (errore) {
+    collageAvanzamento.textContent = '';
+    const tipo = errore instanceof ProblemaSalvando ? errore.tipo : 'interrotta';
+    if (tipo === 'grande') {
+      erroreCollage('Il collage a questa misura è troppo grande per questo browser. Prova una misura più piccola.', false);
+    } else {
+      const puoiScegliere = 'showDirectoryPicker' in window && tipo !== 'nomi' && tipo !== 'codifica';
+      erroreCollage(FRASI_ERRORE[tipo]((destino.radice || {}).name || ''), puoiScegliere);
+    }
+  } finally {
+    stampa.salvando = false;
+    cmdSalvaCollageOra.disabled = false;
+  }
+}
+
+// Menabò ricorda il collage tra le copie, con l'elenco delle foto da cui nasce (D34)
+async function registraCollage(scritta) {
+  const fonti = lum.posti.map((p) => ({ chiave: lum.voci[p.i].chiave, nome: lum.voci[p.i].nome }));
+  const c = {
+    cartella: scritta.cartella,
+    nome: scritta.nome,
+    peso: scritta.peso,
+    data: scritta.data,
+    origine: null,
+    nomeOrigine: fonti.length === 1 ? 'una foto' : `${fonti.length} foto`,
+    collage: fonti,
+    timbro: null,
+    forma: null,
+    w: lum.misura[0],
+    h: lum.misura[1],
+    quando: Date.now(),
+  };
+  const id = await archivio.metti('copie', c);
+  c.id = id !== undefined ? id : `m${++soloInMemoria}`;
+  copie.push(c);
+  dopoCambioCopie();
+  return c;
+}
+
+// ---------- Un'altra disposizione ----------
+cmdAltraDisposizione.addEventListener('click', () => {
+  if (!lum.aperto || lum.scelte.length < FOTO_MINIME) return;
+  lum.disposizione++;
+  fattoCollage.textContent = '';
+  annuncio.textContent = 'Provo un\'altra disposizione.';
+  componiCollage(true);
+});
 
 // ---- 77-volti.js
 // I volti e la parte importante di ogni foto del collage (tappa 18b, decisione D40).

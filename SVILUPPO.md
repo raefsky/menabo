@@ -203,6 +203,14 @@ node strumenti/prova-cuciture.mjs
 
 Le stesse otto foto di `strumenti/visi.mjs`. Le cuciture devono vedersi mentre si fanno e non passare su un volto né sulla parte importante piccola. Devono passare dove le foto si somigliano più che sul taglio dritto. Nel collage finito i volti restano come sono, e dove due foto si incontrano il salto di colore è molto più piccolo che con le foto solo accostate. Prova anche il cambio di misura e l'uscita a metà, e il movimento ridotto.
 
+Tappa 18d, un'altra disposizione e il salvataggio:
+
+```
+node strumenti/prova-salva-collage.mjs
+```
+
+Le stesse otto foto. «Un'altra disposizione» deve dare ogni volta una disposizione nuova. Il collage si salva alla misura piena nella sottocartella «Menabò», con il nome proposto, ed è lo stesso visto sullo schermo. Un secondo collage non copre il primo, e «Lascia stare» a metà non lascia file. Con un progetto che ha foto da due cartelle, la scheda propone quella che ne ha date di più e si può cambiare. Menabò deve ricordare il collage tra le copie.
+
 L'aggiornamento:
 
 ```
