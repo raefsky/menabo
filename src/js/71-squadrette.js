@@ -16,6 +16,7 @@ const LIBERA = Object.freeze({ nome: 'Libera' });
 
 function apriSquadrette(aperto) {
   if (aperto && !righello.hidden) apriRighello(false);
+  if (!aperto && proposteAperte) { proposteAperte = false; cmdProposte.setAttribute('aria-pressed', 'false'); fogliettoProposte.hidden = true; }
   squadrando = aperto;
   squadre.hidden = !aperto;
   formeEl.hidden = !aperto;

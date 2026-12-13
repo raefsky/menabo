@@ -148,7 +148,7 @@ function disegnaDopo() {
   dopo.dataset.gradi = o.gradi;
   dopo.dataset.larghezzaFinale = finali.w;
   dopo.dataset.altezzaFinale = finali.h;
-  if (squadrando) posizionaSquadre(o);
+  if (squadrando) { posizionaSquadre(o); aggiornaProposte(); }
   // Il righello segue la storia, anche quando si annulla
   if (!anteprima) gradi.value = o.gradi;
   gradiDetti.textContent = gradiInParole(o.gradi);

@@ -887,7 +887,8 @@ body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }
 .squadra-l.alto { left: 0; top: 0; cursor: nwse-resize; }
 .squadra-l.basso { right: 0; bottom: 0; cursor: nwse-resize; rotate: 180deg; }
 .forme {
-  position: absolute; left: 50%; bottom: 7.2rem; translate: -50% 0;
+  /* Centrata con i margini, non con "left: 50%": così può usare tutta la larghezza e non va a capo */
+  position: absolute; left: 0; right: 0; margin-inline: auto; width: max-content; bottom: 7.2rem;
   display: flex; align-items: center; gap: .8rem; max-width: calc(100% - 3rem);
   padding: .45rem 1.1rem .4rem;
   background: #d9cdb0; color: #3b3328;
@@ -899,12 +900,48 @@ body.disponendo.trascina-foto .foglio[aria-pressed="true"] { outline: none; }
 .titolo-forme { font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: #9e2f24; }
 .elenco-forme { display: flex; flex-wrap: wrap; gap: .3rem; }
 .forma {
+  white-space: nowrap;
   padding: .2rem .65rem; border: 1px solid rgba(59, 51, 40, .45); border-radius: 0; cursor: pointer;
   background: transparent; color: #3b3328; font-family: var(--comandi); font-size: .85rem; letter-spacing: .04em;
 }
 .forma[aria-checked="true"] { background: #3b3328; color: #efe6d2; border-color: #3b3328; }
 .forma:focus-visible { outline: 2px dashed #3b3328; outline-offset: 2px; }
 .misura-taglio { min-width: 8rem; font-family: var(--titoli); font-style: italic; font-size: 1rem; }
+/* Proposte e «Al suo posto» (D35): due nastri in fondo alla fila delle forme */
+.altri-attrezzi-forme { display: flex; gap: .3rem; padding-left: .8rem; border-left: 1px solid rgba(59, 51, 40, .3); }
+.nastro-forme {
+  white-space: nowrap;
+  padding: .2rem .65rem; border: 1px dashed rgba(59, 51, 40, .55); border-radius: 0; cursor: pointer;
+  background: transparent; color: #3b3328; font-family: var(--comandi); font-size: .85rem; letter-spacing: .04em;
+}
+.nastro-forme[aria-pressed="true"] { background: #9e2f24; border-style: solid; border-color: #9e2f24; color: #efe6d2; }
+.nastro-forme:focus-visible { outline: 2px dashed #3b3328; outline-offset: 2px; }
+.proposte {
+  position: absolute; left: 0; right: 0; margin-inline: auto; width: max-content; bottom: 10.8rem;
+  display: flex; align-items: center; gap: .8rem; max-width: calc(100% - 3rem);
+  padding: .5rem .9rem; background: rgba(20, 16, 14, .9); border: 1px solid rgba(239, 230, 210, .18);
+}
+.proposte[hidden] { display: none; }
+.banco-lavoro:has(.proposte:not([hidden])) { padding-bottom: 19rem; }
+body:has(#proposte:not([hidden])) .biglietto { bottom: 19.2rem; }
+.titolo-proposte { margin: 0; writing-mode: vertical-rl; rotate: 180deg; font-family: var(--comandi); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; color: var(--avorio-spento); }
+.elenco-proposte { display: flex; gap: .6rem; overflow-x: auto; }
+.proposta { padding: 0; border: 2px solid transparent; background: none; cursor: pointer; line-height: 0; }
+.proposta canvas { height: 5rem; width: auto; box-shadow: 0 .15rem .4rem rgba(0, 0, 0, .6); }
+.proposta:hover, .proposta:focus-visible { border-color: rgba(239, 230, 210, .6); outline: none; }
+.proposta[aria-pressed="true"] { border-color: var(--rosso); }
+.nessuna-proposta { display: none; margin: 0; font-family: var(--titoli); font-style: italic; color: var(--avorio-spento); }
+.proposte.vuoto .nessuna-proposta { display: block; }
+.al-suo-posto { width: auto; max-width: 92vw; }
+.tre-misure { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.6rem; margin-top: 1rem; }
+.tre-misure figure { margin: 0; display: flex; flex-direction: column; gap: .4rem; }
+.tre-misure canvas { display: block; box-shadow: 0 .1rem .35rem rgba(0, 0, 0, .3); }
+.tre-misure figcaption { font-family: var(--titoli); font-style: italic; font-size: .95rem; color: var(--grafite-chiara); }
+.riga-telefono { display: flex; align-items: center; gap: .6rem; width: 15rem; padding: .5rem; background: #fff; border: 1px solid rgba(59, 56, 51, .2); border-radius: .6rem; }
+.riga-telefono canvas { border-radius: .3rem; }
+.righe-finte { flex: 1; display: flex; flex-direction: column; gap: .35rem; }
+.righe-finte span { height: .45rem; border-radius: .2rem; background: rgba(59, 56, 51, .25); }
+.righe-finte span + span { width: 60%; background: rgba(59, 56, 51, .14); }
 .forme-timbro { margin: 1.2rem 0 0; padding: 0; border: 0; }
 .elenco-forme-timbro { list-style: none; margin: 0 0 .5rem; padding: 0; display: flex; flex-direction: column; gap: .2rem; }
 .elenco-forme-timbro[hidden] { display: none; }
