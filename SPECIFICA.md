@@ -113,18 +113,25 @@ Decidere cosa tagliare è la parte più scomoda del lavoro. In redazione si usav
 - **Proposte di taglio.** Per una forma, Menabò mette sul tavolo tre o quattro tagli possibili, calcolati dal contrasto e dai dettagli della foto, senza servizi esterni. Sono un aiuto: si sceglie e si rifinisce.
 - **Al suo posto.** La foto tagliata si vede alla grandezza in cui la vedrà chi la guarda, per esempio piccola come una copertina sul telefono.
 
-### 4.5 Collage (tappa a sé, dopo le altre)
+### 4.5 Collage (tappa 18, proposta: decisioni da D36 a D42)
 
-Il desiderio forte: comporre un collage da una serie di immagini, come un impaginatore sul suo menabò.
+Il desiderio forte: da una serie di foto, un'unica immagine dove le parti importanti di ciascuna stanno insieme e si fondono, senza bordi netti. Menabò fa quasi tutto da solo; a chi guarda resta il piacere di vederlo comporre e l'ultima parola.
 
-- Si scelgono le immagini dal filo o da un timbro.
-- Si parte da una griglia pronta (due, tre, quattro, sei riquadri) o si dispongono le foto a mano.
-- Si regolano spazio tra le foto, colore del fondo e misura finale, con misure pronte per gli usi più comuni (quadrata per le copertine, orizzontale per il blog).
-- Il collage si salva come immagine nuova, con le stesse regole di sicurezza del salvataggio.
+**Il modello (detto il 12 dicembre 2026).** Il comportamento deve essere molto vicino a quello di Microsoft AutoCollage: Menabò sceglie le foto migliori della serie, trova le parti importanti di ciascuna e le fonde in un'unica immagine, senza bordi netti. Piace in particolare il modo in cui il collage si compone sotto gli occhi mentre si aspetta. Il metodo si scrive da zero, partendo dalle idee pubblicate dai ricercatori; non si copiano l'aspetto, il codice o il nome del programma.
 
-Il collage avrà una specifica più dettagliata quando ci arriveremo.
+**Come lavora, passo per passo.** Le idee vengono dalla ricerca pubblicata sui collage automatici; il codice è nostro.
 
-**Il modello (detto il 12 dicembre 2026).** Il comportamento deve essere molto vicino a quello di Microsoft AutoCollage: Menabò sceglie le foto migliori della serie, trova le parti importanti di ciascuna e le fonde in un'unica immagine, senza bordi netti. Piace in particolare il modo in cui il collage si compone sotto gli occhi mentre si aspetta. Il metodo si scrive da zero, partendo dalle idee pubblicate dai ricercatori; non si copiano l'aspetto, il codice o il nome del programma. Limiti da provare: riconoscere i volti dentro il browser è possibile solo in parte; la fusione morbida è il calcolo più pesante.
+1. **Scegliere le foto.** Tra le foto della serie Menabò tiene le migliori: quelle con più dettagli, non mosse, e diverse tra loro. Di due foto quasi uguali tiene la più nitida. Il numero di foto da tenere si può cambiare.
+2. **Trovare la parte importante.** Per ogni foto cerca la zona che conta, con lo stesso metodo delle proposte di taglio: dettagli e colori che si staccano dal fondo.
+3. **Disporre.** Sistema le foto sul foglio in modo che le parti importanti si vedano tutte e il foglio sia coperto. Le foto possono sovrapporsi, ma solo nelle parti che contano meno. Prova molte disposizioni e tiene la migliore.
+4. **Cucire.** Nelle zone dove due foto si sovrappongono sceglie, pixel per pixel, quale mostrare. Le cuciture passano dove le due foto si somigliano, lontano dalle parti importanti.
+5. **Fondere.** Lungo le cuciture le foto sfumano l'una nell'altra, a più scale: i colori di fondo si mescolano piano, i dettagli restano netti.
+
+**Comporre sotto gli occhi.** Mentre lavora, Menabò lo fa vedere sul foglio: le foto scelte arrivano una alla volta, si spostano fino al loro posto, poi i bordi si ammorbidiscono e il collage prende forma. Prima si vede un'anteprima piccola, che si affina. I calcoli lunghi girano in disparte, così la pagina non si blocca. Con il movimento ridotto le foto compaiono già al loro posto.
+
+**Dopo.** Il collage si guarda grande. Si può chiedere un'altra disposizione, togliere una foto che non piace, cambiare il numero delle foto o la misura. Poi si salva come una copia, con le stesse regole di sicurezza di ogni salvataggio. L'originale di ogni foto non cambia.
+
+**Limiti da sapere.** Riconoscere i volti dentro il browser non si può fare in modo affidabile, senza servizi esterni (D40). La fusione alla misura finale è il calcolo più pesante: con foto grandi può chiedere qualche secondo.
 
 ### 4.6 Comandi sempre presenti
 
@@ -263,6 +270,21 @@ Nota sulla D11: la conferma prima di lasciare una foto c'è dalla tappa 6; quell
 
 **D35. Proposte di taglio e «Al suo posto».** Decisa il 13 dicembre 2026: con le squadrette aperte, nella fila delle forme ci sono due pulsanti in più. «Proposte» mette sotto la foto tre o quattro tagli piccoli, uno accanto all'altro, con le proporzioni della forma scelta (con «Libera», quelle della foto). Menabò li calcola sul computer, senza servizi esterni: cerca le parti con più dettagli e con i colori che si staccano dal resto, e preferisce i tagli che non passano a metà di quello che conta. Un clic su una proposta la dà alle squadrette, ed è un passo che si annulla. «Al suo posto» mostra la foto tagliata in tre grandezze: alla sua misura vera (ridotta se non sta nello schermo, e lo dice), in una pagina web e nell'elenco di un telefono. Si chiude con Esc o con un clic fuori.
 
+**D36. Da dove vengono le foto del collage.** Proposta: dal progetto. Sul foglio aperto, accanto a «Disponi» e «Cambia», c'è «Collage». Un clic usa tutte le foto del progetto; dal foglio grande un clic sul nome di un posto usa solo le foto di quel posto, per esempio la «Galleria». Opzione B: anche dal provino, scegliendo più foto con ⌘ e clic. *Raccomando* il progetto: le foto sono già scelte lì, e il provino oggi sceglie una foto alla volta.
+
+**D37. Dove si compone.** Proposta: sul tavolo, come «Disponi». Il foglio si allarga al posto del provino; al centro il collage che si compone, a lato le foto della serie, con un segno su quelle che Menabò ha tenuto. «Torna al provino» richiude il foglio. *Raccomando* il tavolo: il collage è un lavoro di impaginazione, da menabò. Per guardarlo da vicino c'è il contafili.
+
+**D38. Quante foto.** Proposta: Menabò ne propone da solo un numero adatto alla misura, di solito tra 5 e 9, mai più di 12. Un comando «Più foto» e uno «Meno foto» lo cambiano. Ogni foto della colonna si può tenere fuori, o rimettere, con un clic.
+
+**D39. La misura.** Proposta: le stesse misure pronte per tutti, «Quadrata» 2000 × 2000, «Orizzontale» 2400 × 1350 e «Verticale» 1600 × 2000, più le forme dei timbri delle foto del progetto. *Raccomando* di partire dalla «Orizzontale».
+
+**D40. I volti.** Opzione A: nessun riconoscimento dei volti; Menabò protegge le parti con più dettagli e i colori della pelle, che di solito contano. Opzione B: usare il riconoscimento dei volti del browser dove c'è. *Raccomando A*: oggi il riconoscimento nel browser c'è solo in pochi casi, e con B il collage cambierebbe da un computer all'altro.
+
+**D41. Griglie pronte.** La prima idea del collage era una griglia (due, tre, quattro, sei riquadri) con spazio e fondo regolabili. Opzione A: solo il collage fuso. Opzione B: anche le griglie, come seconda scelta. *Raccomando A* per questa tappa; le griglie si possono aggiungere dopo, se servono.
+
+**D42. Dove si salva il collage.** Proposta: si salva come le altre copie, nella sottocartella «Menabò» della cartella della prima foto tenuta, con il nome «collage» e il nome del progetto, per esempio `collage episodio uno.jpg`. Se le foto del progetto hanno lo stesso timbro, la scheda del salvataggio propone anche la sua cartella. Menabò lo ricorda tra le copie (D34), con l'elenco delle foto da cui nasce.
+
+
 **D18. Le squadrette e le forme.** Proposta: il taglio come in 4.4, in una tappa dopo i timbri. *Raccomando* di cominciare dalle squadrette e dalle forme dei timbri, e di aggiungere le proposte di taglio subito dopo.
 
 **D19. Un aspetto più gradevole e più suo.** Decisa l'11 dicembre 2026, guardando il prototipo: due stanze, ognuna con la sua luce. Il tavolo, chiaro come la carta, con segni a matita e disegni a mano, dove si scelgono le foto, si appendono i progetti e si timbra. La camera oscura, buia, dove si guarda e si sistema una foto, con gli attrezzi come oggetti.
@@ -293,6 +315,6 @@ Ogni tappa è piccola, ha un suo ramo e una sua pull request. A fine tappa si di
 | 15. Copie | Menabò ricorda le copie: il segno «fatta», le linguette di un timbro, «Copie» (D34). | Le copie si ritrovano dopo aver ricaricato la pagina; annullare il salvataggio le fa dimenticare; le foto originali non cambiano. |
 | 16. Proposte | Proposte di taglio e la foto «Al suo posto» (D18, D35). | Le proposte stanno dentro la foto e rispettano la forma; nessun servizio esterno. |
 | 17. Rifinitura | Icone definitive, movimento, accessibilità, finestra delle informazioni e licenze, README. | Prova completa del percorso: aprire, guardare, timbrare, sistemare, salvare. Contrasto delle scritte. Movimento ridotto rispettato. |
-| 18. Collage | Specifica dettagliata del collage, poi costruzione a piccole tappe. | Da definire nella sua specifica. |
+| 18. Collage | In quattro parti. 18a: il comando «Collage», il foglio grande, la scelta delle foto e la misura. 18b: la parte importante di ogni foto e la disposizione, che si vede comporre. 18c: cuciture e fusione, prima in anteprima e poi alla misura finale. 18d: un'altra disposizione, togliere e rimettere foto, salvare. | Con foto generate: le foto tenute sono le più nitide e diverse; nessuna parte importante resta coperta; le cuciture passano lontano dalle parti importanti; la pagina non si blocca mentre compone; il collage salvato è una copia nuova e gli originali non cambiano, byte per byte. |
 
 Ogni tappa, prima di chiudersi, fa passare anche tutte le prove delle tappe precedenti.
