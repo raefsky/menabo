@@ -51,3 +51,9 @@ document.addEventListener('focusout', (e) => {
   if (e.target.closest?.(CON_NOME) === comandoMostrato) nascondiEtichetta();
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') nascondiEtichetta(); });
+
+// Chi usa la tastiera deve vedere sempre dove sta il fuoco, anche quando l'app lo sposta da sola.
+// Chi usa il mouse non vede l'anello: lo vedrebbe comparire su pulsanti che non ha toccato.
+let daTastiera = false;
+document.addEventListener('keydown', (e) => { if (!['Meta', 'Control', 'Alt', 'Shift'].includes(e.key)) daTastiera = true; }, true);
+document.addEventListener('pointerdown', () => { daTastiera = false; }, true);

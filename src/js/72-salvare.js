@@ -267,7 +267,7 @@ function apriSchedaSalva() {
 schedaSalva.addEventListener('change', (e) => {
   if (e.target.name === 'destino') { diciDove(); mostraErrore('', false); } else if (e.target.type === 'radio') aggiornaScheda();
 });
-schedaSalva.addEventListener('close', () => { if (!bancoLavoro.hidden) cmdSalva.focus({ focusVisible: false }); });
+schedaSalva.addEventListener('close', () => { if (!bancoLavoro.hidden) cmdSalva.focus({ focusVisible: daTastiera }); });
 // «Salva la copia», e anche Invio nel nome: si salva, e la scheda resta aperta finché non è fatto
 document.getElementById('modulo-salva').addEventListener('submit', (e) => {
   if (e.submitter && e.submitter.value === 'lascia') return;
@@ -440,13 +440,13 @@ function mostraBiglietto(frase, conAnnulla) {
   bigliettoTesto.textContent = frase;
   cmdTogliCopia.hidden = !conAnnulla;
   biglietto.hidden = false;
-  document.getElementById('cmd-chiudi-biglietto').focus({ focusVisible: false });
+  document.getElementById('cmd-chiudi-biglietto').focus({ focusVisible: daTastiera });
 }
 function nascondiBiglietto() { biglietto.hidden = true; }
 
 document.getElementById('cmd-chiudi-biglietto').addEventListener('click', () => {
   nascondiBiglietto();
-  cmdSalva.focus({ focusVisible: false });
+  cmdSalva.focus({ focusVisible: daTastiera });
 });
 
 cmdTogliCopia.addEventListener('click', () => {

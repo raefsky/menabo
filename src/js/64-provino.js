@@ -164,7 +164,8 @@ function fotogramma(indice) {
   const numero = document.createElement('span');
   numero.className = 'numero';
   numero.setAttribute('aria-hidden', 'true');
-  numero.textContent = `${indice + 1} ▸ ${indice + 1}A`;
+  // Il numero del fotogramma è un disegno della pellicola: sta nel CSS, non nel nome del pulsante
+  numero.dataset.numero = `${indice + 1} ▸ ${indice + 1}A`;
   const cerchio = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   cerchio.setAttribute('class', 'cerchio');
   cerchio.setAttribute('viewBox', '0 0 100 100');

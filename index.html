@@ -247,6 +247,7 @@ body.guardando .tavolo, body.sistemando .tavolo { visibility: hidden; }
   font-family: var(--comandi); font-size: .62rem; letter-spacing: .2em; line-height: 1rem; color: var(--arancio-pellicola);
   pointer-events: none;
 }
+.miniatura .numero::before { content: attr(data-numero); }
 .miniatura:focus-visible { outline: 2px dashed var(--avorio); outline-offset: 4px; }
 /* La foto scelta: cerchiata con la matita grassa rossa */
 .miniatura .cerchio { position: absolute; inset: -9%; width: 118%; height: 118%; overflow: visible; pointer-events: none; z-index: 2; }
@@ -273,7 +274,8 @@ body.guardando .tavolo, body.sistemando .tavolo { visibility: hidden; }
   rotate: -1.5deg; transition: rotate .2s;
 }
 .nastro:hover, .nastro:focus-visible { rotate: -3deg; outline: none; background: #e6dcc2; }
-.contatore { margin: 0; font-family: var(--comandi); font-size: .85rem; letter-spacing: .16em; color: var(--avorio-spento); }
+.nastro:focus-visible { outline: 2px dashed var(--avorio); outline-offset: 4px; }
+.contatore { margin: 0; padding: .1rem .45rem; border-radius: 2px; background: rgba(20, 17, 17, .88); font-family: var(--comandi); font-size: .85rem; letter-spacing: .16em; color: var(--avorio-spento); }
 
 .foto {
   position: absolute; left: 0; top: 0;
@@ -471,6 +473,7 @@ body.sistemando .visore, body.sistemando #cmd-apri, body.sistemando #cmd-lente, 
   cursor: pointer;
 }
 .chiudi:hover, .chiudi:focus-visible { background: rgba(59, 56, 51, .08); outline: none; }
+.chiudi:focus-visible { outline: 2px dashed var(--grafite-chiara); outline-offset: 3px; }
 .chiudi.principale { background: #9e2f24; border-color: #9e2f24; color: #fbf1ea; }
 .chiudi.principale:hover, .chiudi.principale:focus-visible { background: #852519; }
 .conferma p { max-width: 26rem; }
@@ -545,7 +548,7 @@ body:has(#forme:not([hidden])) .biglietto { bottom: 11.6rem; }
   position: fixed; z-index: 3; right: 1.6rem; top: 7.2rem; width: 13rem;
   max-height: calc(100vh - 8.5rem); overflow-y: auto;
   padding: .9rem .9rem 1rem;
-  background: linear-gradient(#a37a52, #8c6239); color: #fbf1ea;
+  background: linear-gradient(#7f5734, #6e4a2c); color: #fbf1ea;
   border-radius: 3px;
   box-shadow: 0 1rem 1.6rem -.8rem rgba(59, 42, 26, .7), inset 0 1px 0 rgba(255, 255, 255, .25);
 }
@@ -582,6 +585,7 @@ body:has(#forme:not([hidden])) .biglietto { bottom: 11.6rem; }
 .sistema-timbri { border-style: solid; border-color: transparent; text-decoration: underline; text-underline-offset: .2em; margin-top: .2rem; }
 .sistema-timbri[hidden] { display: none; }
 .nuovo-timbro:hover, .nuovo-timbro:focus-visible, .sistema-timbri:hover, .sistema-timbri:focus-visible { background: rgba(40, 24, 12, .25); outline: none; }
+.nuovo-timbro:focus-visible, .sistema-timbri:focus-visible { outline: 2px dashed #fbf1ea; outline-offset: 2px; }
 .nota-timbri { margin: .7rem 0 0; font-size: .85rem; line-height: 1.35; color: #fbf1ea; }
 .nota-timbri:empty { display: none; }
 
@@ -970,6 +974,11 @@ body:has(#proposte:not([hidden])) .biglietto { bottom: 19.2rem; }
 .nuova-forma input[type="number"] { width: 5.2rem; }
 .nuova-forma input:focus-visible { outline: none; border-bottom-color: var(--lapis); }
 .nuova-forma .chiudi { margin: 0 0 0 .3rem; padding: .2rem .8rem; }
+
+/* Chi chiede meno movimento al sistema non vede animazioni né passaggi lenti, in nessuna parte dell'app */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
+}
 </style>
 </head>
 <body>
@@ -1474,7 +1483,7 @@ body:has(#proposte:not([hidden])) .biglietto { bottom: 19.2rem; }
 
 <dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
   <h2 id="scheda-titolo">Menabò</h2>
-  <p class="versione">Versione 0.15.1</p>
+  <p class="versione">Versione 0.15.2</p>
   <p>Le tue immagini restano sul tuo computer. Menabò non invia nulla a nessuno, e dopo la prima apertura funziona anche senza internet.</p>
   <h3>Licenza</h3>
   <p>Menabò si può usare, studiare e modificare liberamente, ma non per guadagnarci. Vale la licenza PolyForm Noncommercial 1.0.0. <a href="https://github.com/raefsky/menabo/blob/main/LICENSE.md" target="_blank" rel="noopener">Il testo della licenza</a></p>
@@ -1571,6 +1580,12 @@ document.addEventListener('focusout', (e) => {
   if (e.target.closest?.(CON_NOME) === comandoMostrato) nascondiEtichetta();
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') nascondiEtichetta(); });
+
+// Chi usa la tastiera deve vedere sempre dove sta il fuoco, anche quando l'app lo sposta da sola.
+// Chi usa il mouse non vede l'anello: lo vedrebbe comparire su pulsanti che non ha toccato.
+let daTastiera = false;
+document.addEventListener('keydown', (e) => { if (!['Meta', 'Control', 'Alt', 'Shift'].includes(e.key)) daTastiera = true; }, true);
+document.addEventListener('pointerdown', () => { daTastiera = false; }, true);
 
 // ---- 30-informazioni.js
 // La scheda delle informazioni: versione, privacy, licenze dei caratteri.
@@ -2202,7 +2217,8 @@ function fotogramma(indice) {
   const numero = document.createElement('span');
   numero.className = 'numero';
   numero.setAttribute('aria-hidden', 'true');
-  numero.textContent = `${indice + 1} ▸ ${indice + 1}A`;
+  // Il numero del fotogramma è un disegno della pellicola: sta nel CSS, non nel nome del pulsante
+  numero.dataset.numero = `${indice + 1} ▸ ${indice + 1}A`;
   const cerchio = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   cerchio.setAttribute('class', 'cerchio');
   cerchio.setAttribute('viewBox', '0 0 100 100');
@@ -2630,7 +2646,7 @@ function apriBanco() {
   bancoLavoro.hidden = false;
   disegnaDopo();
   annuncio.textContent = `Sistemi ${lavoro.nome}. A sinistra com'è, a destra come diventa.`;
-  document.getElementById('cmd-ruota-destra').focus({ focusVisible: false });
+  document.getElementById('cmd-ruota-destra').focus({ focusVisible: daTastiera });
 }
 
 function chiudiBanco() {
@@ -2641,7 +2657,7 @@ function chiudiBanco() {
   dimenticaCopia(); // la copia a piena misura occupa memoria: si lascia andare
   nascondiEtichetta();
   svegliaComandi();
-  cmdSistema.focus({ focusVisible: false });
+  cmdSistema.focus({ focusVisible: daTastiera });
 }
 
 // Tornare a guardare: se ci sono modifiche, prima si chiede
@@ -3182,7 +3198,7 @@ function apriSchedaSalva() {
 schedaSalva.addEventListener('change', (e) => {
   if (e.target.name === 'destino') { diciDove(); mostraErrore('', false); } else if (e.target.type === 'radio') aggiornaScheda();
 });
-schedaSalva.addEventListener('close', () => { if (!bancoLavoro.hidden) cmdSalva.focus({ focusVisible: false }); });
+schedaSalva.addEventListener('close', () => { if (!bancoLavoro.hidden) cmdSalva.focus({ focusVisible: daTastiera }); });
 // «Salva la copia», e anche Invio nel nome: si salva, e la scheda resta aperta finché non è fatto
 document.getElementById('modulo-salva').addEventListener('submit', (e) => {
   if (e.submitter && e.submitter.value === 'lascia') return;
@@ -3355,13 +3371,13 @@ function mostraBiglietto(frase, conAnnulla) {
   bigliettoTesto.textContent = frase;
   cmdTogliCopia.hidden = !conAnnulla;
   biglietto.hidden = false;
-  document.getElementById('cmd-chiudi-biglietto').focus({ focusVisible: false });
+  document.getElementById('cmd-chiudi-biglietto').focus({ focusVisible: daTastiera });
 }
 function nascondiBiglietto() { biglietto.hidden = true; }
 
 document.getElementById('cmd-chiudi-biglietto').addEventListener('click', () => {
   nascondiBiglietto();
-  cmdSalva.focus({ focusVisible: false });
+  cmdSalva.focus({ focusVisible: daTastiera });
 });
 
 cmdTogliCopia.addEventListener('click', () => {
@@ -3644,12 +3660,12 @@ function apriAlSuoPosto() {
     fig.querySelector('figcaption').textContent = m.frase;
   }
   schedaAlSuoPosto.showModal();
-  document.getElementById('cmd-chiudi-al-suo-posto').focus({ focusVisible: false });
+  document.getElementById('cmd-chiudi-al-suo-posto').focus({ focusVisible: daTastiera });
 }
 cmdAlSuoPosto.addEventListener('click', apriAlSuoPosto);
 // Un clic fuori dalla scheda la chiude
 schedaAlSuoPosto.addEventListener('click', (e) => { if (e.target === schedaAlSuoPosto) schedaAlSuoPosto.close(); });
-schedaAlSuoPosto.addEventListener('close', () => cmdAlSuoPosto.focus({ focusVisible: false }));
+schedaAlSuoPosto.addEventListener('close', () => cmdAlSuoPosto.focus({ focusVisible: daTastiera }));
 
 // ---- 74-timbri.js
 // I timbri (decisioni D17, D21, D22, D23). Il timbro dice dove va ogni foto: «Blog», «Podcast».
@@ -4123,7 +4139,7 @@ document.getElementById('modulo-timbro').addEventListener('submit', async (e) =>
   disegnaPortatimbri();
   ridisegnaSegniVisibili();
   dici(inScheda ? `Il timbro ${nome} è aggiornato.` : `Il timbro ${nome} è pronto. Scegli una foto e fai clic sul timbro.`);
-  elencoRack.querySelector(`.timbro[data-id="${t.id}"]`)?.focus({ focusVisible: false });
+  elencoRack.querySelector(`.timbro[data-id="${t.id}"]`)?.focus({ focusVisible: daTastiera });
 });
 
 cmdTogliTimbro.addEventListener('click', () => chiediDiTogliereTimbro(inScheda));
@@ -4589,7 +4605,7 @@ elencoFogli.addEventListener('click', (e) => {
     apriSulTavolo(p);
     diciMuro(`Il progetto ${p.nome} è aperto. Premi P su una foto per metterla dentro, o trascinala sul foglio.`);
   }
-  elencoFogli.querySelector(`.foglio[data-id="${p.id}"]`)?.focus({ focusVisible: false });
+  elencoFogli.querySelector(`.foglio[data-id="${p.id}"]`)?.focus({ focusVisible: daTastiera });
 });
 elencoFogli.addEventListener('dblclick', async (e) => {
   const b = e.target.closest('.foglio');
@@ -4753,7 +4769,7 @@ document.getElementById('modulo-progetto').addEventListener('submit', async (e) 
     apriSulTavolo(p);
     diciMuro(`Il progetto ${nome} è aperto. Premi P su una foto per metterla dentro, o trascinala sul foglio.`);
   }
-  elencoFogli.querySelector(`.foglio[data-id="${p.id}"]`)?.focus({ focusVisible: false });
+  elencoFogli.querySelector(`.foglio[data-id="${p.id}"]`)?.focus({ focusVisible: daTastiera });
 });
 
 cmdTogliProgetto.addEventListener('click', () => {

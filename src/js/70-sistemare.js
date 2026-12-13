@@ -197,7 +197,7 @@ function apriBanco() {
   bancoLavoro.hidden = false;
   disegnaDopo();
   annuncio.textContent = `Sistemi ${lavoro.nome}. A sinistra com'è, a destra come diventa.`;
-  document.getElementById('cmd-ruota-destra').focus({ focusVisible: false });
+  document.getElementById('cmd-ruota-destra').focus({ focusVisible: daTastiera });
 }
 
 function chiudiBanco() {
@@ -208,7 +208,7 @@ function chiudiBanco() {
   dimenticaCopia(); // la copia a piena misura occupa memoria: si lascia andare
   nascondiEtichetta();
   svegliaComandi();
-  cmdSistema.focus({ focusVisible: false });
+  cmdSistema.focus({ focusVisible: daTastiera });
 }
 
 // Tornare a guardare: se ci sono modifiche, prima si chiede
