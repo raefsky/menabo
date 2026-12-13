@@ -1049,7 +1049,13 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
 .segno-volto { border-style: dashed; border-radius: 4px; }
 .segno-parte { border-radius: 50%; }
 .casella-collage.posata .segno-volto, .casella-collage.posata .segno-parte { opacity: .85; }
-.foglio-collage[data-composto] .segno-volto, .foglio-collage[data-composto] .segno-parte { opacity: .45; }
+/* Le cuciture a matita, poi il collage sfumato che compare sopra (18c) */
+.tela-collage { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+.tela-collage.vista { opacity: 1; }
+.cuciture-collage { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; transition: opacity .5s; pointer-events: none; }
+.cuciture-collage.vista { opacity: 1; }
+.cuciture-collage polyline { fill: none; stroke: var(--lapis); stroke-width: 2; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
+.foglio-collage.sfumato .segno-volto, .foglio-collage.sfumato .segno-parte { opacity: 0; }
 
 /* Il cartellino di lavoro, a destra */
 .cartellino-collage {
@@ -1340,6 +1346,8 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
     <p class="stato-diario" id="stato-diario" aria-live="polite"></p>
     <div class="foglio-collage" id="foglio-collage" role="img" aria-label="Il foglio del collage">
       <ul class="scelte-collage" id="scelte-collage" aria-hidden="true"></ul>
+      <canvas class="tela-collage" id="tela-collage" aria-hidden="true"></canvas>
+      <svg class="cuciture-collage" id="cuciture-collage" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
       <span class="taglio-segno a" aria-hidden="true"></span><span class="taglio-segno b" aria-hidden="true"></span><span class="taglio-segno c" aria-hidden="true"></span><span class="taglio-segno d" aria-hidden="true"></span>
       <span class="misura-foglio" id="misura-foglio-collage" aria-hidden="true"></span>
     </div>
@@ -1672,7 +1680,7 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
 
 <dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
   <h2 id="scheda-titolo">Menabò</h2>
-  <p class="versione">Versione 0.16.3</p>
+  <p class="versione">Versione 0.16.4</p>
   <p>Le tue immagini restano sul tuo computer. Menabò non invia nulla a nessuno, e dopo la prima apertura funziona anche senza internet.</p>
   <h3>Installare</h3>
   <p>Menabò si può installare, così ha la sua icona e si apre nella sua finestra. Su Chrome ed Edge clicca l'icona «Installa» nella barra dell'indirizzo. Su Safari, sul Mac: menu «File», poi «Aggiungi al Dock».</p>
@@ -5071,6 +5079,256 @@ async function riapriCartella(c) {
   await leggiCartella(c.handle);
 }
 
+// ---- 77-cucire.js
+// Cucire e sfumare il collage (tappa 18c).
+// Ogni foto sborda un poco oltre la sua casella: nella fascia dove due foto si sovrappongono
+// si cerca, riga per riga, la cucitura che passa dove le due foto si somigliano di più,
+// e sempre fuori dai volti e dalle parti importanti.
+// Poi le foto sfumano l'una nell'altra in due modi insieme: i colori di fondo si mescolano
+// su una fascia larga, i dettagli su una fascia stretta, così restano netti.
+// Tutto in un lavoratore a parte: la pagina non si blocca.
+
+function codiceCuciture() {
+  // ---------- Una sfocatura a scatola, ripetuta tre volte: quasi una gaussiana ----------
+  function sfocaRighe(v, w, h, r, tmp) {
+    const n = 2 * r + 1;
+    for (let y = 0; y < h; y++) {
+      const o = y * w;
+      let s = v[o] * (r + 1);
+      for (let x = 1; x <= r; x++) s += v[o + Math.min(w - 1, x)];
+      for (let x = 0; x < w; x++) {
+        tmp[o + x] = s / n;
+        s += v[o + Math.min(w - 1, x + r + 1)] - v[o + Math.max(0, x - r)];
+      }
+    }
+  }
+  function sfocaColonne(v, w, h, r, tmp) {
+    const n = 2 * r + 1;
+    for (let x = 0; x < w; x++) {
+      let s = v[x] * (r + 1);
+      for (let y = 1; y <= r; y++) s += v[Math.min(h - 1, y) * w + x];
+      for (let y = 0; y < h; y++) {
+        tmp[y * w + x] = s / n;
+        s += v[Math.min(h - 1, y + r + 1) * w + x] - v[Math.max(0, y - r) * w + x];
+      }
+    }
+  }
+  function sfoca(v, w, h, r) {
+    if (r < 1) return v.slice();
+    const a = v.slice(), b = new Float32Array(v.length);
+    for (let k = 0; k < 3; k++) { sfocaRighe(a, w, h, r, b); sfocaColonne(b, w, h, r, a); }
+    return a;
+  }
+
+  self.onmessage = async (e) => {
+    const { numero, W, H, scala, posti, tagli } = e.data;
+    try {
+      const n = posti.length;
+      const px = (v) => Math.round(v * scala);
+      // ---------- Le foto, ognuna sulla sua parte di foglio ----------
+      const strati = [];
+      for (const p of posti) {
+        const x0 = Math.max(0, px(p.espansa.x)), y0 = Math.max(0, px(p.espansa.y));
+        const x1 = Math.min(W, px(p.espansa.x + p.espansa.w)), y1 = Math.min(H, px(p.espansa.y + p.espansa.h));
+        const w = Math.max(1, x1 - x0), h = Math.max(1, y1 - y0);
+        const bitmap = await createImageBitmap(p.immagine);
+        const tela = new OffscreenCanvas(w, h);
+        const g = tela.getContext('2d', { willReadFrequently: true });
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(bitmap, p.posa.x * scala - x0, p.posa.y * scala - y0, p.posa.w * scala, p.posa.h * scala);
+        bitmap.close();
+        const pr = p.protetto;
+        strati.push({
+          x0, y0, x1, y1, w, h,
+          px: g.getImageData(0, 0, w, h).data,
+          protetto: { x0: pr.x * scala, y0: pr.y * scala, x1: (pr.x + pr.w) * scala, y1: (pr.y + pr.h) * scala },
+          cella: { x0: px(p.cella.x), y0: px(p.cella.y), x1: px(p.cella.x + p.cella.w), y1: px(p.cella.y + p.cella.h) },
+        });
+      }
+      // la fascia più stretta decide quanto larghe sono le sfumature
+      let sbordo = Infinity;
+      for (const p of posti) sbordo = Math.min(sbordo, 0.08 * Math.min(p.cella.w, p.cella.h) * scala);
+      const rLarga = Math.max(2, Math.round(0.35 * sbordo)), rStretta = Math.max(1, Math.round(rLarga / 8));
+      const margine = 2 * rLarga; // quanto la cucitura sta lontana dalle parti importanti, se c'è posto
+
+      // ---------- Di chi è ogni punto: all'inizio, della sua casella ----------
+      const di = new Int8Array(W * H).fill(-1);
+      strati.forEach((s, k) => {
+        for (let y = s.cella.y0; y < s.cella.y1; y++) di.fill(k, y * W + s.cella.x0, y * W + s.cella.x1);
+      });
+      for (let i = 0; i < di.length; i++) if (di[i] < 0) di[i] = 0; // gli arrotondamenti
+
+      const colore = (k, x, y) => {
+        const s = strati[k];
+        const xx = Math.min(s.w - 1, Math.max(0, x - s.x0)), yy = Math.min(s.h - 1, Math.max(0, y - s.y0));
+        return (yy * s.w + xx) * 4;
+      };
+
+      // ---------- Le cuciture, lungo i tagli, nell'ordine in cui il foglio è stato tagliato ----------
+      const cuciture = [];
+      let costoCuciture = 0, puntiCuciture = 0, costoFasce = 0, puntiFasce = 0, costoTaglio = 0, puntiTaglio = 0;
+      for (const t of tagli) {
+        const vert = t.verticale;
+        const linea = px(t.pos), da = Math.max(0, px(t.da)), a = Math.min(vert ? H : W, px(t.a));
+        if (a - da < 2 || linea <= 0 || linea >= (vert ? W : H)) continue;
+        const indice = (u, v) => (vert ? u * W + v : v * W + u); // u lungo il taglio, v di traverso
+        const righe = a - da;
+        // le due foto ai lati del taglio, riga per riga, e dove può passare la cucitura
+        const prima = new Int8Array(righe), dopo = new Int8Array(righe);
+        const minimo = new Int32Array(righe), massimo = new Int32Array(righe);
+        let lo = Infinity, hi = -Infinity;
+        for (let r = 0; r < righe; r++) {
+          const u = da + r;
+          const ka = di[indice(u, linea - 1)], kb = di[indice(u, linea)];
+          prima[r] = ka; dopo[r] = kb;
+          const A = strati[ka], B = strati[kb];
+          // la cucitura c sta fra le due foto: prima di c la foto A, da c in poi la foto B
+          let m0 = vert ? B.x0 : B.y0, m1 = vert ? A.x1 : A.y1;
+          if (ka === kb) { m0 = linea; m1 = linea; }
+          // fuori dalle parti importanti: quella di A resta tutta prima, quella di B tutta dopo
+          const vincola = (marg) => {
+            let c0 = m0, c1 = m1;
+            const pa = A.protetto, pb = B.protetto;
+            const inRiga = (p) => (vert ? u >= p.y0 - marg && u < p.y1 + marg : u >= p.x0 - marg && u < p.x1 + marg);
+            if (inRiga(pa)) c0 = Math.max(c0, Math.ceil((vert ? pa.x1 : pa.y1) + marg));
+            if (inRiga(pb)) c1 = Math.min(c1, Math.floor((vert ? pb.x0 : pb.y0) - marg));
+            return [c0, c1];
+          };
+          let [c0, c1] = vincola(margine);
+          if (c0 > c1) [c0, c1] = vincola(0);
+          if (c0 > c1) { c0 = linea; c1 = linea; } // non c'è posto: si resta sul taglio
+          minimo[r] = c0; massimo[r] = c1;
+          lo = Math.min(lo, m0); hi = Math.max(hi, m1);
+        }
+        lo = Math.max(1, Math.min(lo, linea)); hi = Math.min((vert ? W : H) - 1, Math.max(hi, linea));
+        const P = hi - lo + 1;
+        // il costo di ogni posto: quanto le due foto sono diverse lì, più un poco per allontanarsi dal taglio
+        const costo = new Float32Array(righe * P);
+        for (let r = 0; r < righe; r++) {
+          const u = da + r, ka = prima[r], kb = dopo[r];
+          for (let j = 0; j < P; j++) {
+            const c = lo + j;
+            if (c < minimo[r] || c > massimo[r]) { costo[r * P + j] = 1e6; continue; }
+            if (ka === kb) { costo[r * P + j] = 0; continue; }
+            const x = vert ? c : u, y = vert ? u : c;
+            const ia = colore(ka, x, y), ib = colore(kb, x, y);
+            const pa = strati[ka].px, pb = strati[kb].px;
+            const diff = Math.abs(pa[ia] - pb[ib]) + Math.abs(pa[ia + 1] - pb[ib + 1]) + Math.abs(pa[ia + 2] - pb[ib + 2]);
+            costo[r * P + j] = diff + 0.5 * Math.abs(c - linea);
+            costoFasce += diff; puntiFasce++;
+            if (c === linea) { costoTaglio += diff; puntiTaglio++; }
+          }
+        }
+        // la strada più economica, da un capo all'altro del taglio, che si sposta al massimo di due punti per riga
+        const somma = new Float32Array(righe * P), da2 = new Int16Array(righe * P);
+        for (let j = 0; j < P; j++) somma[j] = costo[j];
+        for (let r = 1; r < righe; r++) {
+          for (let j = 0; j < P; j++) {
+            let meglio = Infinity, k = j;
+            for (let d = -2; d <= 2; d++) {
+              const q = j + d;
+              if (q < 0 || q >= P) continue;
+              const v = somma[(r - 1) * P + q] + (d ? 1 : 0);
+              if (v < meglio) { meglio = v; k = q; }
+            }
+            somma[r * P + j] = meglio + costo[r * P + j];
+            da2[r * P + j] = k;
+          }
+        }
+        let j = 0;
+        for (let q = 1; q < P; q++) if (somma[(righe - 1) * P + q] < somma[(righe - 1) * P + j]) j = q;
+        const strada = new Int32Array(righe);
+        for (let r = righe - 1; r >= 0; r--) { strada[r] = lo + j; if (r) j = da2[r * P + j]; }
+        // la cucitura cambia di chi sono i punti fra il taglio e la strada
+        const punti = [];
+        for (let r = 0; r < righe; r++) {
+          const u = da + r, c = strada[r], ka = prima[r], kb = dopo[r];
+          if (ka !== kb) {
+            if (c > linea) for (let v = linea; v < c; v++) di[indice(u, v)] = ka;
+            else for (let v = c; v < linea; v++) di[indice(u, v)] = kb;
+            const x = vert ? c : u, y = vert ? u : c;
+            const ia = colore(ka, x, y), ib = colore(kb, x, y), pa = strati[ka].px, pb = strati[kb].px;
+            costoCuciture += Math.abs(pa[ia] - pb[ib]) + Math.abs(pa[ia + 1] - pb[ib + 1]) + Math.abs(pa[ia + 2] - pb[ib + 2]);
+            puntiCuciture++;
+          }
+          if (r % 4 === 0 || r === righe - 1) punti.push(vert ? [c / W, u / H] : [u / W, c / H]);
+        }
+        cuciture.push(punti);
+      }
+      self.postMessage({ numero, fase: 'cuciture', cuciture });
+
+      // ---------- La sfumatura, in due bande ----------
+      const fondo = new Float32Array(3 * W * H), pesoFondo = new Float32Array(W * H);
+      const dettagli = new Float32Array(3 * W * H), pesoDettagli = new Float32Array(W * H);
+      for (let k = 0; k < n; k++) {
+        const s = strati[k], m = s.w * s.h;
+        // la maschera: 1 dove il punto è di questa foto
+        const maschera = new Float32Array(m);
+        for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) maschera[y * s.w + x] = di[(s.y0 + y) * W + s.x0 + x] === k ? 1 : 0;
+        const larga = sfoca(maschera, s.w, s.h, rLarga), stretta = sfoca(maschera, s.w, s.h, rStretta);
+        // verso il bordo della foto il suo peso scende a zero, così non c'è un gradino dove la foto finisce
+        const rampa = (x, y) => {
+          let d = Infinity;
+          if (s.x0 > 0) d = Math.min(d, x); if (s.x1 < W) d = Math.min(d, s.w - 1 - x);
+          if (s.y0 > 0) d = Math.min(d, y); if (s.y1 < H) d = Math.min(d, s.h - 1 - y);
+          return Math.min(1, (d + 0.5) / rLarga);
+        };
+        const canali = [0, 1, 2].map((c) => { const v = new Float32Array(m); for (let i = 0; i < m; i++) v[i] = s.px[i * 4 + c]; return v; });
+        const bassi = canali.map((v) => sfoca(v, s.w, s.h, rLarga));
+        for (let y = 0; y < s.h; y++) {
+          for (let x = 0; x < s.w; x++) {
+            const i = y * s.w + x, g = (s.y0 + y) * W + s.x0 + x;
+            const ra = rampa(x, y), wl = larga[i] * ra, ws = stretta[i] * ra;
+            if (wl > 0) { pesoFondo[g] += wl; for (let c = 0; c < 3; c++) fondo[c * W * H + g] += wl * bassi[c][i]; }
+            if (ws > 0) { pesoDettagli[g] += ws; for (let c = 0; c < 3; c++) dettagli[c * W * H + g] += ws * (canali[c][i] - bassi[c][i]); }
+          }
+        }
+        s.px = null;
+      }
+      const uscita = new ImageData(W, H);
+      for (let g = 0; g < W * H; g++) {
+        const pf = pesoFondo[g] || 1, pd = pesoDettagli[g] || 1;
+        for (let c = 0; c < 3; c++) uscita.data[g * 4 + c] = fondo[c * W * H + g] / pf + dettagli[c * W * H + g] / pd;
+        uscita.data[g * 4 + 3] = 255;
+      }
+      const tela = new OffscreenCanvas(W, H);
+      tela.getContext('2d').putImageData(uscita, 0, 0);
+      const immagine = tela.transferToImageBitmap();
+      self.postMessage({
+        numero, fase: 'fatto', immagine,
+        misure: { costoCuciture: costoCuciture / Math.max(1, puntiCuciture), costoFasce: costoFasce / Math.max(1, puntiFasce), costoTaglio: costoTaglio / Math.max(1, puntiTaglio), rLarga },
+      }, [immagine]);
+    } catch (errore) {
+      self.postMessage({ numero, fase: 'errore', messaggio: String(errore && errore.message) });
+    }
+  };
+}
+
+// Un lavoratore per ogni composizione: se ne parte una nuova, quella vecchia si ferma subito
+const cuc = { lavoratore: null };
+function cuciCollage(dati, suCuciture) {
+  if (cuc.lavoratore) cuc.lavoratore.terminate();
+  if (!('OffscreenCanvas' in window)) return Promise.resolve(null);
+  const url = URL.createObjectURL(new Blob([`(${codiceCuciture})()`], { type: 'text/javascript' }));
+  const l = new Worker(url);
+  URL.revokeObjectURL(url);
+  cuc.lavoratore = l;
+  return new Promise((ok) => {
+    l.onmessage = (e) => {
+      if (e.data.fase === 'cuciture') { suCuciture(e.data.cuciture); return; }
+      l.terminate();
+      if (cuc.lavoratore === l) cuc.lavoratore = null;
+      ok(e.data.fase === 'fatto' ? e.data : null);
+    };
+    l.onerror = () => { l.terminate(); ok(null); };
+    l.postMessage(dati);
+  });
+}
+function fermaCuciture() {
+  if (cuc.lavoratore) cuc.lavoratore.terminate();
+  cuc.lavoratore = null;
+}
+
 // ---- 77-disporre.js
 // Disporre le foto del collage sul foglio (tappa 18b).
 // Il foglio si taglia in caselle, come si taglia un foglio di carta: ogni taglio divide una casella in due.
@@ -5104,8 +5362,10 @@ function riquadroProtetto(f) {
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
+// Restituisce le caselle e i tagli, nell'ordine in cui sono stati fatti: lungo i tagli passeranno le cuciture
 function tagliaFoglio(n, W, H, r) {
   const caselle = [{ x: 0, y: 0, w: W, h: H }];
+  const tagli = [];
   while (caselle.length < n) {
     // si taglia una delle caselle più grandi, non sempre la più grande
     let k = 0, meglio = -1;
@@ -5113,10 +5373,15 @@ function tagliaFoglio(n, W, H, r) {
     const c = caselle.splice(k, 1)[0];
     const t = 0.36 + r() * 0.28;
     const perLargo = c.w / c.h > 1 ? r() < 0.85 : r() < 0.15;
-    if (perLargo) caselle.push({ x: c.x, y: c.y, w: c.w * t, h: c.h }, { x: c.x + c.w * t, y: c.y, w: c.w * (1 - t), h: c.h });
-    else caselle.push({ x: c.x, y: c.y, w: c.w, h: c.h * t }, { x: c.x, y: c.y + c.h * t, w: c.w, h: c.h * (1 - t) });
+    if (perLargo) {
+      caselle.push({ x: c.x, y: c.y, w: c.w * t, h: c.h }, { x: c.x + c.w * t, y: c.y, w: c.w * (1 - t), h: c.h });
+      tagli.push({ verticale: true, pos: c.x + c.w * t, da: c.y, a: c.y + c.h });
+    } else {
+      caselle.push({ x: c.x, y: c.y, w: c.w, h: c.h * t }, { x: c.x, y: c.y + c.h * t, w: c.w, h: c.h * (1 - t) });
+      tagli.push({ verticale: false, pos: c.y + c.h * t, da: c.x, a: c.x + c.w });
+    }
   }
-  return caselle;
+  return { caselle, tagli };
 }
 
 const areaComune = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
@@ -5146,6 +5411,7 @@ function posaNellaCasella(f, c, W, H) {
   const fuori = (q) => 1 - areaComune(q, c) / Math.max(1e-9, q.w * q.h);
   return {
     posa: { x: ox, y: oy, w: fw, h: fh },
+    espansa: { x: ex0, y: ey0, w: ew, h: eh },
     protetto, volti,
     parte: f.volti.length ? null : protetto,
     tagliato: fuori(protetto),
@@ -5159,7 +5425,7 @@ function disponiCollage(foto, W, H, seme = 1) {
   const ordinate = foto.slice().sort((a, b) => formaFoto(a) - formaFoto(b));
   let meglio = null;
   for (let prova = 0; prova < PROVE_DISPOSIZIONE; prova++) {
-    const caselle = tagliaFoglio(foto.length, W, H, r);
+    const { caselle, tagli } = tagliaFoglio(foto.length, W, H, r);
     // le foto più larghe nelle caselle più larghe
     const perForma = caselle.slice().sort((a, b) => Math.log(a.w / a.h) - Math.log(b.w / b.h));
     // ogni tanto due foto si scambiano, per provare anche abbinamenti diversi
@@ -5183,7 +5449,7 @@ function disponiCollage(foto, W, H, seme = 1) {
     const aree = caselle.map((c) => Math.log(c.w * c.h));
     const media = aree.reduce((a, b) => a + b, 0) / aree.length;
     costo += 0.8 * Math.sqrt(aree.reduce((a, b) => a + (b - media) ** 2, 0) / aree.length);
-    if (!meglio || costo < meglio.costo) meglio = { costo, posti };
+    if (!meglio || costo < meglio.costo) meglio = { costo, posti, tagli };
   }
   return meglio;
 }
@@ -5192,7 +5458,8 @@ function disponiCollage(foto, W, H, seme = 1) {
 // Il tavolo luminoso: la stanza del collage (tappa 18, decisioni D36–D42).
 // 18a: si entra, si guardano le foto, si scelgono le migliori, si decide la misura.
 // 18b: i volti, la parte importante di ogni foto e la disposizione, che si vede comporre.
-// Le cuciture e il salvataggio arrivano nelle parti seguenti.
+// 18c: le cuciture e la sfumatura, prima in anteprima e poi alla misura dello schermo.
+// Il salvataggio arriva con la 18d.
 const luminoso = document.getElementById('luminoso');
 const cmdCollage = document.getElementById('cmd-collage');
 const vetro = document.getElementById('vetro');
@@ -5380,6 +5647,7 @@ function chiudiLuminoso() {
   lum.giro++;
   if (lum.lavoratore) { lum.lavoratore.terminate(); lum.lavoratore = null; }
   chiudiLavoratoreVolti();
+  fermaCuciture();
   lum.composizione++;
   for (const e of lum.esame) if (e && e.url) URL.revokeObjectURL(e.url);
   lum.esame = [];
@@ -5569,7 +5837,7 @@ async function guardaLeFoto(giro) {
       continue;
     }
     const url = URL.createObjectURL(r.blob);
-    lum.esame[i] = { ...r, blob: null, url };
+    lum.esame[i] = { ...r, url }; // la miniatura resta anche come blob: serve all'anteprima del collage
     const img = document.createElement('img');
     img.alt = '';
     img.src = url;
@@ -5689,6 +5957,12 @@ async function componiCollage() {
   const scelte = lum.scelte.slice();
   scelteCollage.textContent = '';
   delete foglioCollage.dataset.composto;
+  delete foglioCollage.dataset.affinato;
+  fermaCuciture();
+  document.getElementById('tela-collage').classList.remove('vista');
+  document.getElementById('cuciture-collage').classList.remove('vista');
+  document.getElementById('cuciture-collage').textContent = '';
+  foglioCollage.classList.remove('sfumato');
   if (scelte.length < FOTO_MINIME) { faseDiario(1, true); statoDiario.textContent = ''; return; }
 
   // 1. I volti e la parte importante, una foto alla volta, nel lavoratore
@@ -5716,8 +5990,9 @@ async function componiCollage() {
   statoDiario.textContent = 'Dispongo le foto sul foglio';
   const [W, H] = lum.misura;
   const foto = scelte.map((i) => ({ i, w: lum.esame[i].w, h: lum.esame[i].h, volti: lum.esame[i].volti, parte: lum.esame[i].parte }));
-  const { posti } = disponiCollage(foto, W, H, 1 + lum.disposizione);
+  const { posti, tagli } = disponiCollage(foto, W, H, 1 + lum.disposizione);
   lum.posti = posti;
+  lum.tagli = tagli;
   const pc = (v, tot) => `${(v / tot) * 100}%`;
   const caselle = posti.map((p) => {
     const li = document.createElement('li');
@@ -5759,15 +6034,86 @@ async function componiCollage() {
     if (!vivo()) return;
     li.classList.add('posata');
   }
-  await attesaCollage(700);
+  await attesaCollage(500);
   if (!vivo()) return;
-  faseDiario(3, true);
   const volti = posti.reduce((a, p) => a + p.volti.length, 0);
-  statoDiario.textContent = 'Per ora le foto sono solo accostate.';
-  foglioCollage.dataset.composto = 'si';
   const frase = `Il collage: ${posti.length} foto${volti ? `, ${volti === 1 ? 'un volto' : volti + ' volti'}` : ''}.`;
   foglioCollage.setAttribute('aria-label', frase);
-  annuncio.textContent = `${frase} Le foto sono al loro posto.`;
+
+  // 4. Le cuciture e la sfumatura (18c): prima un'anteprima piccola, poi alla misura dello schermo
+  faseDiario(3);
+  statoDiario.textContent = 'Cucio dove le foto si sovrappongono';
+  const largo = foglioCollage.getBoundingClientRect().width;
+  const lavoro = async (larghezza, vera) => {
+    const Wpx = Math.max(16, Math.round(larghezza)), scala = Wpx / W;
+    const dati = [];
+    for (const p of posti) {
+      let immagine = lum.esame[p.i].blob;
+      if (vera) { try { immagine = await lum.voci[p.i].prendi(); } catch { /* resta la miniatura */ } }
+      dati.push({ immagine, posa: p.posa, espansa: p.espansa, protetto: p.protetto, cella: p.cella });
+    }
+    return { numero: mio, W: Wpx, H: Math.max(16, Math.round(H * scala)), scala, posti: dati, tagli: lum.tagli };
+  };
+  let quandoCuciture = performance.now();
+  const anteprima = await cuciCollage(await lavoro(largo * 0.5, false), (cuciture) => {
+    if (!vivo()) return;
+    mostraCuciture(cuciture);
+    quandoCuciture = performance.now();
+  });
+  if (!vivo()) return;
+  // le cuciture a matita restano in vista almeno un secondo, così si vedono
+  await attesaCollage(Math.max(0, 1100 - (performance.now() - quandoCuciture)));
+  if (!vivo()) return;
+  if (!anteprima) {
+    faseDiario(3, true);
+    statoDiario.textContent = 'Questo browser non sa sfumare le foto: restano accostate.';
+    foglioCollage.dataset.composto = 'si';
+    annuncio.textContent = `${frase} Le foto sono al loro posto.`;
+    return;
+  }
+  faseDiario(4);
+  statoDiario.textContent = 'Sfumo le cuciture';
+  mostraTela(anteprima);
+  lum.misureCuciture = anteprima.misure;
+  // per le prove: quanto sono diverse le foto lungo le cuciture, e in media nelle fasce
+  foglioCollage.dataset.cuciture = [anteprima.misure.costoCuciture, anteprima.misure.costoTaglio, anteprima.misure.costoFasce].map((v) => v.toFixed(1)).join(" ");
+  await attesaCollage(1300);
+  if (!vivo()) return;
+  foglioCollage.dataset.composto = 'si';
+  annuncio.textContent = `${frase} Le cuciture sono sfumate: ora lo rifinisco.`;
+  // la stessa composizione, alla misura dello schermo e dalle foto vere: si affina
+  const dpr = window.devicePixelRatio || 1;
+  const rifinito = await cuciCollage(await lavoro(Math.min(W, largo * dpr, 2400), true), () => {});
+  if (!vivo()) return;
+  if (rifinito) mostraTela(rifinito);
+  faseDiario(5);
+  statoDiario.textContent = 'Il collage è pronto.';
+  foglioCollage.dataset.affinato = 'si';
+  annuncio.textContent = 'Il collage è pronto.';
+}
+
+// Le cuciture, disegnate a matita rossa sopra le foto accostate
+function mostraCuciture(cuciture) {
+  const svg = document.getElementById('cuciture-collage');
+  svg.textContent = '';
+  for (const punti of cuciture) {
+    const linea = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    linea.setAttribute('points', punti.map(([x, y]) => `${x},${y}`).join(' '));
+    svg.append(linea);
+  }
+  svg.classList.add('vista');
+}
+
+// Il collage sfumato compare sopra le foto accostate, e le cuciture svaniscono
+function mostraTela(r) {
+  const tela = document.getElementById('tela-collage');
+  tela.width = r.immagine.width;
+  tela.height = r.immagine.height;
+  tela.getContext('2d').drawImage(r.immagine, 0, 0);
+  r.immagine.close();
+  tela.classList.add('vista');
+  document.getElementById('cuciture-collage').classList.remove('vista');
+  foglioCollage.classList.add('sfumato');
 }
 
 // ---- 77-volti.js

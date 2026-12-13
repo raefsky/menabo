@@ -173,10 +173,10 @@ controlla(entrata.serie === '10 foto' && entrata.telaietti === 10, 'la serie ha 
 controlla(entrata.fuoco === 'cmd-esci-luminoso', 'il fuoco va su «torna al tavolo»');
 controlla(entrata.titolo === 'Tavolo luminoso · Menabò', 'il titolo della pagina cambia', entrata.titolo);
 
-await pagina.waitForFunction(() => document.getElementById('foglio-collage').dataset.composto, null, { timeout: 60000 });
+await pagina.waitForFunction(() => document.getElementById('foglio-collage').dataset.affinato, null, { timeout: 60000 });
 let v = await leggi();
 const fasi = await pagina.$$eval('#diario li', (l) => l.map((li) => li.className));
-controlla(fasi.join(',') === 'fatto,fatto,fatto,,', 'il diario segna fatte le prime tre fasi, e nessun\'altra in corso', fasi.join(','));
+controlla(fasi.every((c) => c === 'fatto'), 'alla fine il diario segna fatte tutte le fasi', fasi.join(','));
 controlla(await pagina.$$eval('.telaietto img', (l) => l.filter((i) => i.complete && i.naturalWidth > 0).length) === 10, 'ogni diapositiva mostra la sua foto');
 
 // ---------- 3. La scelta delle migliori ----------
