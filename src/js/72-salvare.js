@@ -224,7 +224,7 @@ function diciDove() {
 }
 
 function preparaDestini(voce) {
-  const daTimbri = timbriDellaFoto(voce).map((t) => ({ radice: t.cartella, sotto: null, nome: t.nome }));
+  const daTimbri = timbriDellaFoto(voce).map((t) => ({ radice: t.cartella, sotto: null, nome: t.nome, timbro: t.id }));
   destini = [...daTimbri, { radice: voce.cartella || null, sotto: voce.cartella ? CARTELLA_COPIE : null, nome: 'Menabò' }];
   salvaDestino.querySelectorAll('label').forEach((l) => l.remove());
   destini.forEach((d, i) => {
@@ -418,6 +418,7 @@ async function salvaCopia() {
     const copia = await scriviCopia(base, uscita.estensione, blob, destino);
     copia.dove = doveInParole(destino);
     copia.passo = passo;
+    copia.registro = await registraCopia(copia, destino, stato.voci[stato.indice], passo);
     ultimaCopia = copia;
     lavoro.salvata = passo;
     schedaSalva.close();
@@ -475,6 +476,7 @@ confermaTogli.addEventListener('close', async () => {
     }
   }
   if (lavoro.salvata === copia.passo) lavoro.salvata = null;
+  if (copia.registro) await scordaCopia(copia.registro);
   mostraBiglietto(`La copia ${copia.nome} è stata tolta. Le modifiche sono ancora qui.`, false);
 });
 

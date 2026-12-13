@@ -92,6 +92,7 @@ Il modo di lavorare è questo: prima si sceglie e si timbra, poi si sistema e si
 - **Timbrare.** Mentre guardi le foto, ne timbri una con un gesto. Una foto può avere più timbri, se serve a più destini. Il timbro si vede sulla miniatura del filo, come un segno sul retro della stampa.
 - **Aprire un timbro.** Ritrovi tutte le foto con quel timbro, di tutti i progetti. Progetti e timbri insieme prendono il posto delle «buste». I file restano al loro posto: il timbro ricorda solo dove sono.
 - **Mandare a destinazione.** Quando salvi una foto timbrata, la copia nasce nella cartella del suo destino. Senza timbro, nasce nella sottocartella «Menabò» (decisione D4).
+- **Ritrovare le copie.** Menabò ricorda ogni copia che salva. Sul provino una foto con una copia porta il segno «fatta»; aprendo un timbro si passa da «Da sistemare» a «Copie fatte»; «Copie», sul portatimbri, le mostra tutte (decisione D34).
 - **Cartelle recenti.** Le ultime cartelle aperte restano pronte da riaprire con un clic.
 
 Timbri e cartelle recenti si conservano solo nel browser di quel computer. Su Safari il browser non permette di scrivere nelle cartelle dei destini: lì le copie finiscono nei Download, e i timbri valgono solo finché la pagina è aperta.
@@ -251,6 +252,8 @@ Nota sulla D11: la conferma prima di lasciare una foto c'è dalla tappa 6; quell
 
 **D33. Le forme dei timbri.** Decisa il 13 dicembre 2026: nella scheda di un timbro si aggiungono una o più forme, con un nome e una misura in pixel, per esempio «Copertina, 1400 × 1400». Sul banco, sotto la foto, c'è una fila di forme: «Libera» e quelle dei timbri della foto. Scelta una forma, le squadrette ne tengono le proporzioni e la copia esce a quella misura. Le proposte di taglio e «Al suo posto» vengono nella tappa dopo.
 
+**D34. Ritrovare le copie.** Decisa il 13 dicembre 2026, dopo la richiesta di un posto che raccolga le copie: Menabò ricorda ogni copia che salva, con la cartella, la foto da cui viene, il timbro, la forma e il giorno. Il file resta dove è nato. Sul provino e in camera oscura una foto con una copia porta il segno «fatta», a matita rossa. Aprendo un timbro ci sono due linguette: «Da sistemare», le foto con quel timbro senza ancora una copia per lui, e «Copie fatte», le sue copie dalla più recente. Sul portatimbri, accanto a «Sistema i timbri», c'è «Copie», con tutte le copie, anche quelle senza timbro. Una copia cancellata o spostata fuori da Menabò lascia una scheda da cui farla dimenticare, senza toccare nessun file. Le copie salvate prima di questa decisione non si ricordano. Le copie non si timbrano e non entrano nei progetti: timbri e progetti sono delle foto originali.
+
 **D18. Le squadrette e le forme.** Proposta: il taglio come in 4.4, in una tappa dopo i timbri. *Raccomando* di cominciare dalle squadrette e dalle forme dei timbri, e di aggiungere le proposte di taglio subito dopo.
 
 **D19. Un aspetto più gradevole e più suo.** Decisa l'11 dicembre 2026, guardando il prototipo: due stanze, ognuna con la sua luce. Il tavolo, chiaro come la carta, con segni a matita e disegni a mano, dove si scelgono le foto, si appendono i progetti e si timbra. La camera oscura, buia, dove si guarda e si sistema una foto, con gli attrezzi come oggetti.
@@ -278,8 +281,9 @@ Ogni tappa è piccola, ha un suo ramo e una sua pull request. A fine tappa si di
 | 12. I posti | I posti disegnati a matita sul foglio, portare ogni foto al suo posto, le foto che aspettano a lato (D24). | I posti sopravvivono alla chiusura del browser; un posto vuoto si vede; nessun file viene mai toccato. |
 | 13. Ritocchi | Dimenticare le cartelle recenti, «Esci», comandi visibili per progetti e timbri, spostare una foto da un progetto all'altro (D28–D31). | Ogni comando nuovo ha la sua prova, anche dopo aver ricaricato la pagina; nessun file viene mai toccato. |
 | 14. Squadrette | Taglio con le squadrette e forme dei timbri (D18, D32, D33). | Misure del taglio corrette; la copia esce alla misura della forma; l'originale non cambia. |
-| 15. Proposte | Proposte di taglio e la foto «Al suo posto» (D18). | Le proposte stanno dentro la foto e rispettano la forma; nessun servizio esterno. |
-| 16. Rifinitura | Icone definitive, movimento, accessibilità, finestra delle informazioni e licenze, README. | Prova completa del percorso: aprire, guardare, timbrare, sistemare, salvare. Contrasto delle scritte. Movimento ridotto rispettato. |
-| 17. Collage | Specifica dettagliata del collage, poi costruzione a piccole tappe. | Da definire nella sua specifica. |
+| 15. Copie | Menabò ricorda le copie: il segno «fatta», le linguette di un timbro, «Copie» (D34). | Le copie si ritrovano dopo aver ricaricato la pagina; annullare il salvataggio le fa dimenticare; le foto originali non cambiano. |
+| 16. Proposte | Proposte di taglio e la foto «Al suo posto» (D18). | Le proposte stanno dentro la foto e rispettano la forma; nessun servizio esterno. |
+| 17. Rifinitura | Icone definitive, movimento, accessibilità, finestra delle informazioni e licenze, README. | Prova completa del percorso: aprire, guardare, timbrare, sistemare, salvare. Contrasto delle scritte. Movimento ridotto rispettato. |
+| 18. Collage | Specifica dettagliata del collage, poi costruzione a piccole tappe. | Da definire nella sua specifica. |
 
 Ogni tappa, prima di chiudersi, fa passare anche tutte le prove delle tappe precedenti.
