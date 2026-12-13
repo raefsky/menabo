@@ -195,6 +195,14 @@ Il modello dei volti, YuNet, sta in `modelli/`. Viene da [opencv_zoo](https://gi
 python3 strumenti/converti-yunet.py face_detection_yunet_2023mar.onnx modelli/yunet-2023mar
 ```
 
+Tappa 18c, le cuciture e la sfumatura:
+
+```
+node strumenti/prova-cuciture.mjs
+```
+
+Le stesse otto foto di `strumenti/visi.mjs`. Le cuciture devono vedersi mentre si fanno e non passare su un volto né sulla parte importante piccola. Devono passare dove le foto si somigliano più che sul taglio dritto. Nel collage finito i volti restano come sono, e dove due foto si incontrano il salto di colore è molto più piccolo che con le foto solo accostate. Prova anche il cambio di misura e l'uscita a metà, e il movimento ridotto.
+
 L'aggiornamento:
 
 ```

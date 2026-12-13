@@ -30,8 +30,10 @@ function riquadroProtetto(f) {
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
 
+// Restituisce le caselle e i tagli, nell'ordine in cui sono stati fatti: lungo i tagli passeranno le cuciture
 function tagliaFoglio(n, W, H, r) {
   const caselle = [{ x: 0, y: 0, w: W, h: H }];
+  const tagli = [];
   while (caselle.length < n) {
     // si taglia una delle caselle più grandi, non sempre la più grande
     let k = 0, meglio = -1;
@@ -39,10 +41,15 @@ function tagliaFoglio(n, W, H, r) {
     const c = caselle.splice(k, 1)[0];
     const t = 0.36 + r() * 0.28;
     const perLargo = c.w / c.h > 1 ? r() < 0.85 : r() < 0.15;
-    if (perLargo) caselle.push({ x: c.x, y: c.y, w: c.w * t, h: c.h }, { x: c.x + c.w * t, y: c.y, w: c.w * (1 - t), h: c.h });
-    else caselle.push({ x: c.x, y: c.y, w: c.w, h: c.h * t }, { x: c.x, y: c.y + c.h * t, w: c.w, h: c.h * (1 - t) });
+    if (perLargo) {
+      caselle.push({ x: c.x, y: c.y, w: c.w * t, h: c.h }, { x: c.x + c.w * t, y: c.y, w: c.w * (1 - t), h: c.h });
+      tagli.push({ verticale: true, pos: c.x + c.w * t, da: c.y, a: c.y + c.h });
+    } else {
+      caselle.push({ x: c.x, y: c.y, w: c.w, h: c.h * t }, { x: c.x, y: c.y + c.h * t, w: c.w, h: c.h * (1 - t) });
+      tagli.push({ verticale: false, pos: c.y + c.h * t, da: c.x, a: c.x + c.w });
+    }
   }
-  return caselle;
+  return { caselle, tagli };
 }
 
 const areaComune = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
@@ -72,6 +79,7 @@ function posaNellaCasella(f, c, W, H) {
   const fuori = (q) => 1 - areaComune(q, c) / Math.max(1e-9, q.w * q.h);
   return {
     posa: { x: ox, y: oy, w: fw, h: fh },
+    espansa: { x: ex0, y: ey0, w: ew, h: eh },
     protetto, volti,
     parte: f.volti.length ? null : protetto,
     tagliato: fuori(protetto),
@@ -85,7 +93,7 @@ function disponiCollage(foto, W, H, seme = 1) {
   const ordinate = foto.slice().sort((a, b) => formaFoto(a) - formaFoto(b));
   let meglio = null;
   for (let prova = 0; prova < PROVE_DISPOSIZIONE; prova++) {
-    const caselle = tagliaFoglio(foto.length, W, H, r);
+    const { caselle, tagli } = tagliaFoglio(foto.length, W, H, r);
     // le foto più larghe nelle caselle più larghe
     const perForma = caselle.slice().sort((a, b) => Math.log(a.w / a.h) - Math.log(b.w / b.h));
     // ogni tanto due foto si scambiano, per provare anche abbinamenti diversi
@@ -109,7 +117,7 @@ function disponiCollage(foto, W, H, seme = 1) {
     const aree = caselle.map((c) => Math.log(c.w * c.h));
     const media = aree.reduce((a, b) => a + b, 0) / aree.length;
     costo += 0.8 * Math.sqrt(aree.reduce((a, b) => a + (b - media) ** 2, 0) / aree.length);
-    if (!meglio || costo < meglio.costo) meglio = { costo, posti };
+    if (!meglio || costo < meglio.costo) meglio = { costo, posti, tagli };
   }
   return meglio;
 }

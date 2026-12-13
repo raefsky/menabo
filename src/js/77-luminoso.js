@@ -1,7 +1,8 @@
 // Il tavolo luminoso: la stanza del collage (tappa 18, decisioni D36–D42).
 // 18a: si entra, si guardano le foto, si scelgono le migliori, si decide la misura.
 // 18b: i volti, la parte importante di ogni foto e la disposizione, che si vede comporre.
-// Le cuciture e il salvataggio arrivano nelle parti seguenti.
+// 18c: le cuciture e la sfumatura, prima in anteprima e poi alla misura dello schermo.
+// Il salvataggio arriva con la 18d.
 const luminoso = document.getElementById('luminoso');
 const cmdCollage = document.getElementById('cmd-collage');
 const vetro = document.getElementById('vetro');
@@ -189,6 +190,7 @@ function chiudiLuminoso() {
   lum.giro++;
   if (lum.lavoratore) { lum.lavoratore.terminate(); lum.lavoratore = null; }
   chiudiLavoratoreVolti();
+  fermaCuciture();
   lum.composizione++;
   for (const e of lum.esame) if (e && e.url) URL.revokeObjectURL(e.url);
   lum.esame = [];
@@ -378,7 +380,7 @@ async function guardaLeFoto(giro) {
       continue;
     }
     const url = URL.createObjectURL(r.blob);
-    lum.esame[i] = { ...r, blob: null, url };
+    lum.esame[i] = { ...r, url }; // la miniatura resta anche come blob: serve all'anteprima del collage
     const img = document.createElement('img');
     img.alt = '';
     img.src = url;
@@ -498,6 +500,12 @@ async function componiCollage() {
   const scelte = lum.scelte.slice();
   scelteCollage.textContent = '';
   delete foglioCollage.dataset.composto;
+  delete foglioCollage.dataset.affinato;
+  fermaCuciture();
+  document.getElementById('tela-collage').classList.remove('vista');
+  document.getElementById('cuciture-collage').classList.remove('vista');
+  document.getElementById('cuciture-collage').textContent = '';
+  foglioCollage.classList.remove('sfumato');
   if (scelte.length < FOTO_MINIME) { faseDiario(1, true); statoDiario.textContent = ''; return; }
 
   // 1. I volti e la parte importante, una foto alla volta, nel lavoratore
@@ -525,8 +533,9 @@ async function componiCollage() {
   statoDiario.textContent = 'Dispongo le foto sul foglio';
   const [W, H] = lum.misura;
   const foto = scelte.map((i) => ({ i, w: lum.esame[i].w, h: lum.esame[i].h, volti: lum.esame[i].volti, parte: lum.esame[i].parte }));
-  const { posti } = disponiCollage(foto, W, H, 1 + lum.disposizione);
+  const { posti, tagli } = disponiCollage(foto, W, H, 1 + lum.disposizione);
   lum.posti = posti;
+  lum.tagli = tagli;
   const pc = (v, tot) => `${(v / tot) * 100}%`;
   const caselle = posti.map((p) => {
     const li = document.createElement('li');
@@ -568,13 +577,84 @@ async function componiCollage() {
     if (!vivo()) return;
     li.classList.add('posata');
   }
-  await attesaCollage(700);
+  await attesaCollage(500);
   if (!vivo()) return;
-  faseDiario(3, true);
   const volti = posti.reduce((a, p) => a + p.volti.length, 0);
-  statoDiario.textContent = 'Per ora le foto sono solo accostate.';
-  foglioCollage.dataset.composto = 'si';
   const frase = `Il collage: ${posti.length} foto${volti ? `, ${volti === 1 ? 'un volto' : volti + ' volti'}` : ''}.`;
   foglioCollage.setAttribute('aria-label', frase);
-  annuncio.textContent = `${frase} Le foto sono al loro posto.`;
+
+  // 4. Le cuciture e la sfumatura (18c): prima un'anteprima piccola, poi alla misura dello schermo
+  faseDiario(3);
+  statoDiario.textContent = 'Cucio dove le foto si sovrappongono';
+  const largo = foglioCollage.getBoundingClientRect().width;
+  const lavoro = async (larghezza, vera) => {
+    const Wpx = Math.max(16, Math.round(larghezza)), scala = Wpx / W;
+    const dati = [];
+    for (const p of posti) {
+      let immagine = lum.esame[p.i].blob;
+      if (vera) { try { immagine = await lum.voci[p.i].prendi(); } catch { /* resta la miniatura */ } }
+      dati.push({ immagine, posa: p.posa, espansa: p.espansa, protetto: p.protetto, cella: p.cella });
+    }
+    return { numero: mio, W: Wpx, H: Math.max(16, Math.round(H * scala)), scala, posti: dati, tagli: lum.tagli };
+  };
+  let quandoCuciture = performance.now();
+  const anteprima = await cuciCollage(await lavoro(largo * 0.5, false), (cuciture) => {
+    if (!vivo()) return;
+    mostraCuciture(cuciture);
+    quandoCuciture = performance.now();
+  });
+  if (!vivo()) return;
+  // le cuciture a matita restano in vista almeno un secondo, così si vedono
+  await attesaCollage(Math.max(0, 1100 - (performance.now() - quandoCuciture)));
+  if (!vivo()) return;
+  if (!anteprima) {
+    faseDiario(3, true);
+    statoDiario.textContent = 'Questo browser non sa sfumare le foto: restano accostate.';
+    foglioCollage.dataset.composto = 'si';
+    annuncio.textContent = `${frase} Le foto sono al loro posto.`;
+    return;
+  }
+  faseDiario(4);
+  statoDiario.textContent = 'Sfumo le cuciture';
+  mostraTela(anteprima);
+  lum.misureCuciture = anteprima.misure;
+  // per le prove: quanto sono diverse le foto lungo le cuciture, e in media nelle fasce
+  foglioCollage.dataset.cuciture = [anteprima.misure.costoCuciture, anteprima.misure.costoTaglio, anteprima.misure.costoFasce].map((v) => v.toFixed(1)).join(" ");
+  await attesaCollage(1300);
+  if (!vivo()) return;
+  foglioCollage.dataset.composto = 'si';
+  annuncio.textContent = `${frase} Le cuciture sono sfumate: ora lo rifinisco.`;
+  // la stessa composizione, alla misura dello schermo e dalle foto vere: si affina
+  const dpr = window.devicePixelRatio || 1;
+  const rifinito = await cuciCollage(await lavoro(Math.min(W, largo * dpr, 2400), true), () => {});
+  if (!vivo()) return;
+  if (rifinito) mostraTela(rifinito);
+  faseDiario(5);
+  statoDiario.textContent = 'Il collage è pronto.';
+  foglioCollage.dataset.affinato = 'si';
+  annuncio.textContent = 'Il collage è pronto.';
+}
+
+// Le cuciture, disegnate a matita rossa sopra le foto accostate
+function mostraCuciture(cuciture) {
+  const svg = document.getElementById('cuciture-collage');
+  svg.textContent = '';
+  for (const punti of cuciture) {
+    const linea = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    linea.setAttribute('points', punti.map(([x, y]) => `${x},${y}`).join(' '));
+    svg.append(linea);
+  }
+  svg.classList.add('vista');
+}
+
+// Il collage sfumato compare sopra le foto accostate, e le cuciture svaniscono
+function mostraTela(r) {
+  const tela = document.getElementById('tela-collage');
+  tela.width = r.immagine.width;
+  tela.height = r.immagine.height;
+  tela.getContext('2d').drawImage(r.immagine, 0, 0);
+  r.immagine.close();
+  tela.classList.add('vista');
+  document.getElementById('cuciture-collage').classList.remove('vista');
+  foglioCollage.classList.add('sfumato');
 }

@@ -1035,7 +1035,13 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
 .segno-volto { border-style: dashed; border-radius: 4px; }
 .segno-parte { border-radius: 50%; }
 .casella-collage.posata .segno-volto, .casella-collage.posata .segno-parte { opacity: .85; }
-.foglio-collage[data-composto] .segno-volto, .foglio-collage[data-composto] .segno-parte { opacity: .45; }
+/* Le cuciture a matita, poi il collage sfumato che compare sopra (18c) */
+.tela-collage { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+.tela-collage.vista { opacity: 1; }
+.cuciture-collage { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; transition: opacity .5s; pointer-events: none; }
+.cuciture-collage.vista { opacity: 1; }
+.cuciture-collage polyline { fill: none; stroke: var(--lapis); stroke-width: 2; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
+.foglio-collage.sfumato .segno-volto, .foglio-collage.sfumato .segno-parte { opacity: 0; }
 
 /* Il cartellino di lavoro, a destra */
 .cartellino-collage {
