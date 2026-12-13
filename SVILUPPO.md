@@ -157,6 +157,14 @@ node strumenti/prova-proposte.mjs
 
 Una foto con un fondo uniforme e un soggetto pieno di dettagli in un angolo. Ogni proposta deve contenere il soggetto, con «Libera» e con una forma, anche girando la foto. Controlla che una proposta scelta sia un passo che si annulla, e le tre misure di «Al suo posto». La foto originale non deve cambiare, byte per byte.
 
+Le immagini piccole (decisione D14):
+
+```
+node strumenti/prova-nitida.mjs
+```
+
+Una scacchiera di 16 × 16 pixel, un disegno di 200 × 100 e una foto di 320 × 240. Le prime due si ingrandiscono a scatti interi e restano nitide: sullo schermo, dentro la scacchiera, non deve esserci nessun grigio. La foto si adatta come prima.
+
 L'aggiornamento:
 
 ```
