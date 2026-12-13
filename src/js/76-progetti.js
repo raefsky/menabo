@@ -97,7 +97,7 @@ elencoFogli.addEventListener('click', (e) => {
     apriSulTavolo(p);
     diciMuro(`Il progetto ${p.nome} è aperto. Premi P su una foto per metterla dentro, o trascinala sul foglio.`);
   }
-  elencoFogli.querySelector(`.foglio[data-id="${p.id}"]`)?.focus({ focusVisible: false });
+  elencoFogli.querySelector(`.foglio[data-id="${p.id}"]`)?.focus({ focusVisible: daTastiera });
 });
 elencoFogli.addEventListener('dblclick', async (e) => {
   const b = e.target.closest('.foglio');
@@ -261,7 +261,7 @@ document.getElementById('modulo-progetto').addEventListener('submit', async (e) 
     apriSulTavolo(p);
     diciMuro(`Il progetto ${nome} è aperto. Premi P su una foto per metterla dentro, o trascinala sul foglio.`);
   }
-  elencoFogli.querySelector(`.foglio[data-id="${p.id}"]`)?.focus({ focusVisible: false });
+  elencoFogli.querySelector(`.foglio[data-id="${p.id}"]`)?.focus({ focusVisible: daTastiera });
 });
 
 cmdTogliProgetto.addEventListener('click', () => {

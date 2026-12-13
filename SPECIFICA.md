@@ -51,6 +51,7 @@ Questi principi vengono dal modo di lavorare di chi userà l'app. Ogni scelta fu
 9. **Testo più grande con un clic.** Un comando sempre a portata ingrandisce tutte le scritte dell'app.
 10. **Caldo, non freddo.** L'app deve avere carattere. Il buio della camera oscura è accogliente, non tetro.
 11. **La foto si vede per quello che è.** Il mondo grafico non deve alterare i colori dell'immagine: intorno alla foto i toni sono neutri, la luce rossa resta ai bordi e nei comandi.
+12. **Per tutti.** Tutto si fa anche con la sola tastiera, e chi la usa vede sempre dove si trova. Chi usa un lettore di schermo sente il nome della foto, dove si trova e che cosa è appena successo. Le scritte si leggono bene: il contrasto è almeno 4,5 a 1. Chi chiede al sistema meno movimento non vede animazioni.
 
 ## 4. Le parti dell'app
 

@@ -235,9 +235,9 @@ function apriAlSuoPosto() {
     fig.querySelector('figcaption').textContent = m.frase;
   }
   schedaAlSuoPosto.showModal();
-  document.getElementById('cmd-chiudi-al-suo-posto').focus({ focusVisible: false });
+  document.getElementById('cmd-chiudi-al-suo-posto').focus({ focusVisible: daTastiera });
 }
 cmdAlSuoPosto.addEventListener('click', apriAlSuoPosto);
 // Un clic fuori dalla scheda la chiude
 schedaAlSuoPosto.addEventListener('click', (e) => { if (e.target === schedaAlSuoPosto) schedaAlSuoPosto.close(); });
-schedaAlSuoPosto.addEventListener('close', () => cmdAlSuoPosto.focus({ focusVisible: false }));
+schedaAlSuoPosto.addEventListener('close', () => cmdAlSuoPosto.focus({ focusVisible: daTastiera }));

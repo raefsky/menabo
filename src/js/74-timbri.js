@@ -469,7 +469,7 @@ document.getElementById('modulo-timbro').addEventListener('submit', async (e) =>
   disegnaPortatimbri();
   ridisegnaSegniVisibili();
   dici(inScheda ? `Il timbro ${nome} è aggiornato.` : `Il timbro ${nome} è pronto. Scegli una foto e fai clic sul timbro.`);
-  elencoRack.querySelector(`.timbro[data-id="${t.id}"]`)?.focus({ focusVisible: false });
+  elencoRack.querySelector(`.timbro[data-id="${t.id}"]`)?.focus({ focusVisible: daTastiera });
 });
 
 cmdTogliTimbro.addEventListener('click', () => chiediDiTogliereTimbro(inScheda));

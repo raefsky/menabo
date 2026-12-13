@@ -165,6 +165,14 @@ node strumenti/prova-nitida.mjs
 
 Una scacchiera di 16 × 16 pixel, un disegno di 200 × 100 e una foto di 320 × 240. Le prime due si ingrandiscono a scatti interi e restano nitide: sullo schermo, dentro la scacchiera, non deve esserci nessun grigio. La foto si adatta come prima.
 
+La tastiera, i lettori di schermo, il contrasto e il movimento ridotto:
+
+```
+node strumenti/prova-accessibile.mjs
+```
+
+Fa tutto il percorso senza mouse: apre una cartella di foto chiare, sceglie una foto, la gira, la taglia e salva una copia. Controlla che il fuoco si veda sempre, anche quando l'app lo sposta da sola, e che il lettore di schermo senta quello che serve. Misura il contrasto delle scritte sui pixel veri dello schermo, anche sopra una foto chiara. Con il movimento ridotto non deve muoversi niente.
+
 L'aggiornamento:
 
 ```
