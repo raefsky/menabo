@@ -2,7 +2,7 @@
 // 18a: si entra, si guardano le foto, si scelgono le migliori, si decide la misura.
 // 18b: i volti, la parte importante di ogni foto e la disposizione, che si vede comporre.
 // 18c: le cuciture e la sfumatura, prima in anteprima e poi alla misura dello schermo.
-// Il salvataggio arriva con la 18d.
+// 18d: un'altra disposizione e il salvataggio (in 77-stampa.js).
 const luminoso = document.getElementById('luminoso');
 const cmdCollage = document.getElementById('cmd-collage');
 const vetro = document.getElementById('vetro');
@@ -37,7 +37,8 @@ const lum = {
   apertoDa: null,     // da dove si è entrati, per tornarci
   lavoratore: null,
   composizione: 0,    // cresce a ogni nuova composizione: quella vecchia si ferma
-  disposizione: 0,    // quale disposizione: «Un'altra disposizione» (18d) la cambierà
+  disposizione: 0,    // quale disposizione: «Un'altra disposizione» la cambia
+  viste: [],          // le impronte delle disposizioni già mostrate per queste foto
   senzaModello: false,
 };
 
@@ -154,6 +155,8 @@ function apriLuminoso(voci, sottotitolo, apertoDa) {
   lum.guardate = false;
   lum.senzaModello = false;
   lum.disponibili = 0;
+  lum.disposizione = 0;
+  lum.viste = [];
   lum.apertoDa = apertoDa;
   // Una serie molto lunga: si guardano 100 foto, prese a intervalli regolari
   lum.voci = voci.length <= SERIE_MASSIMA ? voci : Array.from({ length: SERIE_MASSIMA }, (_, i) => voci[Math.floor(i * voci.length / SERIE_MASSIMA)]);
@@ -166,6 +169,14 @@ function apriLuminoso(voci, sottotitolo, apertoDa) {
   faseDiario(0);
   scelteCollage.textContent = '';
   notaCollage.textContent = '';
+  // niente del collage di prima: si ricomincia da un foglio bianco
+  delete foglioCollage.dataset.composto;
+  delete foglioCollage.dataset.affinato;
+  document.getElementById('tela-collage').classList.remove('vista');
+  foglioCollage.classList.remove('sfumato');
+  cmdSalvaCollage.disabled = true;
+  cmdAltraDisposizione.disabled = true;
+  fattoCollage.textContent = '';
   aggiornaContatoreCollage();
 
   document.body.classList.add('luminoso');
@@ -494,7 +505,7 @@ cmdPiuFoto.addEventListener('click', () => {
 const calmoCollage = matchMedia('(prefers-reduced-motion: reduce)');
 const attesaCollage = (ms) => new Promise((ok) => setTimeout(ok, calmoCollage.matches ? 0 : ms));
 
-async function componiCollage() {
+async function componiCollage(altra = false) {
   const mio = ++lum.composizione;
   const vivo = () => lum.aperto && mio === lum.composizione;
   const scelte = lum.scelte.slice();
@@ -506,6 +517,9 @@ async function componiCollage() {
   document.getElementById('cuciture-collage').classList.remove('vista');
   document.getElementById('cuciture-collage').textContent = '';
   foglioCollage.classList.remove('sfumato');
+  cmdSalvaCollage.disabled = true;
+  fattoCollage.textContent = '';
+  cmdAltraDisposizione.disabled = scelte.length < FOTO_MINIME;
   if (scelte.length < FOTO_MINIME) { faseDiario(1, true); statoDiario.textContent = ''; return; }
 
   // 1. I volti e la parte importante, una foto alla volta, nel lavoratore
@@ -533,7 +547,9 @@ async function componiCollage() {
   statoDiario.textContent = 'Dispongo le foto sul foglio';
   const [W, H] = lum.misura;
   const foto = scelte.map((i) => ({ i, w: lum.esame[i].w, h: lum.esame[i].h, volti: lum.esame[i].volti, parte: lum.esame[i].parte }));
-  const { posti, tagli } = disponiCollage(foto, W, H, 1 + lum.disposizione);
+  const { posti, tagli, impronta } = disponiCollage(foto, W, H, 1 + lum.disposizione, altra ? lum.viste : []);
+  // le disposizioni già viste si ricordano finché si chiede «Un'altra»; finite quelle diverse, si ricomincia
+  lum.viste = altra && !lum.viste.includes(impronta) ? [...lum.viste, impronta] : [impronta];
   lum.posti = posti;
   lum.tagli = tagli;
   const pc = (v, tot) => `${(v / tot) * 100}%`;
@@ -626,9 +642,12 @@ async function componiCollage() {
   annuncio.textContent = `${frase} Le cuciture sono sfumate: ora lo rifinisco.`;
   // la stessa composizione, alla misura dello schermo e dalle foto vere: si affina
   const dpr = window.devicePixelRatio || 1;
-  const rifinito = await cuciCollage(await lavoro(Math.min(W, largo * dpr, 2400), true), () => {});
+  const datiRifiniti = await lavoro(Math.min(W, largo * dpr, 2400), true);
+  const rifinito = await cuciCollage(datiRifiniti, () => {});
   if (!vivo()) return;
   if (rifinito) mostraTela(rifinito);
+  lum.larghezzaRifinita = datiRifiniti.W; // il collage salvato avrà le stesse cuciture
+  cmdSalvaCollage.disabled = false;
   faseDiario(5);
   statoDiario.textContent = 'Il collage è pronto.';
   foglioCollage.dataset.affinato = 'si';

@@ -149,12 +149,15 @@ function impronta(t, nuova = false) {
   return i;
 }
 
+// Da dove viene una copia: da una foto, o un collage da più foto
+const daDove = (c) => (c.collage ? `collage di ${c.nomeOrigine}` : `copia di ${c.nomeOrigine}`);
+
 function disegnaSegni(el, voce, nuovo = null) {
   el.querySelector('.segni')?.remove();
   // Una copia porta il segno del suo timbro, che non si toglie: è la strada che ha fatto
   if (voce.copia) {
     const t = timbri.find((x) => x.id === voce.copia.timbro);
-    el.setAttribute('aria-label', `${voce.nome}, copia di ${voce.copia.nomeOrigine}${t ? `, timbro ${t.nome}` : ''}`);
+    el.setAttribute('aria-label', `${voce.nome}, ${daDove(voce.copia)}${t ? `, timbro ${t.nome}` : ''}`);
     if (!t) return;
     const box = document.createElement('span');
     box.className = 'segni';
@@ -191,7 +194,7 @@ function disegnaSegniFoto(nuovo = null) {
     if (t) segniFoto.append(impronta(t));
     const di = document.createElement('span');
     di.className = 'in-progetto';
-    di.textContent = `copia di ${voce.copia.nomeOrigine}`;
+    di.textContent = daDove(voce.copia);
     segniFoto.append(di);
     return;
   }

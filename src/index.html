@@ -271,6 +271,11 @@
       </div>
     </div>
     <p class="nota-collage" id="nota-collage"></p>
+    <div class="azioni-collage">
+      <button type="button" class="chiudi" id="cmd-altra-disposizione" disabled>Un'altra disposizione</button>
+      <button type="button" class="chiudi principale" id="cmd-salva-collage" disabled aria-haspopup="dialog">Salva il collage</button>
+    </div>
+    <p class="fatto-collage" id="fatto-collage" role="status"></p>
   </aside>
   <section class="serie-collage" aria-labelledby="serie-collage-nome">
     <p class="sotto-luminoso" id="serie-collage-nome">La serie<br><span id="conta-serie"></span></p>
@@ -436,6 +441,41 @@
     <div class="scelte">
       <button class="chiudi principale" id="cmd-salva-copia" value="salva">Salva la copia</button>
       <button type="button" class="chiudi" id="cmd-altra-cartella" hidden>Scegli un'altra cartella</button>
+      <button class="chiudi" value="lascia">Lascia stare</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="scheda salva" id="scheda-collage" aria-labelledby="collage-salva-titolo">
+  <h2 id="collage-salva-titolo">Salva il collage</h2>
+  <form method="dialog" id="modulo-collage">
+    <label class="etichetta-campo" for="collage-nome">Nome</label>
+    <div class="campo-nome">
+      <input type="text" id="collage-nome" autocomplete="off" spellcheck="false" maxlength="120">
+      <span id="collage-estensione">.jpg</span>
+    </div>
+    <fieldset class="scelta-parole" id="collage-destino" hidden>
+      <legend>Cartella</legend>
+    </fieldset>
+    <fieldset class="scelta-parole">
+      <legend>Formato</legend>
+      <label><input type="radio" name="formato-collage" value="jpg" checked><span>JPG</span></label>
+      <label><input type="radio" name="formato-collage" value="png"><span>PNG</span></label>
+      <label><input type="radio" name="formato-collage" value="webp" id="collage-webp"><span>WebP</span></label>
+    </fieldset>
+    <fieldset class="scelta-parole" id="collage-qualita">
+      <legend>Qualità</legend>
+      <label><input type="radio" name="qualita-collage" value="leggera"><span>Leggera</span></label>
+      <label><input type="radio" name="qualita-collage" value="buona" checked><span>Buona</span></label>
+      <label><input type="radio" name="qualita-collage" value="massima"><span>Massima</span></label>
+    </fieldset>
+    <p class="dove" id="collage-dove"></p>
+    <p class="peso" id="collage-avanzamento" aria-live="polite"></p>
+    <p class="nota">Il collage è un file nuovo. Le foto da cui nasce restano com'erano.</p>
+    <p class="errore" id="collage-errore" role="alert" hidden></p>
+    <div class="scelte">
+      <button class="chiudi principale" id="cmd-salva-collage-ora" value="salva">Salva il collage</button>
+      <button type="button" class="chiudi" id="cmd-collage-altra-cartella" hidden>Scegli un'altra cartella</button>
       <button class="chiudi" value="lascia">Lascia stare</button>
     </div>
   </form>

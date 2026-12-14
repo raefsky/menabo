@@ -87,11 +87,19 @@ function posaNellaCasella(f, c, W, H) {
   };
 }
 
-function disponiCollage(foto, W, H, seme = 1) {
+// L'impronta di una disposizione: dove sta ogni foto, a grandi linee. Due disposizioni con la stessa impronta
+// si vedono uguali.
+function improntaDisposizione(posti, W, H) {
+  const q = (v, t) => Math.round((v / t) * 12);
+  return posti.map((p) => `${p.i}:${q(p.cella.x, W)},${q(p.cella.y, H)},${q(p.cella.w, W)},${q(p.cella.h, H)}`).sort().join(' ');
+}
+
+// «evita»: le impronte delle disposizioni già viste. Se ce n'è una diversa, vince la migliore fra quelle diverse.
+function disponiCollage(foto, W, H, seme = 1, evita = []) {
   const r = casoDisposizione(seme);
   const formaFoto = (f) => Math.log(f.w / f.h);
   const ordinate = foto.slice().sort((a, b) => formaFoto(a) - formaFoto(b));
-  let meglio = null;
+  let meglio = null, meglioNuova = null;
   for (let prova = 0; prova < PROVE_DISPOSIZIONE; prova++) {
     const { caselle, tagli } = tagliaFoglio(foto.length, W, H, r);
     // le foto più larghe nelle caselle più larghe
@@ -118,6 +126,9 @@ function disponiCollage(foto, W, H, seme = 1) {
     const media = aree.reduce((a, b) => a + b, 0) / aree.length;
     costo += 0.8 * Math.sqrt(aree.reduce((a, b) => a + (b - media) ** 2, 0) / aree.length);
     if (!meglio || costo < meglio.costo) meglio = { costo, posti, tagli };
+    if (evita.length && (!meglioNuova || costo < meglioNuova.costo) && !evita.includes(improntaDisposizione(posti, W, H))) meglioNuova = { costo, posti, tagli };
   }
-  return meglio;
+  const scelta = evita.length && meglioNuova ? meglioNuova : meglio;
+  scelta.impronta = improntaDisposizione(scelta.posti, W, H);
+  return scelta;
 }
