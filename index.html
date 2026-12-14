@@ -1057,6 +1057,20 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
 .cuciture-collage polyline { fill: none; stroke: var(--lapis); stroke-width: 2; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
 .foglio-collage.sfumato .segno-volto, .foglio-collage.sfumato .segno-parte { opacity: 0; }
 
+/* Togliere una foto direttamente dal collage (18e): «togli» compare al passaggio del mouse */
+.tolgo-collage { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.foglio-collage:not([data-composto]) .tolgo-collage { display: none; }
+.tolgo-collage li { position: absolute; }
+.togli-foto {
+  position: absolute; top: .5rem; right: .5rem; padding: .2rem .65rem .25rem;
+  font-family: var(--titoli); font-style: italic; font-size: .95rem; color: #fbf1ea;
+  background: rgba(158, 47, 36, .92); border: 0; border-radius: 2px; rotate: -2deg; cursor: pointer;
+  box-shadow: 0 3px 8px rgba(40, 20, 10, .35); opacity: 0; transition: opacity .2s;
+}
+.tolgo-collage li:hover .togli-foto, .togli-foto:focus-visible { opacity: 1; }
+.togli-foto:focus-visible { outline: 2px dashed #fbf1ea; outline-offset: 2px; }
+.togli-foto:hover { background: #852519; }
+
 /* Il cartellino di lavoro, a destra */
 .cartellino-collage {
   grid-row: 2 / 4; grid-column: 2; align-self: start;
@@ -1082,6 +1096,9 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
 .azioni-collage .chiudi:disabled { opacity: .45; cursor: default; }
 .fatto-collage { font-size: .84rem; line-height: 1.35; margin: .7rem 0 0; color: var(--grafite); }
 .fatto-collage:empty, #collage-avanzamento:empty { display: none; }
+.tolta-collage { font-size: .84rem; line-height: 1.35; margin: .7rem 0 0; color: var(--grafite); }
+.tolta-collage[hidden] { display: none; }
+.tolta-collage .chiudi { margin: .3rem 0 0; padding: .25rem .8rem; font-size: .9rem; }
 .nota-collage { font-size: .84rem; line-height: 1.35; color: var(--grafite-chiara); margin: .2rem 0 0; }
 
 /* Le diapositive nei loro telaietti, in fila sotto il vetro */
@@ -1349,10 +1366,11 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
       <li>Sfumo le cuciture</li>
     </ol>
     <p class="stato-diario" id="stato-diario" aria-live="polite"></p>
-    <div class="foglio-collage" id="foglio-collage" role="img" aria-label="Il foglio del collage">
+    <div class="foglio-collage" id="foglio-collage" role="group" aria-label="Il foglio del collage">
       <ul class="scelte-collage" id="scelte-collage" aria-hidden="true"></ul>
       <canvas class="tela-collage" id="tela-collage" aria-hidden="true"></canvas>
       <svg class="cuciture-collage" id="cuciture-collage" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+      <ul class="tolgo-collage" id="tolgo-collage"></ul>
       <span class="taglio-segno a" aria-hidden="true"></span><span class="taglio-segno b" aria-hidden="true"></span><span class="taglio-segno c" aria-hidden="true"></span><span class="taglio-segno d" aria-hidden="true"></span>
       <span class="misura-foglio" id="misura-foglio-collage" aria-hidden="true"></span>
     </div>
@@ -1381,6 +1399,7 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
       <button type="button" class="chiudi principale" id="cmd-salva-collage" disabled aria-haspopup="dialog">Salva il collage</button>
     </div>
     <p class="fatto-collage" id="fatto-collage" role="status"></p>
+    <p class="tolta-collage" id="tolta-collage" hidden><span id="tolta-testo"></span> <button type="button" class="chiudi" id="cmd-rimetti-foto">Rimettila</button></p>
   </aside>
   <section class="serie-collage" aria-labelledby="serie-collage-nome">
     <p class="sotto-luminoso" id="serie-collage-nome">La serie<br><span id="conta-serie"></span></p>
@@ -1725,7 +1744,7 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
 
 <dialog class="scheda" id="scheda-info" aria-labelledby="scheda-titolo">
   <h2 id="scheda-titolo">Menabò</h2>
-  <p class="versione">Versione 0.16.5</p>
+  <p class="versione">Versione 0.16.6</p>
   <p>Le tue immagini restano sul tuo computer. Menabò non invia nulla a nessuno, e dopo la prima apertura funziona anche senza internet.</p>
   <h3>Installare</h3>
   <p>Menabò si può installare, così ha la sua icona e si apre nella sua finestra. Su Chrome ed Edge clicca l'icona «Installa» nella barra dell'indirizzo. Su Safari, sul Mac: menu «File», poi «Aggiungi al Dock».</p>
@@ -5688,6 +5707,7 @@ function disponiCollage(foto, W, H, seme = 1, evita = []) {
 // 18b: i volti, la parte importante di ogni foto e la disposizione, che si vede comporre.
 // 18c: le cuciture e la sfumatura, prima in anteprima e poi alla misura dello schermo.
 // 18d: un'altra disposizione e il salvataggio (in 77-stampa.js).
+// 18e: togliere una foto direttamente dal collage (in 77-togliere.js).
 const luminoso = document.getElementById('luminoso');
 const cmdCollage = document.getElementById('cmd-collage');
 const vetro = document.getElementById('vetro');
@@ -5862,6 +5882,7 @@ function apriLuminoso(voci, sottotitolo, apertoDa) {
   cmdSalvaCollage.disabled = true;
   cmdAltraDisposizione.disabled = true;
   fattoCollage.textContent = '';
+  nascondiTolta();
   aggiornaContatoreCollage();
 
   document.body.classList.add('luminoso');
@@ -5955,6 +5976,7 @@ telaietti.addEventListener('click', (e) => {
   if (!b || b.disabled) return;
   const i = Number(b.dataset.i);
   const nome = lum.voci[i].nome;
+  nascondiTolta();
   if (lum.fuori.has(i)) { lum.fuori.delete(i); annuncio.textContent = `${nome} torna tra le foto da scegliere.`; }
   else { lum.fuori.add(i); annuncio.textContent = `${nome} resta fuori dal collage.`; }
   b.setAttribute('aria-pressed', String(lum.fuori.has(i)));
@@ -6195,6 +6217,7 @@ async function componiCollage(altra = false) {
   const vivo = () => lum.aperto && mio === lum.composizione;
   const scelte = lum.scelte.slice();
   scelteCollage.textContent = '';
+  tolgoCollage.textContent = '';
   delete foglioCollage.dataset.composto;
   delete foglioCollage.dataset.affinato;
   fermaCuciture();
@@ -6261,6 +6284,7 @@ async function componiCollage(altra = false) {
     scelteCollage.append(li);
     return li;
   });
+  preparaTogli(posti, W, H);
 
   // 3. Le foto volano dalle diapositive al loro posto
   if (!calmoCollage.matches) {
@@ -6588,6 +6612,72 @@ cmdAltraDisposizione.addEventListener('click', () => {
   fattoCollage.textContent = '';
   annuncio.textContent = 'Provo un\'altra disposizione.';
   componiCollage(true);
+});
+
+// ---- 77-togliere.js
+// Togliere una foto direttamente dal collage (tappa 18e).
+// Su ogni foto del collage, al passaggio del mouse o con la tastiera, compare «togli».
+// La foto resta fuori, come con un clic sulla sua diapositiva, e il collage si rifà con una foto in meno.
+// Nel cartellino resta «Rimettila», per tornare indietro.
+const tolgoCollage = document.getElementById('tolgo-collage');
+const toltaCollage = document.getElementById('tolta-collage');
+const toltaTesto = document.getElementById('tolta-testo');
+const cmdRimettiFoto = document.getElementById('cmd-rimetti-foto');
+let ultimaTolta = null; // l'indice della foto tolta dal collage, finché si può rimettere
+
+// Un bottone «togli» per ogni casella, nello stesso posto
+function preparaTogli(posti, W, H) {
+  tolgoCollage.textContent = '';
+  const pochi = posti.length <= FOTO_MINIME;
+  const pc = (v, tot) => `${(v / tot) * 100}%`;
+  for (const p of posti) {
+    const li = document.createElement('li');
+    Object.assign(li.style, { left: pc(p.cella.x, W), top: pc(p.cella.y, H), width: pc(p.cella.w, W), height: pc(p.cella.h, H) });
+    if (!pochi) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'togli-foto';
+      b.dataset.i = p.i;
+      b.textContent = 'togli';
+      b.setAttribute('aria-label', `Togli ${lum.voci[p.i].nome} dal collage`);
+      li.append(b);
+    }
+    tolgoCollage.append(li);
+  }
+}
+
+function nascondiTolta() {
+  ultimaTolta = null;
+  toltaCollage.hidden = true;
+}
+
+tolgoCollage.addEventListener('click', (e) => {
+  const b = e.target.closest('.togli-foto');
+  if (!b || !lum.aperto || lum.scelte.length <= FOTO_MINIME) return;
+  const i = Number(b.dataset.i);
+  const nome = lum.voci[i].nome;
+  // una foto in meno: Menabò non ne mette un'altra al suo posto
+  lum.quante = Math.max(FOTO_MINIME, lum.scelte.length - 1);
+  lum.fuori.add(i);
+  telaiettoDi(i).setAttribute('aria-pressed', 'true');
+  ultimaTolta = i;
+  toltaTesto.textContent = `${nome} è uscita dal collage.`;
+  toltaCollage.hidden = false;
+  scegliLeFoto();
+  annuncio.textContent = `${nome} è uscita dal collage. Lo rifaccio con ${lum.scelte.length} foto.`;
+  cmdRimettiFoto.focus({ focusVisible: daTastiera });
+});
+
+cmdRimettiFoto.addEventListener('click', () => {
+  if (ultimaTolta === null || !lum.aperto) return;
+  const i = ultimaTolta, nome = lum.voci[i].nome;
+  lum.fuori.delete(i);
+  lum.quante = Math.min(FOTO_MASSIME, lum.scelte.length + 1);
+  telaiettoDi(i).setAttribute('aria-pressed', 'false');
+  nascondiTolta();
+  scegliLeFoto();
+  annuncio.textContent = `${nome} torna nel collage.`;
+  cmdSalvaCollage.focus({ focusVisible: daTastiera });
 });
 
 // ---- 77-volti.js

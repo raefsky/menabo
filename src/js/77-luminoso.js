@@ -3,6 +3,7 @@
 // 18b: i volti, la parte importante di ogni foto e la disposizione, che si vede comporre.
 // 18c: le cuciture e la sfumatura, prima in anteprima e poi alla misura dello schermo.
 // 18d: un'altra disposizione e il salvataggio (in 77-stampa.js).
+// 18e: togliere una foto direttamente dal collage (in 77-togliere.js).
 const luminoso = document.getElementById('luminoso');
 const cmdCollage = document.getElementById('cmd-collage');
 const vetro = document.getElementById('vetro');
@@ -177,6 +178,7 @@ function apriLuminoso(voci, sottotitolo, apertoDa) {
   cmdSalvaCollage.disabled = true;
   cmdAltraDisposizione.disabled = true;
   fattoCollage.textContent = '';
+  nascondiTolta();
   aggiornaContatoreCollage();
 
   document.body.classList.add('luminoso');
@@ -270,6 +272,7 @@ telaietti.addEventListener('click', (e) => {
   if (!b || b.disabled) return;
   const i = Number(b.dataset.i);
   const nome = lum.voci[i].nome;
+  nascondiTolta();
   if (lum.fuori.has(i)) { lum.fuori.delete(i); annuncio.textContent = `${nome} torna tra le foto da scegliere.`; }
   else { lum.fuori.add(i); annuncio.textContent = `${nome} resta fuori dal collage.`; }
   b.setAttribute('aria-pressed', String(lum.fuori.has(i)));
@@ -510,6 +513,7 @@ async function componiCollage(altra = false) {
   const vivo = () => lum.aperto && mio === lum.composizione;
   const scelte = lum.scelte.slice();
   scelteCollage.textContent = '';
+  tolgoCollage.textContent = '';
   delete foglioCollage.dataset.composto;
   delete foglioCollage.dataset.affinato;
   fermaCuciture();
@@ -576,6 +580,7 @@ async function componiCollage(altra = false) {
     scelteCollage.append(li);
     return li;
   });
+  preparaTogli(posti, W, H);
 
   // 3. Le foto volano dalle diapositive al loro posto
   if (!calmoCollage.matches) {
