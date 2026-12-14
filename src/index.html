@@ -244,10 +244,11 @@
       <li>Sfumo le cuciture</li>
     </ol>
     <p class="stato-diario" id="stato-diario" aria-live="polite"></p>
-    <div class="foglio-collage" id="foglio-collage" role="img" aria-label="Il foglio del collage">
+    <div class="foglio-collage" id="foglio-collage" role="group" aria-label="Il foglio del collage">
       <ul class="scelte-collage" id="scelte-collage" aria-hidden="true"></ul>
       <canvas class="tela-collage" id="tela-collage" aria-hidden="true"></canvas>
       <svg class="cuciture-collage" id="cuciture-collage" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+      <ul class="tolgo-collage" id="tolgo-collage"></ul>
       <span class="taglio-segno a" aria-hidden="true"></span><span class="taglio-segno b" aria-hidden="true"></span><span class="taglio-segno c" aria-hidden="true"></span><span class="taglio-segno d" aria-hidden="true"></span>
       <span class="misura-foglio" id="misura-foglio-collage" aria-hidden="true"></span>
     </div>
@@ -276,6 +277,7 @@
       <button type="button" class="chiudi principale" id="cmd-salva-collage" disabled aria-haspopup="dialog">Salva il collage</button>
     </div>
     <p class="fatto-collage" id="fatto-collage" role="status"></p>
+    <p class="tolta-collage" id="tolta-collage" hidden><span id="tolta-testo"></span> <button type="button" class="chiudi" id="cmd-rimetti-foto">Rimettila</button></p>
   </aside>
   <section class="serie-collage" aria-labelledby="serie-collage-nome">
     <p class="sotto-luminoso" id="serie-collage-nome">La serie<br><span id="conta-serie"></span></p>

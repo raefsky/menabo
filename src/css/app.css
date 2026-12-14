@@ -1043,6 +1043,20 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
 .cuciture-collage polyline { fill: none; stroke: var(--lapis); stroke-width: 2; stroke-dasharray: 5 3; vector-effect: non-scaling-stroke; }
 .foglio-collage.sfumato .segno-volto, .foglio-collage.sfumato .segno-parte { opacity: 0; }
 
+/* Togliere una foto direttamente dal collage (18e): «togli» compare al passaggio del mouse */
+.tolgo-collage { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.foglio-collage:not([data-composto]) .tolgo-collage { display: none; }
+.tolgo-collage li { position: absolute; }
+.togli-foto {
+  position: absolute; top: .5rem; right: .5rem; padding: .2rem .65rem .25rem;
+  font-family: var(--titoli); font-style: italic; font-size: .95rem; color: #fbf1ea;
+  background: rgba(158, 47, 36, .92); border: 0; border-radius: 2px; rotate: -2deg; cursor: pointer;
+  box-shadow: 0 3px 8px rgba(40, 20, 10, .35); opacity: 0; transition: opacity .2s;
+}
+.tolgo-collage li:hover .togli-foto, .togli-foto:focus-visible { opacity: 1; }
+.togli-foto:focus-visible { outline: 2px dashed #fbf1ea; outline-offset: 2px; }
+.togli-foto:hover { background: #852519; }
+
 /* Il cartellino di lavoro, a destra */
 .cartellino-collage {
   grid-row: 2 / 4; grid-column: 2; align-self: start;
@@ -1068,6 +1082,9 @@ body.luminoso .comando:focus-visible { outline-color: var(--avorio-spento); }
 .azioni-collage .chiudi:disabled { opacity: .45; cursor: default; }
 .fatto-collage { font-size: .84rem; line-height: 1.35; margin: .7rem 0 0; color: var(--grafite); }
 .fatto-collage:empty, #collage-avanzamento:empty { display: none; }
+.tolta-collage { font-size: .84rem; line-height: 1.35; margin: .7rem 0 0; color: var(--grafite); }
+.tolta-collage[hidden] { display: none; }
+.tolta-collage .chiudi { margin: .3rem 0 0; padding: .25rem .8rem; font-size: .9rem; }
 .nota-collage { font-size: .84rem; line-height: 1.35; color: var(--grafite-chiara); margin: .2rem 0 0; }
 
 /* Le diapositive nei loro telaietti, in fila sotto il vetro */

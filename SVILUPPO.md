@@ -211,6 +211,14 @@ node strumenti/prova-salva-collage.mjs
 
 Le stesse otto foto. «Un'altra disposizione» deve dare ogni volta una disposizione nuova. Il collage si salva alla misura piena nella sottocartella «Menabò», con il nome proposto, ed è lo stesso visto sullo schermo. Un secondo collage non copre il primo, e «Lascia stare» a metà non lascia file. Con un progetto che ha foto da due cartelle, la scheda propone quella che ne ha date di più e si può cambiare. Menabò deve ricordare il collage tra le copie.
 
+Tappa 18e, togliere una foto dal collage:
+
+```
+node strumenti/prova-togliere.mjs
+```
+
+«Togli» deve comparire solo al passaggio del mouse. La foto tolta esce e il collage si rifà con una foto in meno, senza sostituirla. «Rimettila» deve riportare le stesse foto di prima. Con due foto sole «togli» non c'è.
+
 L'aggiornamento:
 
 ```
