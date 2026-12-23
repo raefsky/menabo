@@ -36,6 +36,7 @@ Menabò è fatto per una persona che usa le immagini per fumetti e disegni, graf
 - **Arrivati in fondo** (decisione D15, presa il 13 dicembre 2026): all'ultima foto la freccia destra non fa nulla e la manina destra si ritira. Non si ricomincia dalla prima.
 - **Icona dell'app** (scelta il 13 dicembre 2026, tra tre proposte): una striscia di pellicola nel buio, con il fotogramma della M cerchiato a matita rossa, come nel provino. Il file è `icone/icona.svg`; è il logo riservato dalla licenza.
 - **Collage** (decisioni da D36 a D42, prese il 13 dicembre 2026): le foto vengono da un progetto, da una cartella o da una periferica; si compone in un ambiente dedicato; Menabò sceglie da 5 a 9 foto, mai più di 12; molte misure pronte e una libera; i volti li trova un'intelligenza artificiale leggera che lavora sul computer; niente griglie per ora; il collage si salva nella cartella da dove vengono le foto. L'aspetto del tavolo luminoso è stato approvato con il prototipo; la regola per le foto da più cartelle è approvata.
+- **La prima versione** (decisa il 23 dicembre 2026): con il piano a tappe finito, collage compreso, Menabò diventa la versione 1.0.0 ed è la prima release pubblicata su GitHub. Prima di pubblicarla, tutte le 22 prove sono passate due volte di fila.
 - **Caratteri** (decisione D8, presa l'11 dicembre 2026): Bodoni Moda per i titoli, Oswald per i comandi, Libre Franklin per le frasi. Tutti con licenza SIL Open Font License 1.1 e inclusi nell'app.
 
 ## 3. Principi
